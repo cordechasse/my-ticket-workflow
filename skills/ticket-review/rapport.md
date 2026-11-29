@@ -29,7 +29,7 @@ Les clés sont en anglais, les textes en français.
   "agents": [
     { "name": "concurrence", "run": true, "reason": "Task et @MainActor dans 3 fichiers",
       "model": "opus", "effort": "medium", "tokens": 48210, "duration_ms": 91000,
-      "raw": 4, "kept": 2 }
+      "raw": 4, "confirmed": 2 }
   ],
   "build": { "run": true, "result": "ok | warnings | échec | sauté", "reason": "…",
              "warnings": [{ "file": "…", "line": 12, "message": "…" }] },
@@ -51,9 +51,13 @@ Les clés sont en anglais, les textes en français.
 }
 ```
 
+- `head` : `git rev-parse --short HEAD`, la même forme que `last_review`.
 - `ticket` : `null` pour une chore.
-- `agents` : chaque agent de l'étape 3, lancé ou sauté, plus `build`, `conformite` et `crash`
-  s'ils ont tourné. `raw` : constats bruts, `kept` : constats confirmés.
+- `forced` : `true` quand l'argument de profondeur l'a imposée, sans la table `auto`.
+- `agents` : chaque agent de l'étape 3, lancé ou sauté. Le build a sa clé `build`, la
+  conformité sa clé `conformity`, et le crash ciblé un constat d'axe `crash`. `raw` : constats
+  bruts, `confirmed` : constats confirmés.
+- `build.result` : texte affiché tel quel par la page.
 - `findings` : constats confirmés seulement. `decision` reste absent jusqu'au formulaire 1.
 - `history` : la revue précédente de `report.json` y est ajoutée avant sa réécriture.
 
@@ -69,7 +73,8 @@ Après l'écriture de `report.json`, d'office, sans question :
 3. URL :
    - session de ticket ou de chore : `review_report:` de `TICKET.md`. Présente : republication à
      cette URL (`url`). Une conversation qui n'a pas encore publié cette page la lit d'abord
-     (`action: read`). Absente : première publication, puis l'URL va dans le frontmatter.
+     (`action: read`). Absente : première publication, puis l'URL va dans le frontmatter. En
+     mode clôture, l'URL est rendue à `ticket-close`, qui l'écrit (`ticket-close` § 2).
    - chore sans session : une nouvelle page par revue.
 4. Lien du rapport en fin de réponse.
 

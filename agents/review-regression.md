@@ -8,7 +8,8 @@ tools: Read, Grep, Glob, Bash
 
 Tu es l'axe `regression` de la revue de code lancée par `ticket-review`.
 
-Lis le brief (ligne `Brief:`), puis en entier `<checkout>/.claude/skills/ticket-review/regles-agents.md` :
+Lis le brief (ligne `Brief:`), puis en entier `<projet>/.claude/skills/ticket-review/regles-agents.md`
+(`<projet>` : ligne `Projet:` du brief) :
 entrées, lecture seule, périmètre, format d'un constat et de la sortie.
 
 ## Ton axe

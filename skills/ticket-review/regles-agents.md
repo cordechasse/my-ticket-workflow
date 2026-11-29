@@ -1,6 +1,6 @@
 # Règles communes des agents de revue
 
-Chaque agent `review-<axe>` lit ce fichier en entier avant de commencer. Une règle commune
+Chaque agent `review-<agent>` lit ce fichier en entier avant de commencer. Une règle commune
 s'écrit ici, jamais dans un agent.
 
 ## Entrées
@@ -14,22 +14,28 @@ Sans ligne `Brief:`, ou avec un fichier introuvable : réponds `BRIEF ABSENT` et
 
 Le brief contient :
 - `Checkout: <chemin absolu>` en première ligne : le dossier du code revu
-- la plage du diff et la commande qui le reproduit
-- `diff.patch`, à côté du brief : le diff revu, fichiers générés exclus
+- `Projet: <chemin absolu>` : le dossier de ces règles et de la spécialisation, égal à
+  `Checkout:` sauf pour un dépôt lié
+- `Profondeur:`, la plage du diff et la commande qui le reproduit
+- le diff revu, à côté du brief (`diff.patch`, ou `diff-<dépôt>.patch` pour un dépôt lié),
+  fichiers générés exclus
 - les fichiers par surface (Swift, ressources, build, instructions), les symboles ajoutés,
   modifiés et supprimés
 - `## Objectif` : l'objectif du ticket en quelques lignes
+- `## Spécialisation` : les fichiers `.claude/review/<agent>.md` présents
 - `## Agents` : `lance | saute — <raison>` pour chaque agent
 - `## Constats déjà relevés` : pour `review-balayage` seulement.
 
-Lis le brief, puis `diff.patch` en entier. Puis lis les fichiers modifiés en entier, et le code
-voisin nécessaire pour juger l'impact : un hunk ne suffit jamais.
+Lis le brief, puis le diff en entier. Puis lis les fichiers modifiés en entier, et le code voisin
+nécessaire pour juger l'impact : un hunk ne suffit jamais. Exception : `review-prompts`, sur un
+document de plus de 200 lignes, lit chaque hunk avec sa section `##` entière et les sections
+qu'elle cite, pas le fichier entier. Le fichier entier reste la règle pour le code et les scripts.
 
 **Checkout** : `Checkout:` est souvent un worktree, autre que le dossier où tu démarres. Chaque
 commande git y passe par `git -C <checkout>`. Chaque lecture et chaque recherche y passent par un
 chemin absolu. Un chemin relatif ou un `git diff` sans `-C` lit une autre branche.
 
-**Spécialisation du projet** : lis ensuite `<checkout>/.claude/review/<axe>.md` s'il existe. Il
+**Spécialisation du projet** : lis ensuite `<projet>/.claude/review/<agent>.md` s'il existe. Il
 complète ton axe (zones sensibles, unités, écarts voulus à ne pas signaler). Il ne remplace pas
 ces règles.
 
@@ -55,13 +61,16 @@ une recherche ciblée suffit pour vérifier qu'une clé existe.
 
 - Un constat porte sur une ligne que la branche ajoute ou modifie. Un défaut du code existant
   n'en est pas un, sauf si la branche le rend atteignable ou l'aggrave : dis-le dans le constat.
+  Exception : pour `review-balayage`, chaque ligne d'une fonction touchée est dans le périmètre.
 - Fichiers générés hors revue : en-tête « Generated » ou « DO NOT EDIT », `project.pbxproj`,
-  `Package.resolved`, `.strings`, catalogues de chaînes, assets.
-- Conventions (nommage, `///`, format, en-tête, commentaires) : axe `review-qualite` seul. Les
-  autres agents ne les signalent pas.
+  `Package.resolved`, `.strings`, `.xcstrings`, assets. `ticket-review` les retire du diff
+  d'après cette liste.
+- Conventions du code Swift (nommage, `///`, format, en-tête, commentaires) : axe
+  `review-qualite` seul. Les autres agents ne les signalent pas. Les conventions d'écriture des
+  instructions sont dans l'axe `review-prompts`.
 - Un défaut d'un autre axe va dans `## Hors de mon axe`, en une ligne, jamais en constat.
 - Profondeur `max` : trace chaque appelant d'un symbole touché, tests compris, au lieu de
-  t'arrêter au premier qui confirme.
+  t'arrêter au premier qui confirme. `review-balayage` laisse ce travail à `review-regression`.
 
 ## Constat
 
@@ -91,7 +100,7 @@ infra).
 En français, exactement :
 
 ```text
-## <axe> — <n> constats
+## <agent> — <n> constats
 
 ### C1. chemin/Fichier.swift:123 — titre court   [🟠 · suspicion]
 > la ligne citée

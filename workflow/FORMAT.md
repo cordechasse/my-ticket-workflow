@@ -184,8 +184,8 @@ last_pause: YYYY-MM-DD HH:MM
 last_commit: <hash court de HEAD à la pause>
 simulator: <nom court> (<udid>) | none
 related_repos: []
-last_review: <hash court de HEAD à la dernière revue>   # écrit par ticket-review
-review_report: <URL du rapport de revue>                # écrit par ticket-review
+last_review: <hash court de HEAD à la dernière revue>   # écrit par ticket-review ou ticket-close
+review_report: <URL du rapport de revue>                # écrit par ticket-review ou ticket-close
 ---
 # <clé> — <sujet>
 
@@ -205,7 +205,7 @@ Une section sans contenu porte `N/A — <raison>`.
 
 - `base` : la branche d'où part le ticket et où il sera fusionné, écrite par `ticket-start`. `ticket-resume` y mesure le retard de la branche.
 - `simulator` : le simulateur dédié (§ « Nom court, onglet herdr et simulateur »), `none` sans simulateur.
-- `last_review` et `review_report` : absents avant la première revue. `ticket-review` les écrit : hash revu et URL de la page privée du rapport, republiée à chaque revue. `ticket-close` ne relance pas une revue à jour (`ticket-review` § 8).
+- `last_review` et `review_report` : absents avant la première revue. `ticket-review` les écrit, ou `ticket-close` après une revue lancée par la clôture : hash revu et URL de la page privée du rapport, republiée à chaque revue. `ticket-close` ne relance pas une revue à jour (`ticket-review` § 8).
 - `related_repos` : vide (`[]`) si la session ne touche qu'un repo. Une session transverse vit dans un seul repo (celui où l'implémentation est enracinée) et déclare les autres ici, en chemin absolu, avec leur branche et leur `last_commit` :
 
 ```yaml

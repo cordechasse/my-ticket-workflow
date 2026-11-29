@@ -74,9 +74,9 @@ La revue contrôle le travail de la branche avant toute écriture de clôture : 
 
 Revue sautée : un lot de « Lots » sans `✓`. Le code est incomplet, le formulaire 1 le dit.
 
-**Revue à jour** (`ticket-review` § 8) : `last_review` dans `TICKET.md`, aucun fichier hors de `docs/tickets/<slug>/` changé depuis, et `report.json` du dossier de travail de la revue avec `head` égal à `last_review`. La clôture reprend son verdict, ses tableaux, ses constats et leurs décisions, sans relancer d'agent. Une ligne l'annonce, avec le lien `review_report`. Les commentaires du ticket sont lus ici pour l'étape 5 (adaptateur § « Lire les commentaires »).
+**Revue à jour** (`ticket-review` § 8) : `last_review` dans `TICKET.md`, aucun fichier hors de `docs/tickets/<slug>/` changé depuis, et `report.json` du dossier de travail de la revue avec `head` égal à `last_review`. La clôture reprend son verdict, ses constats et leurs décisions, sans relancer d'agent. Une ligne l'annonce, avec le lien `review_report`. La session refait la conformité (`ticket-review` § 5, « Conformité »), car le ticket a pu changer depuis la revue. Les commentaires du ticket, lus pour cela, servent aussi à l'étape 5 (adaptateur § « Lire les commentaires »). Une exigence devenue partielle ou absente compte comme un 🟠 dans le verdict repris.
 
-Sinon : invoque `ticket-review` avec `clôture` et la session. La revue rend son verdict, ses tableaux et le lien du rapport, sans formulaire. Les commentaires du ticket qu'elle a lus servent à l'étape 5.
+Sinon : invoque `ticket-review` avec `clôture` et la session. La revue rend son verdict, ses tableaux, le hash revu et le lien du rapport, sans formulaire, et n'écrit rien dans `TICKET.md`. Les commentaires du ticket qu'elle a lus servent à l'étape 5.
 
 ### Formulaire 1
 
@@ -85,12 +85,14 @@ La réponse affiche l'état des lieux, puis le verdict et les tableaux de la rev
 **Formulaire 1** : session, ticket, cible, résultat du rejeu, reste à faire, verdict, nombre d'exigences non couvertes et de constats par sévérité. La recommandation suit le verdict. Options :
 - **Corriger maintenant** : les constats deviennent le lot « Revue de clôture ». La session le conduit (FORMAT § « Conduite de session ») : début de lot, diff, test par l'utilisateur, commits. Puis elle relance la clôture à l'étape 0.
 - **Corriger plus tard** : le lot est écrit, puis `ticket-pause`. La clôture s'arrête, `/ticket-resume` reprendra le lot.
-- **Clôturer** : reste à faire, exigences non couvertes et constats vont dans « Non fait ».
+- **Clôturer** : reste à faire, exigences non couvertes et constats vont dans « Non fait ». Revue lancée dans cette clôture : le frontmatter de revue est commité avant l'étape 7 (paragraphe suivant).
 - **Annuler**.
 
 Par « Other », l'utilisateur nomme les constats à corriger. Les autres sont écartés, avec la raison qu'il donne. Sans constat ni exigence non couverte : clôturer ou annuler.
 
 Après la réponse : décisions écrites dans `report.json` et rapport republié (`ticket-review`, `rapport.md`), puis journal (`ticket-review` § 9) si la revue a tourné dans cette clôture. Lot « Revue de clôture » au format de `ticket-review` § 8.
+
+**Frontmatter de revue**, revue lancée dans cette clôture : `last_review: <hash revu>` et `review_report: <URL>` écrits dans `TICKET.md` (FORMAT § « Frontmatter »). Avec « Clôturer », `TICKET.md` est commité seul avant l'étape 7, `docs(ticket): revue sur <hash revu> #<clé>`, car le `git rm -r` de l'étape 7 refuse un fichier modifié. Le formulaire 1 vaut accord pour ce commit : son option le dit (FORMAT § « Commits »). Avec « Corriger maintenant » ou « Corriger plus tard », le frontmatter part avec le commit du lot ou de la pause.
 
 ### Chore
 

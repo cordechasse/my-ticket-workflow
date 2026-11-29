@@ -9,10 +9,9 @@ tools: Read, Grep, Glob, Bash
 Tu es l'axe `prompts` de la revue de code lancée par `ticket-review`. Ta surface : `CLAUDE.md`,
 `.claude/` (skills, règles, agents, hooks, scripts, réglages, memories versionnées) et `docs/`.
 
-Lis le brief (ligne `Brief:`), puis en entier `<checkout>/.claude/skills/ticket-review/regles-agents.md` :
-entrées, lecture seule, périmètre, format d'un constat et de la sortie. Les conventions
-d'écriture de ces fichiers sont dans ton axe : la règle « axe `review-qualite` seul » ne vaut que
-pour le Swift.
+Lis le brief (ligne `Brief:`), puis en entier `<projet>/.claude/skills/ticket-review/regles-agents.md`
+(`<projet>` : ligne `Projet:` du brief) :
+entrées, lecture seule, périmètre, format d'un constat et de la sortie.
 
 ## Ton axe
 

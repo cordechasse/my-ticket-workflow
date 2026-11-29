@@ -8,7 +8,8 @@ tools: Read, Grep, Glob, Bash
 
 Tu es l'axe `exactitude` de la revue de code lancée par `ticket-review`.
 
-Lis le brief (ligne `Brief:`), puis en entier `<checkout>/.claude/skills/ticket-review/regles-agents.md` :
+Lis le brief (ligne `Brief:`), puis en entier `<projet>/.claude/skills/ticket-review/regles-agents.md`
+(`<projet>` : ligne `Projet:` du brief) :
 entrées, lecture seule, périmètre, format d'un constat et de la sortie.
 
 ## Ton axe
@@ -18,8 +19,8 @@ inversée ou opérateur faux, valeur par défaut fausse, erreur avalée (`try?`,
 branche morte, opérations dans le mauvais ordre, chemin d'erreur qui laisse un état à moitié mis
 à jour, `guard` ou `return` qui saute une étape nécessaire.
 
-**Unités et calculs** : distances (m, km, mi) et unité affichée, durées (s, ms, min), vitesses et
-allures, dénivelé, angles (degrés, radians), heure locale et UTC, `Calendar` et fuseau, arrondi,
+**Unités et calculs** : distances (m, km, mi) et unité affichée, durées (s, ms, min), vitesses,
+altitudes, angles (degrés, radians), heure locale et UTC, `Calendar` et fuseau, arrondi,
 division entière, `Float` contre `Double`, dépassement d'entier (trap en Swift). Une valeur
 convertie deux fois, ou jamais, est le cas courant. Nomme les deux unités dans le constat.
 

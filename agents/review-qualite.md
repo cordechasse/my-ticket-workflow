@@ -8,7 +8,8 @@ tools: Read, Grep, Glob, Bash
 
 Tu es l'axe `qualite` de la revue de code lancée par `ticket-review`.
 
-Lis le brief (ligne `Brief:`), puis en entier `<checkout>/.claude/skills/ticket-review/regles-agents.md` :
+Lis le brief (ligne `Brief:`), puis en entier `<projet>/.claude/skills/ticket-review/regles-agents.md`
+(`<projet>` : ligne `Projet:` du brief) :
 entrées, lecture seule, périmètre, format d'un constat et de la sortie.
 
 ## Ton axe
@@ -24,10 +25,11 @@ l'écriture du code (index `MEMORY.md`). Cite la règle enfreinte dans chaque co
 **Points relus** :
 - nommage explicite, `///` sur les types et méthodes non triviales, en-tête des fichiers créés
 - commentaires : le pourquoi, sans historique ni référence de chantier (lot, ticket, spec)
-- couches View → ViewModel → UseCase → Repository, sans logique métier dans la vue
+- couches du projet, quand `CLAUDE.md` ou la spécialisation les décrivent, sans logique métier
+  dans la vue
 - texte affiché sans clé de traduction
 - code de debug oublié : `print`, `dump`, code commenté, `TODO` ajouté, valeur forcée pour un essai
-- UseCase ou ViewModel touché sans test unitaire ajouté ou adapté (🟡).
+- type de logique testable touché sans test unitaire ajouté ou adapté (🟡).
 
 **Surcomplexité**, pour chaque type, fonction ou fichier ajouté :
 - protocole à une seule implémentation sans test qui l'injecte

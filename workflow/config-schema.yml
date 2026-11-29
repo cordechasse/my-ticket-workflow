@@ -49,6 +49,8 @@ simulator.root_cert: {}
 translations.localizables: { required_if: translations }
 translations.rules: { required_if: translations }
 
+review.sensitive_paths: {}
+
 package.url: {}
 package.push_url: {}
 

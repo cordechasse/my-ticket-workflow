@@ -11,7 +11,8 @@ Langue : français pour chaque texte visible, du premier au dernier message (FOR
 
 Lis, depuis la racine du dépôt, chaque section de `.claude/workflow/FORMAT.md` que ce skill cite,
 au moment de l'appliquer (`rg -n '^#' <fichier>` donne sa ligne). RULES se lit seulement sans
-`base:` (étape 1). En mode clôture, `ticket-close` a déjà lu ces fichiers : pas de relecture.
+`base:` (étape 1). En mode clôture, `ticket-close` a déjà lu ces fichiers : pas de relecture, sauf
+une section citée qui n'est plus dans le contexte.
 
 La revue cherche les bugs avant la clôture, à un coût maîtrisé : des agents spécialisés, lancés
 seulement quand le diff les concerne, puis une vérification de chaque constat par la session.
@@ -86,7 +87,7 @@ Agents du paquet (`.claude/agents/paquet/review-*.md`), modèle et effort dans l
 | `balayage` | profondeur `max` et fichier Swift, après les autres |
 
 Par profondeur :
-- `basse` : `qualite`, `exactitude`, et `prompts` sur son déclencheur
+- `basse` : `qualite`, `exactitude`, et `prompts`, `donnees-api`, `app-store` sur leur déclencheur
 - `normale` : chaque agent dont le déclencheur apparaît
 - `max` : chaque agent de la surface touchée, un niveau d'effort au-dessus (`medium` → `high`,
   `high` → `xhigh`) :
@@ -251,9 +252,16 @@ Lot écrit à la fin de « Lots », au format de FORMAT § « Lots » :
 
 Frontmatter de `TICKET.md`, hors mode clôture : `last_review: <hash court de HEAD>` et
 `review_report: <URL>` (FORMAT § « Frontmatter »). Le hash court vient de
-`git rev-parse --short HEAD`, comme `head` de `report.json`. Revue à jour : aucun fichier hors de `docs/tickets/<slug>/` ne
-change entre `last_review` et `HEAD` (`git diff --quiet <last_review> HEAD -- .
-':!docs/tickets/<slug>'`). Le commit de `TICKET.md` ne rend donc pas la revue périmée.
+`git rev-parse --short HEAD`, comme `head` de `report.json`.
+
+Revue à jour : aucun fichier hors de `docs/tickets/<slug>/` ne change entre `last_review` et
+`HEAD`. Commande :
+
+```bash
+git diff --quiet <last_review> HEAD -- . ':!docs/tickets/<slug>'
+```
+
+Le commit de `TICKET.md` ne rend donc pas la revue périmée.
 
 ## 9. Journal
 

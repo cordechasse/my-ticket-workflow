@@ -78,13 +78,14 @@ Agents du paquet (`.claude/agents/paquet/review-*.md`), modèle et effort dans l
 | `donnees-api` | `Codable`, DTO, `UserDefaults`, fichier stocké, Keychain, `#if DEBUG`, `.xcconfig` |
 | `app-store` | `Info.plist`, `.xcprivacy`, entitlements, `Package.swift`, achats, permission, `Logger` |
 | `prompts` | `CLAUDE.md`, `.claude/`, `docs/` |
-| `balayage` | profondeur `max` seulement, après les autres |
+| `balayage` | profondeur `max` et fichier Swift, après les autres |
 
 Par profondeur :
 - `basse` : `qualite`, `exactitude`, et `prompts` sur son déclencheur
 - `normale` : chaque agent dont le déclencheur apparaît
-- `max` : chaque agent de la surface touchée (Swift : les 8 premiers, instructions : `prompts`),
-  puis `balayage`, chacun un niveau d'effort au-dessus (`medium` → `high`, `high` → `xhigh`).
+- `max` : chaque agent de la surface touchée (Swift : les 8 premiers puis `balayage`,
+  instructions : `prompts`), chacun un niveau d'effort au-dessus (`medium` → `high`,
+  `high` → `xhigh`).
 
 La session lit les chemins et les hunks, puis écrit pour chaque agent `lance | saute — <raison>`.
 Dans le doute, l'agent est lancé. Aucun fichier Swift : les agents Swift sont sautés (« aucun

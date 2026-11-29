@@ -59,6 +59,7 @@ skill de build prod, s'il existe
 | `/ticket-pause` | Sauvegarder l'avancement | Manuel ou automatique | Commits proposés | | |
 | `/ticket-resume` | Reprendre un ticket | Manuel ou automatique | Worktree si besoin. Retards proposés à la fusion : release sur ses sources, puis branche sur la release | Type corrigé, session plus ancienne que la reproduction seulement | |
 | `/ticket-close` | Clôturer et intégrer un ticket | Manuel | Commits de clôture, fusion, push, suppressions | Commentaire au lecteur au statut « En attente de livraison », `a-livrer` | |
+| `/ticket-review` | Revoir le code de la branche avant clôture | Manuel ou automatique | Lecture seule | Lecture seule | Rapport privé en artefact, rapport de crash en lecture |
 | `/ticket-check` | Vérifier un ticket déjà traité | Manuel | Lecture seule | Lecture seule | |
 | `/chore` | Démarrer une chore (outillage sans ticket) | Manuel | Branche `chore/`, worktree et commit de démarrage, depuis `develop` | | |
 | `/version-start` | Planifier une version | Manuel ou automatique | | Création ou renommage d'une version | |
@@ -67,7 +68,7 @@ skill de build prod, s'il existe
 | `/version-health` | Lire la stabilité d'une version publiée (module `crash_reporter`) | Manuel | Lecture seule | Création d'un `Bug` après accord | Rapport de crash en lecture, note après accord |
 | `/show-diff` | Relire les modifications de la branche | Manuel ou automatique | Lecture seule. Clé `my-ticket-workflow.gitClient` du git config au premier lancement | | Outil Git de l'utilisateur |
 
-**Lancement** : un skill manuel se lance seulement en tapant `/nom`. C'est le cas de tous ceux qui poussent, publient ou écrivent dans le tracker. Un skill « manuel ou automatique » peut aussi être lancé par Claude quand la demande y correspond (« on fait une pause »), ou par un autre skill : `ticket-start` appelle `ticket-resume`, `version-hotfix` appelle `version-start`.
+**Lancement** : un skill manuel se lance seulement en tapant `/nom`. C'est le cas de tous ceux qui poussent, publient ou écrivent dans le tracker. Un skill « manuel ou automatique » peut aussi être lancé par Claude quand la demande y correspond (« on fait une pause »), ou par un autre skill : `ticket-start` appelle `ticket-resume`, `ticket-close` appelle `ticket-review`, `version-hotfix` appelle `version-start`.
 
 **Principes communs**
 - Chaque écriture externe (push, suppression distante, tracker, publication) et chaque commit attend un accord explicite dans un formulaire. Un formulaire vaut accord pour ce qu'il affiche, et rien de plus.
@@ -319,7 +320,7 @@ develop │ build périmé                              (hors session de ticket)
 
 ### ticket-close
 
-**Rôle** : clôturer un ticket et l'intégrer. Il revoit d'abord le travail de la branche : qualité du code, fuites et CPU, conformité à la demande du ticket et à ses commentaires. Puis il range ce qui doit survivre là où on le relira (pourquoi durable dans le code, synthèse dans le commit de clôture, explication au lecteur dans le tracker), supprime le dossier de travail, fusionne la branche sur sa base et nettoie.
+**Rôle** : clôturer un ticket et l'intégrer. Il revoit d'abord le travail de la branche par `/ticket-review`, sauf si la revue est à jour. Puis il range ce qui doit survivre là où on le relira (pourquoi durable dans le code, synthèse dans le commit de clôture, explication au lecteur dans le tracker), supprime le dossier de travail, fusionne la branche sur sa base et nettoie.
 
 **Quand** : quand le ticket est fini et testé. Il accepte de clôturer avec du reste à faire, qui part alors dans « Non fait ».
 
@@ -343,10 +344,9 @@ Ticket Bug : rejeu des flows Maestro de reproduction sur le simulateur dédié
 non reproduit, correctif sans test unitaire ni raison : reste à faire
   │
   ▼
-Revue du diff de la branche (sautée si un lot n'est pas fini)
-  ├── qualité ─────────► sous-agent ──┐
-  ├── fuites et CPU ───► sous-agent ──┼── constats vérifiés dans le code
-  └── conformité ──────► session ─────┘   (description et commentaires du ticket)
+Revue (sautée si un lot n'est pas fini)
+  ├── à jour (last_review, aucun code changé depuis) ──► verdict repris
+  └── sinon ──► /ticket-review en mode clôture (sans formulaire)
   │
   ▼
 1. Corriger maintenant, corriger plus tard, clôturer ou annuler ?
@@ -391,11 +391,56 @@ Le commentaire au lecteur commence par `# Statut`, de texte « En attente de liv
 | Git, branche du ticket | Commit `docs(<scope>): …` des commentaires de code. Commit `docs(ticket): clôture, … #APP-<n>` qui supprime `docs/tickets/<slug>/` et porte la synthèse (décisions, non fait, traductions) |
 | Git, cible | Commit de merge `--no-ff` dans `release/X.Y.Z`, `poc/<nom>` (ticket d'une version POC) ou `develop` (branche `chore/`), `Merge branch '<branche>' into <cible> #APP-<n>`, poussé après accord |
 | Rejeu | Ticket `Bug`, module `maestro` : build de la branche et rejeu des flows de `docs/tickets/<slug>/maestro/` sur le simulateur dédié, recréé après accord s'il manque. Les flows disparaissent avec le dossier, sans copie dans `maestro/flows/` |
-| Revue | Deux sous-agents en parallèle (qualité, fuites et CPU) sur `origin/<cible>...HEAD`, avec `swiftformat --lint` et `swiftlint lint` sans écriture. Conformité lue dans le tracker (description, commentaires). Aucune mesure Instruments : une suspicion devient une vérification à faire dans Xcode. Constats à corriger : lot « Revue de clôture » ajouté à `TICKET.md` |
+| Revue | `/ticket-review` en mode clôture, sauf revue à jour : verdict, tableaux et rapport repris. Constats à corriger : lot « Revue de clôture » ajouté à `TICKET.md` |
 | Nettoyage | Worktree du ticket, branche locale, branche distante, dossiers de build (DerivedData MobileBuildMCP et Xcode retrouvés par `worktree-derived-data.sh`, workspace MobileBuildMCP du worktree, runs finis de `test-products`), simulateur dédié, chacun après accord |
 | Tracker | Commentaire au lecteur (statut, puis livré, recette et traductions de chaque problème, demandes non livrées) au push, puis statut `a-livrer` en fusion directe. En pull request, commentaire seul : le ticket reste `en-cours` jusqu'au build staging |
 
 Arrêts : version du ticket incohérente avec la base de la branche (placeholder, version publiée entre-temps, branche partie de la mauvaise base), constats de la revue à corriger plus tard, working tree sale au moment de l'intégration, conflit de fusion, cible locale en avance sur origin.
+
+### ticket-review
+
+**Rôle** : chercher les bugs de la branche avant sa clôture, à un coût maîtrisé. Des agents spécialisés lisent le diff, chacun sur son axe, lancés seulement quand le diff les concerne. Un build recompile les fichiers du diff pour leurs warnings. La session vérifie la conformité à la demande, puis chaque constat dans le code, et donne un verdict.
+
+**Quand** : en fin de lot ou avant `/ticket-close`, de préférence dans une session neuve : la vérification se fait hors du contexte long des lots. `/ticket-close` l'appelle seul quand la revue n'est pas à jour.
+
+**Usage** : `/ticket-review`, `/ticket-review max`, `/ticket-review <slug>`. La profondeur (`basse`, `normale`, `max`) se choisit seule par une table de signaux, ou se force en argument.
+
+```text
+/ticket-review
+  │
+  ▼
+Session, cible, plage (delta seul après un lot « Revue de clôture »)
+  │
+  ▼
+Profondeur : argument, sinon table auto (zone sensible, taille du diff, crash…)
+  │
+  ▼
+Agents : lance | saute, par déclencheur et profondeur ──► brief hors du dépôt
+  │
+  ├── agents review-* en arrière-plan ──┐
+  ├── build des fichiers Swift du diff ─┼── vérification de chaque constat
+  ├── conformité (tracker, TICKET.md) ──┤   par la session
+  └── crash ciblé (module crash_reporter)
+  │                                      balayage en profondeur max
+  ▼
+Verdict, tableaux, rapport privé en artefact (lien)
+  │
+  ▼
+1. Corriger maintenant, corriger plus tard ou garder en l'état ?
+  │
+  ▼
+last_review et review_report dans TICKET.md, journal de rendement
+```
+
+Agents (`.claude/agents/paquet/review-*.md`) : `qualite`, `app-store` et `prompts` en Sonnet, `exactitude`, `regression`, `concurrence`, `memoire-cpu`, `batterie`, `donnees-api` en Opus, effort `medium`. `balayage` en Opus `high`, en profondeur `max` seulement. En profondeur `max`, chaque agent monte d'un niveau d'effort. Un projet spécialise un agent par `.claude/review/<agent>.md`, et nomme ses zones sensibles dans `review.sensitive_paths` de la config.
+
+| Impact | Détail |
+|---|---|
+| Git | Lecture seule. Brief, diff et `report.json` dans `<git-common-dir>/claude/review/<slug>/`, hors du dépôt |
+| `TICKET.md` | `last_review`, `review_report`, et le lot « Revue de clôture » si des constats sont à corriger |
+| Build | MobileBuildMCP, DerivedData du worktree, fichiers Swift du diff touchés avant un build incrémental |
+| Externe | Rapport privé en artefact, republié à la même URL à chaque revue. Rapport de crash lu pour un `Bug` issu d'un crash |
+| Journal | Une ligne par agent et par revue dans `<git-common-dir>/claude/review-log.jsonl`, synthèse proposée toutes les 10 revues |
 
 ### ticket-check
 
@@ -714,6 +759,9 @@ Le choix de l'outil vaut pour tous les worktrees du clone. Pour le changer : `gi
 | [`.claude/scripts/link.sh`](../.claude/scripts/link.sh) | Liens relatifs du projet vers le paquet, écarts listés par `--check` | L'utilisateur, à l'installation et à chaque montée de version |
 | [`.claude/scripts/check.sh`](../.claude/scripts/check.sh) | Contrôle de l'installation : config, adaptateurs, réglages, liens, memories, hook `commit-msg`, copie du paquet, fichiers locaux | L'utilisateur, `link.sh`, `ticket-close` (§ « Paquet partagé ») |
 | [`.claude/workflow/adapters/`](../.claude/workflow/adapters/) | Geste propre à un service : `tracker-<tracker.provider>`, `forge-<forge.provider>`, `published-<releases.published>` | Skills qui écrivent dans le tracker, la forge ou lisent les versions publiées |
+| [`.claude/agents/paquet/`](../.claude/agents/paquet/) | Agents de revue `review-*` : axe, modèle, effort | `ticket-review` |
+| [`.claude/skills/ticket-review/regles-agents.md`](../.claude/skills/ticket-review/regles-agents.md) | Règles communes des agents : entrées, lecture seule, sévérités, format de sortie | Agents `review-*` |
+| [`.claude/skills/ticket-review/rapport.md`](../.claude/skills/ticket-review/rapport.md) | Schéma de `report.json` et publication du rapport (gabarit `rapport.html`) | `ticket-review`, `ticket-close` |
 | [`.claude/rules/paquet/manual-tests.md`](../.claude/rules/paquet/manual-tests.md) | Protocole de chaque test manuel : annonce, un test à la fois, résultat écrit | Claude Code, chargé à chaque session (sans `paths:`) |
 | [`.claude/workflow/FORMAT.md`](../.claude/workflow/FORMAT.md) | Format des fichiers de travail, conventions de ticket, de branche, de worktree, de commit et de fusion | Skills `ticket-*`, `chore`, `version-health` (§ « Ticket »), skills locaux qui créent un ticket |
 | [`.claude/workflow/RULES.md`](../.claude/workflow/RULES.md) | Lecture de l'état, définitions (version publiée, ouverte, à ouvrir), onglet herdr et phase des skills de version et des skills sans version, rôle de `develop`, releases en parallèle, création d'une release, fusion entre branches longues, base d'un ticket, cohérence à l'intégration, statuts logiques | `ticket-start`, `chore`, `ticket-close`, skills `version-*`, `show-diff` (§ « Base d'une branche a posteriori »), skills locaux de build et de support |

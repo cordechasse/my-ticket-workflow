@@ -1,6 +1,6 @@
 ---
 name: ticket-close
-description: Clôture un ticket ou une chore. Rejeu des flows Maestro de reproduction d'un bug, revue avant clôture (qualité du code, fuites et CPU par deux sous-agents, conformité à la demande du ticket et à ses commentaires), pourquoi durable en commentaires de code, synthèse dans le commit qui supprime docs/tickets/<slug>/, commentaire au lecteur validé, fusion --no-ff sur la base contrôlée avec la version du ticket, push avec passage au statut à livrer, suppression du worktree, des branches et du simulateur dédié.
+description: Clôture un ticket ou une chore. Rejeu des flows Maestro de reproduction d'un bug, revue avant clôture par ticket-review si elle n'est pas à jour (agents, build, conformité à la demande du ticket et à ses commentaires), pourquoi durable en commentaires de code, synthèse dans le commit qui supprime docs/tickets/<slug>/, commentaire au lecteur validé, fusion --no-ff sur la base contrôlée avec la version du ticket, push avec passage au statut à livrer, suppression du worktree, des branches et du simulateur dédié.
 argument-hint: "[session]"
 disable-model-invocation: true
 effort: high
@@ -22,7 +22,7 @@ Le reste se retrouve dans l'historique git (FORMAT § « Retrouver un ticket clo
 Branche `chore/` (FORMAT § « Session de chore ») : cible `develop`, ni tracker ni commentaire au lecteur. Les releases ouvertes recevront `develop` quand une session les touchera (RULES § « Rôle de `develop` »).
 - Avec un dossier de session : toutes les étapes, avec ces écarts. Étape 1 : cible `develop`, sans lecture du tracker ni des versions publiées, et reproduction sautée. Étape 2 : conformité sans tracker (§ « Chore »). Étape 4 : sujet sans clé. Étape 5, formulaire 3 et points du commentaire au lecteur de l'audit : sautés. Étape 8 : la pull request ne publie aucun commentaire, et le push de `develop` du formulaire 6 n'écrit rien dans le tracker.
 - Chore qui modifie le paquet partagé (FORMAT § « Session de chore », point « Paquet partagé ») : § « Paquet partagé », à la fin de l'étape 7.
-- Sans dossier de session (chore démarrée à la main, ou relance après un arrêt dans § « Paquet partagé ») : l'étape 0 est sautée, l'étape 1 se limite à la cible et au working tree, l'étape 2 aux axes qualité et performance (§ « Chore »), puis § « Paquet partagé » si la chore modifie le paquet, puis l'étape 8.
+- Sans dossier de session (chore démarrée à la main, ou relance après un arrêt dans § « Paquet partagé ») : l'étape 0 est sautée, l'étape 1 se limite à la cible et au working tree, l'étape 2 à la revue sans conformité (§ « Chore »), puis § « Paquet partagé » si la chore modifie le paquet, puis l'étape 8.
 
 Une branche de ticket sans dossier de session suit § « Clôture sans correctif » si l'analyse a conclu que l'app n'est pas en cause. Sinon elle s'arrête là : rien à clôturer, propose `/ticket-start`.
 
@@ -70,61 +70,19 @@ En retard : invoque `ticket-pause`, sans son rappel final sur `/clear`. Tu refus
 
 ## 2. Revue
 
-La revue contrôle le travail de la branche avant toute écriture de clôture, sur trois axes : qualité du code, fuites et CPU, conformité à la demande.
+La revue contrôle le travail de la branche avant toute écriture de clôture : bugs par des agents spécialisés, warnings du build, conformité à la demande. Elle vit dans le skill `ticket-review`.
 
-Diff revu : `git diff origin/<cible>...HEAD` dans le dépôt. Dans chaque `related_repos`, le diff part de la base de sa branche, confirmée par l'utilisateur quand elle n'est pas évidente. Les fichiers générés en sont exclus : en-tête « Generated » ou « DO NOT EDIT », `project.pbxproj`, `Package.resolved`, `.strings`, assets. Un constat porte sur une ligne que la branche ajoute ou modifie. Un défaut du code existant n'en est pas un.
+Revue sautée : un lot de « Lots » sans `✓`. Le code est incomplet, le formulaire 1 le dit.
 
-Revue sautée :
-- un lot de « Lots » sans `✓` : le code est incomplet, le formulaire 1 le dit
-- un diff sans fichier Swift : seul l'axe conformité reste.
+**Revue à jour** (`ticket-review` § 8) : `last_review` dans `TICKET.md`, aucun fichier hors de `docs/tickets/<slug>/` changé depuis, et `report.json` du dossier de travail de la revue avec `head` égal à `last_review`. La clôture reprend son verdict, ses tableaux, ses constats et leurs décisions, sans relancer d'agent. Une ligne l'annonce, avec le lien `review_report`. Les commentaires du ticket sont lus ici pour l'étape 5 (adaptateur § « Lire les commentaires »).
 
-Relance après un lot « Revue de clôture » terminé : son titre donne le hash de la revue précédente. Les sous-agents revoient seulement les commits de `<hash>..HEAD`, sans les fusions de la base (`git log --no-merges -p <hash>..HEAD`). La session contrôle que chaque étape du lot est cochée, avec son commit. La conformité est refaite en entier : le ticket a pu changer.
-
-### Qualité, fuites et CPU
-
-Deux sous-agents `general-purpose`, en effort `high` (paramètre `effort` de chaque appel), lancés dans le même message pour travailler en parallèle. Chacun reçoit :
-- les chemins des dépôts, la plage du diff et la liste des fichiers revus
-- son axe et ses règles, ci-dessous
-- la consigne de relever seulement les lignes ajoutées ou modifiées par la branche
-- le format de retour, en français : un constat par entrée, avec `fichier:ligne`, règle, constat, correction proposée, certitude (prouvé à la lecture, ou suspicion).
-
-Aucun ne reçoit `TICKET.md` ni le raisonnement de la session : leur lecture reste neuve.
-
-**Qualité** :
-- `swiftformat --lint` et `swiftlint lint --quiet` sur les fichiers Swift revus, depuis la racine de leur dépôt. Seuls les écarts sur une ligne du diff comptent.
-- règles : `~/.claude/CLAUDE.md` s'il existe, `CLAUDE.md` du dépôt, les règles de `.claude/rules/` dont les `paths:` couvrent un fichier du diff, et les memories `feedback_*` de `.claude/context/` qui portent sur l'écriture du code (chemins choisis dans `MEMORY.md`)
-- points relus : nommage, `///`, en-tête des fichiers créés, commentaires (le pourquoi, sans historique ni référence de chantier), couches View → ViewModel → UseCase → Repository, isolation d'acteur, texte sans clé de traduction, code de debug oublié (`print`, `dump`, code commenté, `TODO` ajouté), tests des UseCases et ViewModels touchés
-- surcomplexité : protocole à une seule implémentation sans test qui l'injecte, générique ou paramètre de configuration utilisé une seule fois, couche de pure délégation (UseCase qui transmet au Repository sans rien ajouter, wrapper), code ajouté mais jamais appelé, imbrication profonde, fonction longue, `switch` aux branches quasi identiques, réimplémentation locale d'une abstraction partagée existante. Pour chaque type, fonction ou fichier ajouté, le sous-agent cherche une version plus simple qui fait la même chose, et la donne comme correction.
-
-**Fuites et CPU** :
-- cycles de rétention : closure stockée qui capture `self` fortement (`sink`, observer, `Timer`, completion gardée, `Task` en propriété), delegate non `weak`, coordinator enfant jamais retiré de son parent
-- tâches et abonnements jamais arrêtés : `Task` sans annulation, `for await` sans fin, observer NotificationCenter ou KVO, mises à jour de position
-- CPU : travail répété dans `body` (formatter, tri, filtre), timer ou polling fréquent, calcul à chaque position GPS, décodage sur le main actor, précision et `distanceFilter` de `CLLocationManager`
-- mémoire : cache sans limite, collection qui grandit sans borne pendant un suivi, image non réduite.
-
-La session vérifie chaque constat dans le code avant de le présenter. Un constat non confirmé est écarté, et le formulaire 1 donne leur nombre. Une suspicion confirmée comme plausible, mais que la lecture ne prouve pas, devient une vérification ciblée pour l'utilisateur : écran, gestes, outil (Memory Graph d'Xcode, jauge CPU du Debug Navigator) et résultat attendu. Aucune mesure Instruments n'est lancée.
-
-### Conformité
-
-Dans la session, pendant le travail des sous-agents. Sources, dans cet ordre :
-1. la description du ticket (adaptateur § « Lire un ticket »)
-2. ses commentaires (adaptateur § « Lire les commentaires »), du plus ancien au plus récent. Un commentaire qui demande, modifie ou complète crée une exigence ou en remplace une, quel que soit son auteur. Un commentaire `# Statut` donne ce qui a été livré avant : il n'est pas une demande.
-3. « Objectif et périmètre » et les sujets tranchés de `TICKET.md`.
-
-Chaque exigence a une preuve (commit, fichier, test unitaire, test `(recette)` validé) et un statut :
-- couverte
-- partielle ou absente : reste à faire
-- exclue : un sujet tranché ou un commentaire du ticket le décide, cité en source. Sans cette source, elle est absente.
-
-Un changement du diff qui ne répond à aucune exigence est listé « hors demande ». Une exigence simple couverte par un volume disproportionné (nouveaux fichiers, types ou couches) est listée « disproportionnée », avec le volume constaté. L'étape 5 reprend les commentaires du ticket lus ici.
+Sinon : invoque `ticket-review` avec `clôture` et la session. La revue rend son verdict, ses tableaux et le lien du rapport, sans formulaire. Les commentaires du ticket qu'elle a lus servent à l'étape 5.
 
 ### Formulaire 1
 
-La réponse affiche l'état des lieux, puis deux tableaux :
-- conformité : `| # | Exigence | Source | Preuve | Statut |`, puis les changements hors demande et les exigences disproportionnées
-- constats : `| # | Axe | Fichier:ligne | Constat | Correction |`, suspicions marquées, vérification ciblée sous le tableau.
+La réponse affiche l'état des lieux, puis le verdict et les tableaux de la revue (`ticket-review` § 7). Un constat que l'utilisateur a déjà gardé en l'état (formulaire 1 de `ticket-review`) est marqué ainsi : il va dans « Non fait » sans nouvelle question.
 
-**Formulaire 1** : session, ticket, cible, résultat du rejeu, reste à faire, nombre d'exigences non couvertes et de constats. Options :
+**Formulaire 1** : session, ticket, cible, résultat du rejeu, reste à faire, verdict, nombre d'exigences non couvertes et de constats par sévérité. La recommandation suit le verdict. Options :
 - **Corriger maintenant** : les constats deviennent le lot « Revue de clôture ». La session le conduit (FORMAT § « Conduite de session ») : début de lot, diff, test par l'utilisateur, commits. Puis elle relance la clôture à l'étape 0.
 - **Corriger plus tard** : le lot est écrit, puis `ticket-pause`. La clôture s'arrête, `/ticket-resume` reprendra le lot.
 - **Clôturer** : reste à faire, exigences non couvertes et constats vont dans « Non fait ».
@@ -132,22 +90,12 @@ La réponse affiche l'état des lieux, puis deux tableaux :
 
 Par « Other », l'utilisateur nomme les constats à corriger. Les autres sont écartés, avec la raison qu'il donne. Sans constat ni exigence non couverte : clôturer ou annuler.
 
-Lot écrit à la fin de « Lots », au format de FORMAT § « Lots » :
-
-```markdown
-### Lot <n> ▶ Revue de clôture (revue sur <hash court de HEAD>)
-- Objectif : corriger les constats de la revue de clôture
-- Étapes :
-  1. [ ] `<fichier:ligne>` : <constat>. Correction : <correction>
-  2. [ ] Vérifier <suspicion> : <écran, gestes, outil, résultat attendu>
-- Constats écartés : <n°> <constat> (<raison>)
-- Critères d'acceptation : chaque étape cochée, avec son commit
-```
+Après la réponse : décisions écrites dans `report.json` et rapport republié (`ticket-review`, `rapport.md`), puis journal (`ticket-review` § 9) si la revue a tourné dans cette clôture. Lot « Revue de clôture » au format de `ticket-review` § 8.
 
 ### Chore
 
-- Avec un dossier de session : la conformité compare le diff à « Objectif et périmètre » et aux sujets tranchés de `TICKET.md`, sans tracker. Le reste de l'étape s'applique, lot « Revue de clôture » compris.
-- Sans dossier de session : axes qualité et performance seulement, quand le diff touche du Swift. Formulaire 1 : corriger maintenant (sans lot, puis relance de la clôture), intégrer quand même, ou annuler.
+- Avec un dossier de session : la conformité de `ticket-review` compare le diff à « Objectif et périmètre » et aux sujets tranchés de `TICKET.md`, sans tracker. Le reste de l'étape s'applique, lot « Revue de clôture » compris.
+- Sans dossier de session : `ticket-review` sans conformité, toujours relancée (pas de `last_review`). Formulaire 1 : corriger maintenant (sans lot, puis relance de la clôture), intégrer quand même, ou annuler.
 
 ## 3. Commentaires de code
 

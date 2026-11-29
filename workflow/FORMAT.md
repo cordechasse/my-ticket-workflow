@@ -1,6 +1,6 @@
 # Format des sessions de travail
 
-Référence partagée par `ticket-start`, `chore`, `ticket-pause`, `ticket-resume` et `ticket-close`.
+Référence partagée par `ticket-start`, `chore`, `ticket-pause`, `ticket-resume`, `ticket-review` et `ticket-close`.
 
 ## Langue
 
@@ -123,6 +123,7 @@ release/1.4.2 │ staging 1.4.2 : build                         (skill de versio
 - Script absent (worktree d'une release qui n'a pas encore reçu `develop`) : phases sautées sans message jusqu'à la fin du skill. Autre échec (`CLAUDE_CODE_SESSION_ID` absente, par exemple) : une ligne, sans nouvel essai. L'étape n'est jamais bloquante.
 - Phases de `ticket-start` et `chore` : `démarrage : ticket` (`ticket-start`), `démarrage : version` (`ticket-start`), `démarrage : branche`, `démarrage : exploration`, `démarrage : reproduction`, `démarrage : séance d'analyse`, `démarrage : écriture`, `démarrage : audit`.
 - Phase de `ticket-resume` : `reprise`, de la session trouvée jusqu'à la conduite de session.
+- Phases de `ticket-review` lancé seul : `revue : <étape>`, liste dans son skill. Appelé par `ticket-close`, il garde `clôture : revue`.
 - Phases de `ticket-close` : `clôture : <étape>`, liste et effacements dans son skill.
 - Phases des skills `version-*` : `<action> <version> : <étape>`, règle dans RULES § « Onglet herdr et phase », liste dans chaque skill.
 - Phases d'un skill sans version : `<étape>`, avec son `<action>` comme nom court, règle dans RULES § « Onglet herdr et phase », point « Skill sans version », liste dans le skill.
@@ -183,6 +184,8 @@ last_pause: YYYY-MM-DD HH:MM
 last_commit: <hash court de HEAD à la pause>
 simulator: <nom court> (<udid>) | none
 related_repos: []
+last_review: <hash court de HEAD à la dernière revue>   # écrit par ticket-review
+review_report: <URL du rapport de revue>                # écrit par ticket-review
 ---
 # <clé> — <sujet>
 
@@ -202,6 +205,7 @@ Une section sans contenu porte `N/A — <raison>`.
 
 - `base` : la branche d'où part le ticket et où il sera fusionné, écrite par `ticket-start`. `ticket-resume` y mesure le retard de la branche.
 - `simulator` : le simulateur dédié (§ « Nom court, onglet herdr et simulateur »), `none` sans simulateur.
+- `last_review` et `review_report` : absents avant la première revue. `ticket-review` les écrit : hash revu et URL de la page privée du rapport, republiée à chaque revue. `ticket-close` ne relance pas une revue à jour (`ticket-review` § 8).
 - `related_repos` : vide (`[]`) si la session ne touche qu'un repo. Une session transverse vit dans un seul repo (celui où l'implémentation est enracinée) et déclare les autres ici, en chemin absolu, avec leur branche et leur `last_commit` :
 
 ```yaml

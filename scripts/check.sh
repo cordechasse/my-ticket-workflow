@@ -8,7 +8,8 @@
 # - liens (`link.sh --check`), memories citées par le paquet, relais du hook `commit-msg` installé
 # - copie du paquet : ni `CLAUDE.md` ni `AGENTS.md`, aucune édition locale non renvoyée, commit
 #   d'origine égal au tag de `VERSION`
-# - fichiers locaux du projet : chemins `.claude/…` et `docs/…` et skills cités qui n'existent pas.
+# - fichiers locaux du projet (spécialisation des agents de revue comprise) : chemins `.claude/…`
+#   et `docs/…` et skills cités qui n'existent pas.
 # Usage, depuis un dossier du projet : .claude/scripts/check.sh
 # Sortie : code 0 sans rien afficher, ou code 1 et une ligne par écart. Une ligne d'information
 # sur stderr signale un contrôle sauté (dépôt du paquet injoignable), sans changer le code.
@@ -226,7 +227,7 @@ fi
 # ticket (leur historique cite des chemins disparus).
 local_files() {
 	local file
-	for file in CLAUDE.md AGENTS.md "$CONFIG" docs/*.md .claude/rules/*.md; do
+	for file in CLAUDE.md AGENTS.md "$CONFIG" docs/*.md .claude/rules/*.md .claude/review/*.md; do
 		[ -f "$file" ] && [ ! -L "$file" ] && echo "$file"
 	done
 	for file in .claude/skills/*; do

@@ -16,6 +16,7 @@ workflow/FORMAT.md, RULES.md     règles communes aux skills
 workflow/config-schema.yml       clés permises de .claude/workflow.yml, lu par check.sh
 workflow/adapters/               geste propre à un service (Jira, GitHub, Bitbucket…)
 skills/                          ticket-*, chore, version-*, show-diff
+agents/                          agents de revue review-*, lancés par ticket-review
 scripts/, hooks/                 status line, phase, onglet herdr, hook commit-msg, memories,
                                  link.sh (liens du projet), check.sh (contrôle de l'installation)
 rules/manual-tests.md            protocole des tests manuels
@@ -81,20 +82,22 @@ liste les liens morts, à retirer à la main. `link.sh --check` liste les écart
 
 | Lien dans le projet           | Cible                                                |
 |-------------------------------|------------------------------------------------------|
-| `.claude/skills/<skill>` (11) | `../vendor/my-ticket-workflow/skills/<skill>`        |
+| `.claude/skills/<skill>` (12) | `../vendor/my-ticket-workflow/skills/<skill>`        |
 | `.claude/workflow`            | `vendor/my-ticket-workflow/workflow`                 |
 | `.claude/scripts`             | `vendor/my-ticket-workflow/scripts`                  |
 | `.claude/hooks`               | `vendor/my-ticket-workflow/hooks`                    |
 | `.claude/rules/paquet`        | `../vendor/my-ticket-workflow/rules`                 |
+| `.claude/agents/paquet`       | `../vendor/my-ticket-workflow/agents`                |
 | `docs/<doc>.md` (3)           | `../.claude/vendor/my-ticket-workflow/docs/<doc>.md` |
 
-Les 11 skills : `chore`, `show-diff`, `ticket-check`, `ticket-close`, `ticket-pause`,
-`ticket-resume`, `ticket-start`, `version-close`, `version-health`, `version-hotfix`,
+Les 12 skills : `chore`, `show-diff`, `ticket-check`, `ticket-close`, `ticket-pause`,
+`ticket-resume`, `ticket-review`, `ticket-start`, `version-close`, `version-health`, `version-hotfix`,
 `version-start`. Les 3 docs : `SKILLS.md`, `WORKFLOW.md`, `COMMITS.md`.
 
 Les dossiers `.claude/scripts`, `.claude/hooks` et `.claude/workflow` appartiennent au paquet en
 entier. Un script local va dans `scripts/` du projet. Une règle locale va dans `.claude/rules/`,
-hors de `paquet/`. Un skill local va dans `.claude/skills/`, à côté des liens.
+hors de `paquet/`. Un agent local va dans `.claude/agents/`, hors de `paquet/`. La spécialisation
+d'un agent de revue va dans `.claude/review/<agent>.md`. Un skill local va dans `.claude/skills/`, à côté des liens.
 
 ### Réglages
 
@@ -197,7 +200,7 @@ et une ligne par écart. Il contrôle :
 - la copie du paquet : ni `CLAUDE.md` ni `AGENTS.md`, aucune édition commitée dans le projet et
   pas encore renvoyée, commit d'origine égal au tag de `VERSION` (dépôt du paquet lu par
   `git ls-remote`, contrôle sauté hors réseau avec une ligne d'information)
-- les fichiers locaux du projet (`CLAUDE.md`, `docs/`, règles et skills locaux) : chemins
+- les fichiers locaux du projet (`CLAUDE.md`, `docs/`, règles et skills locaux, `.claude/review/`) : chemins
   `.claude/…` et `docs/…` et skills `/<nom>` cités qui n'existent pas.
 
 ## Montée de version

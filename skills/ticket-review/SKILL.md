@@ -45,6 +45,9 @@ mode clôture, la phase reste `clôture : revue`, écrite par `ticket-close`.
 5. Fichiers revus : ceux de la plage, sans `docs/tickets/` ni les fichiers générés (liste dans
    `regles-agents.md` § « Périmètre »). Chaque `related_repos` a sa plage, depuis la base de sa
    branche, confirmée par l'utilisateur quand elle n'est pas évidente.
+6. Hors mode clôture, sans argument de profondeur : revue à jour (§ 8) et `report.json` avec
+   `head` égal à `last_review`, donc arrêt. Une ligne l'annonce, avec le verdict et le lien
+   `review_report`, puis la phase est effacée. Un argument de profondeur relance la revue.
 
 Dossier de travail : `<git-common-dir>/claude/review/<slug>/`, hors du dépôt, commun aux
 worktrees (`git rev-parse --path-format=absolute --git-common-dir`). Chore sans session : slug de
@@ -161,8 +164,10 @@ Notes de chaque notification gardées pour le journal : `subagent_tokens`, `dura
 worktree et DerivedData du worktree (FORMAT § « Worktree »). Worktree déjà compilé (une ligne de
 `.claude/scripts/worktree-derived-data.sh <racine>`) : `touch` de chaque fichier Swift du diff,
 car un build incrémental ne réaffiche pas les warnings d'un fichier déjà compilé. Sinon build
-complet. Puis `build_sim`. Un warning sur une ligne ajoutée ou modifiée devient un constat de
-l'axe `build`. Build en échec : constat 🔴 `build`, avec l'erreur.
+complet. Puis `build_sim`, avec le scheme du package de chaque fichier Swift du diff, ou celui de
+l'app pour un fichier hors package. Les appelants hors du package relèvent de `regression`. Un
+warning sur une ligne ajoutée ou modifiée devient un constat de l'axe `build`. Build en échec :
+constat 🔴 `build`, avec l'erreur.
 
 **Conformité** (session de ticket), sources dans cet ordre :
 1. la description du ticket (adaptateur `tracker-<tracker.provider>` § « Lire un ticket »)
@@ -252,7 +257,10 @@ Lot écrit à la fin de « Lots », au format de FORMAT § « Lots » :
 
 Frontmatter de `TICKET.md`, hors mode clôture : `last_review: <hash court de HEAD>` et
 `review_report: <URL>` (FORMAT § « Frontmatter »). Le hash court vient de
-`git rev-parse --short HEAD`, comme `head` de `report.json`.
+`git rev-parse --short HEAD`, comme `head` de `report.json`. La ligne « Prochaine action » du
+Statut ne cite plus la revue : elle donne le lot « Revue de clôture » avec « Corriger
+maintenant », sinon la suite du ticket (`/ticket-close` quand tout est livré). Avec « Corriger
+plus tard », `ticket-pause` la réécrit.
 
 Revue à jour : aucun fichier hors de `docs/tickets/<slug>/` ne change entre `last_review` et
 `HEAD`. Commande :
@@ -274,6 +282,11 @@ Après le formulaire 1 (le sien ou celui de `ticket-close`), une ligne JSON par 
  "tokens":48210,"duration_ms":91000,"raw":4,"confirmed":{"red":1,"orange":1,"yellow":0,"blue":0},
  "rejected":2,"to_fix":2}
 ```
+
+`model` et `effort` : ceux de l'appel, ou du frontmatter de l'agent s'il est sauté. `raw` : les
+constats et les lignes « Hors de mon axe » que l'agent écrit. `confirmed` : ceux confirmés, un
+constat fusionné compté pour chaque agent cité. `rejected` : ceux écartés. `raw` est donc la
+somme de `confirmed` et de `rejected`.
 
 Une ligne par revue aussi pour `build`, `conformite` et `crash`, avec `run`, `raw` et
 `confirmed`. `diff_lines` : lignes Swift du diff revu, celles des seuils de l'étape 2. `to_fix` :

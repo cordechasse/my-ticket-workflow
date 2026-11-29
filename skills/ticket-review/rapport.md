@@ -55,8 +55,8 @@ Les clés sont en anglais, les textes en français.
 - `ticket` : `null` pour une chore.
 - `forced` : `true` quand l'argument de profondeur l'a imposée, sans la table `auto`.
 - `agents` : chaque agent de l'étape 3, lancé ou sauté. Le build a sa clé `build`, la
-  conformité sa clé `conformity`, et le crash ciblé un constat d'axe `crash`. `raw` : constats
-  bruts, `confirmed` : constats confirmés.
+  conformité sa clé `conformity`, et le crash ciblé un constat d'axe `crash`. `raw` et
+  `confirmed` : comptés comme dans le journal (`SKILL.md` § 9).
 - `build.result` : texte affiché tel quel par la page.
 - `findings` : constats confirmés seulement. `decision` reste absent jusqu'au formulaire 1.
 - `history` : la revue précédente de `report.json` y est ajoutée avant sa réécriture.

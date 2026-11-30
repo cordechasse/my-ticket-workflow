@@ -23,7 +23,7 @@ Clé `<clé>` (ou le numéro seul) prise dans `$ARGUMENTS`, sinon dans le nom de
 - **Ticket existant** : lis-le (adaptateur § « Lire un ticket »), affiche en une ligne clé, type, titre et statut. Introuvable, hors du projet `tracker.project` ou titre sans rapport avec le sujet : signale-le et redemande.
 - **Pas de ticket** : rédige un brouillon selon FORMAT § « Ticket » (type, titre, description, version), fais-le valider (AskUserQuestion), puis crée-le (adaptateur § « Créer un ticket »).
 - **Réouverture** (ticket déjà travaillé) : cherche sa clôture (FORMAT § « Retrouver un ticket clos »). Trouvée : lis le message de clôture et les fichiers de travail de son parent, annonce-le, et pars de là pour l'exploration et la séance d'analyse.
-- **Type** : juge d'après le titre et la description si le ticket décrit un bug (comportement actuel faux, crash, régression) ou une tâche (FORMAT § « Ticket »). Brouillon : le type jugé va dans le brouillon. Ticket existant mal typé : formulaire avec le type actuel, le type proposé et la raison. Accepté : changement de type (adaptateur § « Créer un ticket »). Le tracker refuse : avertissement, l'utilisateur change le type à la main, et la session suit quand même le type validé. Refusé : le type du tracker reste. Le type validé donne le préfixe de branche (étape 4, `fix` pour un `Bug`) et décide de la reproduction (étape 6).
+- **Type** : juge d'après le titre et la description le type du ticket parmi les clés présentes de `tracker.types` (`bug`, `task`, et `story` s'il est défini), selon la règle de FORMAT § « Ticket ». Brouillon : le type jugé va dans le brouillon. Ticket existant mal typé : formulaire avec le type actuel, le type proposé et la raison. Accepté : changement de type (adaptateur § « Créer un ticket »). Le tracker refuse : avertissement, l'utilisateur change le type à la main, et la session suit quand même le type validé. Refusé : le type du tracker reste. Le type validé donne le préfixe de branche (étape 4, `fix` pour un `Bug`, `feature` sinon) et décide de la reproduction (étape 6).
 - **Onglet et phase**, dès le ticket lu ou le brouillon rédigé, avant tout formulaire : choisis la description de branche (2 à 4 mots en kebab-case, sans accent, d'après le titre), puis `.claude/scripts/herdr-tab.sh "<clé>_<description>"` et `.claude/scripts/session-phase.sh "démarrage : ticket" "<clé>_<description>"`, depuis le dossier de la session (FORMAT § « Nom court, onglet herdr et simulateur », § « Phase dans la status line »). L'étape 4 propose cette description.
 
 ## 3. Version et base
@@ -65,7 +65,7 @@ Résultat présenté en 10 lignes au plus, avec un schéma ASCII du flux touché
 
 ## 6. Reproduction (ticket `Bug`)
 
-Type validé `Task` : étape sautée. Sinon, phase `démarrage : reproduction`, puis, avant la séance d'analyse, cherche la preuve du bug dans l'ordre de FORMAT § « Flows de reproduction » : flow Maestro, sinon test unitaire rouge, sinon constat. Module `maestro` : points 1 à 5. Sans lui : point 6.
+Type validé autre que `Bug` : étape sautée. Sinon, phase `démarrage : reproduction`, puis, avant la séance d'analyse, cherche la preuve du bug dans l'ordre de FORMAT § « Flows de reproduction » : flow Maestro, sinon test unitaire rouge, sinon constat. Module `maestro` : points 1 à 5. Sans lui : point 6.
 1. **Réouverture** : flows du ticket clos (FORMAT § « Retrouver un ticket clos ») copiés dans `docs/tickets/<slug>/maestro/` et rejoués en premier. Rouges sur leur assertion : le bug est encore là. Verts : ils ne couvrent pas le cas refusé en recette, un nouveau flow est obligatoire. Dans les deux cas, ils restent dans le dossier, et chaque parcours non vu au premier passage (recette, analyse) reçoit son flow.
 2. **Proportion** : bug trivial (FORMAT, point « Proportion ») : formulaire qui recommande de sauter le flow, raison affichée. Sauté : point 6.
 3. **Simulateur dédié**, module `simulator` (FORMAT § « Nom court, onglet herdr et simulateur ») : existant, réutilisé. Sinon proposé ici, coût affiché, avec celui du premier build du worktree. Accepté : création, `session_set_defaults` (`projectPath` du worktree, `simulatorId`), `build_run_sim`, puis mise en route de l'app (memory `reference_dedicated_simulator`). Refusé : bug « non reproduit sur simulateur », raison « simulateur refusé », puis point 6.
@@ -102,7 +102,7 @@ Phase : `démarrage : écriture`.
 - « Contexte » : l'exploration de l'étape 5.
 - « Sujets analysés » : chaque sujet tranché, compacté. Un sujet resté ouvert garde ses options et figure dans « Questions ouvertes » du Statut.
 - « Parcours » et « Lots » : validés à l'étape 7, le lot 1 seul détaillé.
-- « Tests » : tests prévus. « Reproduction » : résultat de l'étape 6, sinon `N/A — ticket Task`.
+- « Tests » : tests prévus. « Reproduction » : résultat de l'étape 6, sinon `N/A — ticket Task` ou `N/A — ticket Story`.
 - « Notes », « Traductions » : module `translations`. Les clés prévues (texte connu ou « à définir »), sinon `N/A — aucun texte prévu pour l'instant`.
 - `maestro/` : flows de l'étape 6, pour un ticket `Bug` reproduit.
 

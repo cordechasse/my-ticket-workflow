@@ -329,8 +329,10 @@ Statuts logiques, dans l'ordre où un ticket avance. Leur valeur dans le service
 | (initial) | création du ticket |
 | `en-cours` | `ticket-start` |
 | `a-livrer` | `ticket-close`, au push d'une fusion directe (dans une `release/*` ou un `poc/<nom>`), après le commentaire au lecteur, ou à une clôture sans correctif (statut « Rien à faire ») |
-| `dans-un-build` | le skill de build staging, après le statut `Dispo dans la version X.Y.Z+N` (build POC : `X.Y.Z-poc.<nom>+N`), ou `Aucune modification de l'app dans la version X.Y.Z+N` pour un ticket sans modification de l'app (§ « Ticket sans modification de l'app ») |
-| `fait` | à la main, par la personne qui valide |
+| `dans-un-build` | le skill de build staging, pour un type dont `tracker.types.<type>.build_state` vaut `dans-un-build` ou est absent (point « Statut au build ») |
+| `fait` | le skill de build staging, pour un type dont `build_state` vaut `fait` (point « Statut au build »). Sinon, à la main, par la personne qui valide |
+
+**Statut au build** : le skill de build staging écrit d'abord le statut `Dispo dans la version X.Y.Z+N` (build POC : `X.Y.Z-poc.<nom>+N`), ou `Aucune modification de l'app dans la version X.Y.Z+N` pour un ticket sans modification de l'app (§ « Ticket sans modification de l'app »). Puis il pose le statut logique `tracker.types.<type>.build_state` du type du ticket, `dans-un-build` par défaut. Un build POC suit la même règle. Un type inconnu de `tracker.types` est signalé, et son ticket reste tel quel.
 
 - Un skill fait seulement avancer un ticket, dans l'ordre du tableau. Un ticket déjà au statut visé, ou plus loin, reste tel quel. Un retour en arrière (refus en recette, renvoi en `en-cours`) se fait à la main.
 - Un build ne fait avancer que les tickets de sa version : ceux arrivés par la fusion d'une autre branche longue (release inférieure dans une release, release ou `develop` dans un POC) restent tels quels.

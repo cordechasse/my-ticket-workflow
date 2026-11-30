@@ -152,7 +152,10 @@ tracker:
   key_prefix: "APP-"
   reader: Alex
   reader_profile: "le responsable produit, qui ne lit pas le code"
-  types: { bug: Bug, task: Task }
+  types:
+    bug: { name: Bug, build_state: fait }
+    task: { name: Task, build_state: fait }
+    story: { name: Story }                 # facultatif ; build_state absent : dans-un-build
   states:
     en-cours: { name: In Progress, transition: 21 }
     a-livrer: { name: Ready for release, transition: 51 }

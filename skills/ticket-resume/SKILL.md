@@ -48,7 +48,7 @@ Lis les 4 fichiers. DECISIONS.md très long : titres et statuts d'abord, puis le
 
 Une référence `D-0xx` dans le texte repris devient la référence du sujet (`Sn`), ou disparaît si la décision n'est pas reprise.
 
-Tests `(recette)` (FORMAT § « Tests ») : propose ceux qui servent de recette au lecteur (`tracker.reader`), en général un par problème corrigé ou par changement visible d'une `Task`. Ils gardent leurs étapes, validés ou non.
+Tests `(recette)` (FORMAT § « Tests ») : propose ceux qui servent de recette au lecteur (`tracker.reader`), en général un par problème corrigé ou par changement visible d'une `Task` ou d'une `Story`. Ils gardent leurs étapes, validés ou non.
 
 Puis `git rm -q` des 4 fichiers. `maestro/` reste en place.
 
@@ -78,10 +78,10 @@ Signale les écarts sans corriger `TICKET.md` : la prochaine pause les intégrer
 ## 4. Reproduction (ticket `Bug`)
 
 Section « Reproduction » de « Tests » (FORMAT § « Tests ») :
-- `N/A — ticket Task` ou `N/A — chore` : rien à faire.
+- `N/A — ticket Task`, `N/A — ticket Story` ou `N/A — chore` : rien à faire.
 - flows listés, présents dans `maestro/` : rien à faire ici. Le simulateur se décide à l'étape 5.
 - lignes « sans flow » (non reproduit ou sauté, constat, test unitaire rouge) : rappelées dans le résumé. Test unitaire rouge « à écrire » : il reste la première étape du lot de correctif.
-- absente (session plus ancienne que la reproduction) : type du ticket jugé comme à l'étape 2 de `ticket-start` (point « Type », changement proposé en cas d'écart). `Task` : rien à faire. `Bug` : reproduction manquante.
+- absente (session plus ancienne que la reproduction) : type du ticket jugé comme à l'étape 2 de `ticket-start` (point « Type », changement proposé en cas d'écart). `Task` ou `Story` : rien à faire. `Bug` : reproduction manquante.
 - vide, ou ni flow ni lignes « sans flow » : reproduction manquante.
 
 Ticket `Bug`, dans tous les cas : un correctif sans test unitaire dans « Tests » ni ligne `Sans test unitaire` est signalé, et le test est proposé comme critère du lot de correctif (FORMAT § « Flows de reproduction », point « Tests unitaires »).

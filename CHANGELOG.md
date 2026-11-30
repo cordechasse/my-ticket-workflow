@@ -8,6 +8,36 @@ Numéros au format `X.Y.Z`, fixés par la migration qu'une montée demande au pr
 
 Chaque version a un tag annoté `vX.Y.Z`. Montée de version : README § « Montée de version ».
 
+## 2.0.0 (2026-11-30)
+
+### Changements
+- Type `story` facultatif dans `tracker.types` : fonction nouvelle ou changée pour l'utilisateur.
+  Sans lui, `task` couvre aussi les fonctions nouvelles.
+- Chaque type de `tracker.types` est une table : `name` (nom dans le tracker, requis pour `bug`
+  et `task`) et `build_state` (statut logique posé au build staging, `dans-un-build` par défaut,
+  ou `fait`).
+- RULES § « Statuts », point « Statut au build » : le skill de build staging pose le
+  `build_state` du type du ticket. Un type absent de `tracker.types` est signalé et reste tel
+  quel. Adaptateur GitHub : le build ferme l'issue d'un type en `fait`.
+- `ticket-start` juge le type parmi les clés présentes de `tracker.types`. Préfixe de branche :
+  `fix` pour un `Bug`, `feature` sinon. Reproduction pour un `Bug` seulement.
+- `ticket-close` : une `Story` suit le modèle de commentaire d'une `Task`.
+- `version-close` : un ticket ni `dans-un-build` ni `fait` est à reporter ou fermer par le lecteur
+  pour un type en `dans-un-build`, par l'utilisateur sinon.
+
+### Migration
+Requise. Dans `.claude/workflow.yml`, chaque type devient une table :
+
+```yaml
+tracker:
+  types:
+    bug: { name: Bug }      # avant : bug: Bug
+    task: { name: Task }    # avant : task: Task
+```
+
+Facultatif : `story: { name: Story }`, et `build_state: fait` pour un type que son build clôt.
+`check.sh` signale l'ancienne forme (clé inconnue, `name` absente).
+
 ## 1.2.0 (2026-11-30)
 
 ### Changements

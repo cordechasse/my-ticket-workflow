@@ -19,7 +19,7 @@ Une liste paginée (milestones, recherche, commentaires) se lit jusqu'à sa dern
 
 MCP GitHub, lecture de l'issue par son numéro.
 
-- Type : le label de l'issue égal à une valeur de `tracker.types`. Aucun label de type : type à valider par l'utilisateur (FORMAT § « Ticket »).
+- Type : la clé de `tracker.types` dont le `name` est égal à un label de l'issue. Aucun label de type : type à valider par l'utilisateur (FORMAT § « Ticket »).
 - Statut : issue fermée, statut logique `fait`. Issue ouverte : la clé de `tracker.states` dont le `name` est égal à un label de l'issue. Aucune clé égale : statut initial.
 - Version du ticket : `milestone.title` et `milestone.number`. Description d'une version POC : `milestone.description`.
 
@@ -40,7 +40,7 @@ MCP GitHub, recherche d'issues avec la requête `repo:<tracker.project> is:issue
 ## Créer un ticket
 
 MCP GitHub, création d'une issue dans `tracker.project`, description en Markdown :
-- type : label de `tracker.types` (`bug` ou `task`)
+- type : label `tracker.types.<type>.name` du type validé (`bug`, `task` ou `story`)
 - assigné : l'utilisateur
 - version : `milestone` = numéro du milestone, un seul. Ticket au backlog : champ absent.
 
@@ -86,12 +86,13 @@ Ni date d'échéance, ni état. Relecture ensuite (§ « Lire les versions », p
 
 ## Écrire un statut
 
-Statut logique `<s>` de RULES § « Statuts » : `tracker.states.<s>.name` est le label de l'issue. Un seul label de statut à la fois. `fait` n'a pas de label : c'est l'issue fermée, à la main.
+Statut logique `<s>` de RULES § « Statuts » : `tracker.states.<s>.name` est le label de l'issue. Un seul label de statut à la fois. `fait` n'a pas de label : c'est l'issue fermée.
 
 1. Commentaire : § « Lire les commentaires », puis § « Ajouter un commentaire » s'il n'existe pas de commentaire au texte identique.
 2. Labels : MCP GitHub, mise à jour des labels de l'issue. Le label du nouveau statut est ajouté, celui de l'ancien statut retiré. Les autres labels restent.
+3. `fait` seulement : MCP GitHub, mise à jour de l'issue, `state` = `closed` et `state_reason` = `completed`, après le retrait du label de l'ancien statut.
 
-Aucun skill ne ferme une issue.
+Seul le skill de build staging ferme une issue, pour un type dont `tracker.types.<type>.build_state` vaut `fait` (RULES § « Statuts », point « Statut au build »). Sinon, l'issue se ferme à la main.
 
 ## Remplacer la ligne de statut
 

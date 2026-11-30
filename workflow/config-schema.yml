@@ -17,8 +17,12 @@ tracker.key_prefix: { required: true }
 tracker.reader: { required: true }
 tracker.reader_profile: { required: true }
 tracker.reporter: {}
-tracker.types.bug: { required: true }
-tracker.types.task: { required: true }
+tracker.types.bug.name: { required: true }
+tracker.types.bug.build_state: { values: [dans-un-build, fait] }
+tracker.types.task.name: { required: true }
+tracker.types.task.build_state: { values: [dans-un-build, fait] }
+tracker.types.story.name: {}
+tracker.types.story.build_state: { values: [dans-un-build, fait] }
 tracker.states.en-cours.name: { required: true }
 tracker.states.en-cours.transition: {}
 tracker.states.a-livrer.name: { required: true }

@@ -121,4 +121,4 @@ Réponse, dans cet ordre :
 
 Non OK : la sortie de chaque point bloquant. Une demande non couverte repart par `/ticket-start <clé>` (réouverture).
 
-Rappel, avec le statut logique lu à l'étape 1 : `ticket-close` pose `a-livrer` au push d'une fusion directe, le skill de build staging pose `dans-un-build`, et `fait` se pose à la main après la recette (RULES § « Statuts »).
+Rappel, avec le statut logique lu à l'étape 1 : `ticket-close` pose `a-livrer` au push d'une fusion directe, le skill de build staging pose le statut du type (`tracker.types.<type>.build_state`), et `fait` se pose à la main après la recette quand le build ne l'a pas posé (RULES § « Statuts »).

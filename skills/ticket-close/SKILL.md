@@ -141,13 +141,13 @@ Avant de rédiger, reprends les commentaires du ticket lus à l'étape 2. Chaque
 
 Sources, sans recherche dans l'historique git :
 - étapes de reproduction : flows de `maestro/`, section « Reproduction », tests `(recette)`
-- « Ce qui change » d'une `Task` : « Objectif et périmètre » et tests `(recette)`
+- « Ce qui change » d'une `Task` ou d'une `Story` : « Objectif et périmètre » et tests `(recette)`
 - module `translations` : liste des traductions, « Traductions » de « Notes »
 - demandes non livrées : tableau de conformité de l'étape 2.
 
 Le commentaire commence par le paragraphe `# Statut`, de texte `En attente de livraison`. Le skill de build staging puis `version-close` remplacent ce texte au fil des livraisons (RULES § « Statuts », « Remplacer un statut »). Le contenu suit sous `# Évolutions/Corrections`.
 
-Un ticket `Bug`, ou une `Task` qui corrige un défaut visible en prod, a une section par problème corrigé. Chaque section donne la correction, puis sa recette. Plusieurs problèmes : titres numérotés. Un seul problème : même structure, sans numéro.
+Un ticket `Bug`, ou une `Task` ou une `Story` qui corrige un défaut visible en prod, a une section par problème corrigé. Chaque section donne la correction, puis sa recette. Plusieurs problèmes : titres numérotés. Un seul problème : même structure, sans numéro.
 
 ```
 # Statut
@@ -216,7 +216,7 @@ En attente de livraison
 Aucune modification de l'app : <cause> (voir l'analyse ci-dessus).
 ```
 
-Ticket `Task` sans défaut visible en prod (nouvelle fonction, évolution) :
+Ticket `Task` ou `Story` sans défaut visible en prod (nouvelle fonction, évolution, migration) :
 
 ```
 # Statut
@@ -247,7 +247,7 @@ Liste des traductions : module `translations` (`poeditor`). C'est la seule liste
 - [ ] Chaque section du commentaire au lecteur vient d'une source de l'étape 5, sans recherche dans l'historique git. Chaque test `(recette)` a sa section.
 - [ ] Module `translations` : « Traductions » couvre chaque clé du relevé du script (FORMAT § « Traductions »), et chaque langue non traduite est aussi dans « Non fait ».
 - [ ] Les commentaires de code et le commentaire au lecteur respectent leurs règles (étapes 3 et 5).
-- [ ] Le commentaire au lecteur commence par `# Statut` et `En attente de livraison`, puis `# Évolutions/Corrections` avec une section par problème corrigé (« Livré », puis « Recette » au format de son cas), ou `## Ce qui change` pour une `Task` sans défaut, puis `# Non livré` s'il y a lieu, et rien d'autre.
+- [ ] Le commentaire au lecteur commence par `# Statut` et `En attente de livraison`, puis `# Évolutions/Corrections` avec une section par problème corrigé (« Livré », puis « Recette » au format de son cas), ou `## Ce qui change` pour une `Task` ou une `Story` sans défaut, puis `# Non livré` s'il y a lieu, et rien d'autre.
 - [ ] Module `translations` : chaque clé de la liste des traductions (étape 5, défaut ou § « Liste pour le lecteur » de `translations.rules`) est dans cette liste, dans sa section.
 - [ ] Ticket `Bug` : chaque flow de reproduction est vert au rejeu de l'étape 1, sinon il est dans « Non fait », comme le rejeu non fait et le bug non reproduit. Un correctif `Sans test unitaire` est dans « Non fait », avec sa raison.
 - [ ] Revue (étape 2) : chaque exigence partielle, absente ou exclue, chaque constat non corrigé et chaque vérification ciblée non faite est dans « Non fait ». Une revue sautée pour un lot sans `✓` y est aussi. Chaque demande venue du ticket et non livrée est aussi sous `# Non livré` du commentaire au lecteur.
@@ -343,7 +343,7 @@ Sans push : ni commentaire ni transition, le ticket reste `en-cours` et le réca
 
 1. `git push -u origin <branche>`, puis commentaire au lecteur, sans transition.
 2. Création de la pull request (adaptateur `forge-<forge.provider>` § « Pull request »), titre `<Sujet> #<clé>`.
-3. Rappel : règles de fusion de l'adaptateur forge, § « Pull request ». Le ticket reste `en-cours` : le skill de build staging le passera au statut `dans-un-build` quand il sera dans un build (RULES § « Statuts »).
+3. Rappel : règles de fusion de l'adaptateur forge, § « Pull request ». Le ticket reste `en-cours` : le skill de build staging le passera au statut de son type quand il sera dans un build (RULES § « Statuts », point « Statut au build »).
 
 **Formulaire 6** (choix multiple), chemins et tailles affichés : supprimer le worktree et la branche locale, supprimer les dossiers de build du worktree (même liste qu'en fusion directe), supprimer le simulateur dédié s'il existe.
 

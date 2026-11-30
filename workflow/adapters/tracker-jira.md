@@ -14,7 +14,7 @@ MCP Atlassian, site `tracker.site`, projet `tracker.project`. Le `cloudId` se li
 
 `getJiraIssue` avec `view: "full"`. Les vues `compact` et `evidence` omettent `fixVersions`, même demandé dans `fields`, comme la recherche JQL en vue compacte : le ticket paraîtrait sans version.
 
-- Type : `issuetype.name`, comparé à `tracker.types`.
+- Type : la clé de `tracker.types` dont le `name` est égal à `issuetype.name`. Aucune clé égale (`Epic`, `Sub-task`…) : type à valider par l'utilisateur (FORMAT § « Ticket »).
 - Statut : `status.name`. Son statut logique (RULES § « Statuts ») est la clé de `tracker.states` dont le `name` est égal. Aucune clé égale : statut initial.
 - Version du ticket : `fixVersions[].name` et `fixVersions[].id`. Description d'une version POC : `fixVersions[].description`.
 
@@ -35,7 +35,7 @@ MCP Atlassian, site `tracker.site`, projet `tracker.project`. Le `cloudId` se li
 ## Créer un ticket
 
 `createJiraIssue` dans `tracker.project`, description en Markdown :
-- type : valeur de `tracker.types` (`bug` ou `task`)
+- type : `tracker.types.<type>.name` du type validé (`bug`, `task` ou `story`)
 - assigné : l'utilisateur
 - reporter : `additional_fields.reporter` = `{"accountId": "<tracker.reporter>"}`. Jira le refuse (compte introuvable, inactif, champ non modifiable) : création sans reporter, avec un avertissement
 - version : `additional_fields.fixVersions` = `[{"id": "<id>"}]`, une seule version. Ticket au backlog : champ absent.

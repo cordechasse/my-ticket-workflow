@@ -80,3 +80,6 @@ Après l'écriture de `report.json`, d'office, sans question :
 
 Après le formulaire 1, `decision` et `decision_reason` sont écrits dans `report.json`, puis la
 page est republiée à la même URL.
+
+À la clôture, le formulaire 6 de `ticket-close` propose de supprimer la page et le dossier de
+travail. Le journal `review-log.jsonl` reste.

@@ -8,6 +8,22 @@ Numéros au format `X.Y.Z`, fixés par la migration qu'une montée demande au pr
 
 Chaque version a un tag annoté `vX.Y.Z`. Montée de version : README § « Montée de version ».
 
+## 2.1.0 (2026-11-30)
+
+### Changements
+- `ticket-close`, formulaire 6 : case « rapport de revue », en fusion directe et en pull
+  request. Elle affiche l'URL de chaque page privée et le dossier de travail de `ticket-review`,
+  puis les supprime. Le journal `review-log.jsonl` reste. Sans URL, elle supprime le dossier
+  seul. Relance de l'étape 8 : URL lue dans `TICKET.md` du parent du commit de clôture.
+- `ticket-close`, exécution du formulaire 6 : la suppression du rapport passe avant le worktree,
+  pour qu'un arrêt du nettoyage ne la saute pas. Les points suivants sont renumérotés.
+- `ticket-close`, formulaire 6 : au-delà de 4 cases, deux questions « Git » et « Nettoyage ».
+- FORMAT § « Fusion » : raison du `--no-ff` (commit de clôture, commits par lot, vue
+  `--first-parent`).
+
+### Migration
+Aucun geste requis.
+
 ## 2.0.0 (2026-11-30)
 
 ### Changements

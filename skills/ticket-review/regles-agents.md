@@ -1,7 +1,8 @@
 # Règles communes des agents de revue
 
 Chaque agent `review-<agent>` lit ce fichier en entier avant de commencer. Une règle commune
-s'écrit ici, jamais dans un agent.
+s'écrit ici, jamais dans un agent. Le fichier reste dans le dossier du skill, hors de
+`.claude/rules/` : une règle sans `paths:` s'y chargerait à chaque session.
 
 ## Entrées
 

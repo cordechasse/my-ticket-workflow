@@ -379,10 +379,11 @@ merge --no-ff dans la cible, là où elle est extraite (sinon worktree temporair
   │
   ▼
 6. Push, commentaire au lecteur, statut a-livrer,
-   suppression worktree, branches, dossiers de build, simulateur dédié
+   suppression worktree, branches, dossiers de build, simulateur dédié,
+   rapport de revue
 ```
 
-Les numéros sont ceux des six formulaires de validation. Le dernier est à choix multiple : chaque action se coche à part. Le formulaire de création du simulateur dédié n'a pas de numéro : il apparaît seulement quand le rejeu en a besoin. Les formulaires de la pause du début n'en ont pas non plus.
+Les numéros sont ceux des six formulaires de validation. Le dernier est à choix multiple : chaque action se coche à part. Au-delà de 4 cases, il pose deux questions, « Git » et « Nettoyage ». Le formulaire de création du simulateur dédié n'a pas de numéro : il apparaît seulement quand le rejeu en a besoin. Les formulaires de la pause du début n'en ont pas non plus.
 
 Le commentaire au lecteur commence par `# Statut`, de texte « En attente de livraison », que le skill de build staging puis `/version-close` remplacent au fil des livraisons. Suit `# Évolutions/Corrections` : une section `##` par problème corrigé, avec ce qui est livré et sa recette, tirée des tests `(recette)` de `TICKET.md`. Une demande du ticket exclue, partielle ou absente a sa ligne sous `# Non livré`, à la fin. Il ne contient ni décisions, ni autre reste à faire, ni question : ces points vont dans le message de clôture.
 
@@ -392,7 +393,7 @@ Le commentaire au lecteur commence par `# Statut`, de texte « En attente de liv
 | Git, cible | Commit de merge `--no-ff` dans `release/X.Y.Z`, `poc/<nom>` (ticket d'une version POC) ou `develop` (branche `chore/`), `Merge branch '<branche>' into <cible> #APP-<n>`, poussé après accord |
 | Rejeu | Ticket `Bug`, module `maestro` : build de la branche et rejeu des flows de `docs/tickets/<slug>/maestro/` sur le simulateur dédié, recréé après accord s'il manque. Les flows disparaissent avec le dossier, sans copie dans `maestro/flows/` |
 | Revue | `/ticket-review` en mode clôture, sauf revue à jour : verdict, tableaux et rapport repris. Constats à corriger : lot « Revue de clôture » ajouté à `TICKET.md` |
-| Nettoyage | Worktree du ticket, branche locale, branche distante, dossiers de build (DerivedData MobileBuildMCP et Xcode retrouvés par `worktree-derived-data.sh`, workspace MobileBuildMCP du worktree, runs finis de `test-products`), simulateur dédié, chacun après accord |
+| Nettoyage | Worktree du ticket, branche locale, branche distante, dossiers de build (DerivedData MobileBuildMCP et Xcode retrouvés par `worktree-derived-data.sh`, workspace MobileBuildMCP du worktree, runs finis de `test-products`), simulateur dédié, rapport de revue (page privée et dossier de travail), chacun après accord |
 | Tracker | Commentaire au lecteur (statut, puis livré, recette et traductions de chaque problème, demandes non livrées) au push, puis statut `a-livrer` en fusion directe. En pull request, commentaire seul : le ticket reste `en-cours` jusqu'au build staging |
 
 Arrêts : version du ticket incohérente avec la base de la branche (placeholder, version publiée entre-temps, branche partie de la mauvaise base), constats de la revue à corriger plus tard, working tree sale au moment de l'intégration, conflit de fusion, cible locale en avance sur origin.
@@ -439,7 +440,7 @@ Agents (`.claude/agents/paquet/review-*.md`) : `qualite`, `app-store` et `prompt
 | Git | Lecture seule. Brief, diff et `report.json` dans `<git-common-dir>/claude/review/<slug>/`, hors du dépôt |
 | `TICKET.md` | `last_review`, `review_report`, et le lot « Revue de clôture » si des constats sont à corriger |
 | Build | MobileBuildMCP, DerivedData du worktree, fichiers Swift du diff touchés avant un build incrémental |
-| Externe | Rapport privé en artefact, republié à la même URL à chaque revue. Rapport de crash lu pour un `Bug` issu d'un crash |
+| Externe | Rapport privé en artefact, republié à la même URL à chaque revue, supprimé par `/ticket-close` après accord. Rapport de crash lu pour un `Bug` issu d'un crash |
 | Journal | Une ligne par agent et par revue dans `<git-common-dir>/claude/review-log.jsonl`, synthèse proposée toutes les 10 revues |
 
 ### ticket-check

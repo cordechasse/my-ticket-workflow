@@ -1,6 +1,6 @@
 ---
 name: ticket-close
-description: Clôture un ticket ou une chore. Rejeu des flows Maestro de reproduction d'un bug, revue avant clôture par ticket-review si elle n'est pas à jour (agents, build, conformité à la demande du ticket et à ses commentaires), pourquoi durable en commentaires de code, synthèse dans le commit qui supprime docs/tickets/<slug>/, commentaire au lecteur validé, fusion --no-ff sur la base contrôlée avec la version du ticket, push avec passage au statut à livrer, suppression du worktree, des branches et du simulateur dédié.
+description: Clôture un ticket ou une chore. Rejeu des flows Maestro de reproduction d'un bug, revue avant clôture par ticket-review si elle n'est pas à jour (agents, build, conformité à la demande du ticket et à ses commentaires), pourquoi durable en commentaires de code, synthèse dans le commit qui supprime docs/tickets/<slug>/, commentaire au lecteur validé, fusion --no-ff sur la base contrôlée avec la version du ticket, push avec passage au statut à livrer, suppression du worktree, des branches, du simulateur dédié et du rapport de revue.
 argument-hint: "[session]"
 disable-model-invocation: true
 effort: high
@@ -335,7 +335,10 @@ Module `poc`, ticket d'une version POC : la cible est `poc/<nom>`, jamais `devel
 - supprimer le worktree et la branche locale du ticket
 - supprimer la branche distante, si `origin/<branche>` existe (avec le push seulement)
 - supprimer les dossiers de build du worktree : chaque ligne de `.claude/scripts/worktree-derived-data.sh <racine du worktree>` (DerivedData MobileBuildMCP et Xcode, workspace MobileBuildMCP du worktree), avec sa taille, plus les runs finis de `test-products` des workspaces trouvés. Le script se lance avant la suppression du worktree
-- supprimer le simulateur dédié `<nom court>`, s'il existe (FORMAT § « Nom court, onglet herdr et simulateur »).
+- supprimer le simulateur dédié `<nom court>`, s'il existe (FORMAT § « Nom court, onglet herdr et simulateur »)
+- supprimer le rapport de revue, si une URL est connue : la page privée et le dossier de travail `<git-common-dir>/claude/review/<slug>/` de `ticket-review`. URL : `review_report` lu à l'étape 1, ou rendue par `ticket-review` à l'étape 2. Chore sans session : chaque page publiée pendant cette clôture. Personne ne relit le rapport après la clôture : une réouverture lit le message de clôture et `TICKET.md` dans son parent, qui portent les constats non corrigés.
+
+**Répartition** : une question du formulaire porte 4 cases au plus. Une case absente (branche distante, simulateur, rapport) ne compte pas. Total de 4 cases ou moins : une seule question. Au-delà : deux questions à choix multiple dans le même formulaire, « Git » (push, worktree et branche locale, branche distante) et « Nettoyage » (dossiers de build, simulateur dédié, rapport de revue). « Git » a toujours le push et le worktree, donc chaque question a au moins 2 cases.
 
 Sans push : ni commentaire ni transition, le ticket reste `en-cours` et le récapitulatif le signale.
 
@@ -345,7 +348,7 @@ Sans push : ni commentaire ni transition, le ticket reste `en-cours` et le réca
 2. Création de la pull request (adaptateur `forge-<forge.provider>` § « Pull request »), titre `<Sujet> #<clé>`.
 3. Rappel : règles de fusion de l'adaptateur forge, § « Pull request ». Le ticket reste `en-cours` : le skill de build staging le passera au statut de son type quand il sera dans un build (RULES § « Statuts », point « Statut au build »).
 
-**Formulaire 6** (choix multiple), chemins et tailles affichés : supprimer le worktree et la branche locale, supprimer les dossiers de build du worktree (même liste qu'en fusion directe), supprimer le simulateur dédié s'il existe.
+**Formulaire 6** (choix multiple), chemins et tailles affichés : supprimer le worktree et la branche locale, supprimer les dossiers de build du worktree (même liste qu'en fusion directe), supprimer le simulateur dédié s'il existe, supprimer le rapport de revue si une URL est connue (même case qu'en fusion directe). 4 cases au plus : une seule question.
 
 ### Exécution du formulaire 6
 
@@ -357,7 +360,8 @@ Dans cet ordre, pour chaque choix retenu :
 5. Branche locale, si ses commits sont conservés ailleurs (`git merge-base --is-ancestor <branche> <cible>` en fusion directe, `<branche> origin/<branche>` en PR) : `git branch -D <branche>`. `-D` car `-d` compare avec la branche courante du dépôt principal et refuse une branche fusionnée dans une release. Contrôle négatif : la branche reste, et c'est signalé.
 6. Dossiers de build : chaque chemin de la liste du formulaire 6, `rm -rf <chemin>`. Puis les runs finis de `test-products`, dans chaque workspace d'une ligne `mobilebuildmcp` encore sur le disque (workspace partagé du dépôt principal, `<workspace>/DerivedData/<dossier>`) : chaque marqueur `<workspace>/test-products/<run>.mobilebuildmcp-completed` donne le dossier `<workspace>/test-products/<run>`, supprimé avec son marqueur. Un run sans marqueur est en cours dans une autre session : il reste.
 7. Simulateur dédié : `xcrun simctl shutdown <udid>` s'il est `Booted`, puis `xcrun simctl delete <udid>`.
-8. Worktree temporaire de la fusion, s'il y en a un : `git worktree remove "$wt"`.
+8. Rapport de revue : outil Artifact, `action: delete`, `url` = chaque URL du formulaire. L'outil demande sa propre confirmation. Puis `rm -rf <git-common-dir>/claude/review/<slug>/`, chemin donné par `git rev-parse --path-format=absolute --git-common-dir`. Le journal `review-log.jsonl` reste. Refus ou échec : une ligne dans le récapitulatif, et le nettoyage continue.
+9. Worktree temporaire de la fusion, s'il y en a un : `git worktree remove "$wt"`.
 
 ## 9. Fin
 

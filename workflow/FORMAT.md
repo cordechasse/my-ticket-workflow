@@ -146,11 +146,13 @@ Format de `docs/COMMITS.md` (Conventional Commits, clé `#<clé>` en fin de suje
 
 ### Fusion
 
-Toujours `--no-ff`, même quand un fast-forward est possible, pour que le commit de merge cite le ticket :
+Toujours `--no-ff`, même quand un fast-forward est possible, et jamais de squash :
 
 ```
 git merge --no-ff <branche> -m "Merge branch '<branche>' into <cible> #<clé>"
 ```
+
+Le commit de merge cite le ticket. La cible garde aussi les commits de la branche, qui est supprimée à la clôture : le commit de clôture et `TICKET.md` dans son parent (§ « Retrouver un ticket clos »), les flows de reproduction, et un commit par lot pour `git bisect` et `git blame`. Un squash les perdrait : le dossier du ticket, créé puis supprimé sur la branche, est absent de son diff. La vue d'une ligne par ticket est `git log --first-parent <cible>`.
 
 `<cible>` est la base de la branche : `release/X.Y.Z` de la version du ticket, `poc/<nom>` pour un ticket d'une version POC, jamais fusionnée ailleurs (RULES § « POC »), ou `develop` pour une branche `chore/` sans ticket (RULES § « Rôle de `develop` »). Pull request : adaptateur `forge-<forge.provider>` § « Pull request ».
 

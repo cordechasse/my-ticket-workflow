@@ -40,7 +40,7 @@ Pour information :
 Version du tracker de numéro X.Y.Z, non archivée : adaptateur § « Lire les versions » et § « Nom d'une version ». Ses tickets : adaptateur § « Chercher des tickets », tickets d'une version, toutes les pages.
 
 À signaler, sans rien écrire :
-- les tickets dont le statut logique n'est ni `dans-un-build` ni `fait` (RULES § « Statuts »), avec leur statut : le lecteur les reporte sur une autre version ou les ferme
+- les tickets dont le statut logique n'est ni `dans-un-build` ni `fait` (RULES § « Statuts »), avec leur type et leur statut : à reporter sur une autre version ou à fermer, par le lecteur pour un type dont `build_state` vaut `dans-un-build`, par l'utilisateur sinon
 - les tickets dont la branche existe encore et n'est pas intégrée sur `origin/release/X.Y.Z` (RULES § « Ticket intégré sur une ref ») : du travail resté hors de la version
 - les signalements de l'adaptateur § « Publier une version ».
 

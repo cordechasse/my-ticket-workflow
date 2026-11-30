@@ -50,7 +50,12 @@ Une session est toujours reliée à un ticket du tracker (section `tracker` de l
 
 ### Ticket
 
-- Type : `Bug` pour un correctif, `Task` pour tout le reste. Leur nom dans le service : `tracker.types.bug` et `tracker.types.task`. Le type d'un ticket existant peut être faux : `ticket-start` le juge d'après le titre et la description, et propose de le changer en cas d'écart. Le type validé par l'utilisateur décide du préfixe de branche (`fix` pour un `Bug`) et de la reproduction sur simulateur (§ « Flows de reproduction »), même quand le tracker refuse le changement.
+- Type : une clé de `tracker.types`.
+  - `Bug` : comportement actuel faux, crash ou régression
+  - `Story` : fonction nouvelle ou changée pour l'utilisateur
+  - `Task` : travail sans effet visible pour l'utilisateur (SDK, librairies, migration interne).
+
+  `tracker.types.story` est facultatif : sans lui, `Task` couvre aussi les fonctions nouvelles. Chaque type porte son nom dans le service (`tracker.types.<type>.name`) et le statut logique posé à son build staging (`tracker.types.<type>.build_state`, RULES § « Statuts »). Le type d'un ticket existant peut être faux : `ticket-start` le juge d'après le titre et la description, et propose de le changer en cas d'écart. Le type validé par l'utilisateur décide du préfixe de branche (`fix` pour un `Bug`, `feature` sinon) et de la reproduction sur simulateur (§ « Flows de reproduction »), même quand le tracker refuse le changement.
 - Lecteur : `tracker.reader`, `tracker.reader_profile`. Titre technique accepté, sans noms de types ni de fichiers.
 - Description courte : 2 à 5 lignes (objectif ou problème, périmètre en une phrase). Pour un crash, un paragraphe « Origine » (version, environnement, nombre d'occurrences si connu, lien du rapport de crash). Les détails techniques vont dans des commentaires séparés, hors de la description.
 - Assigné à l'utilisateur, rattaché à une seule version, la version du ticket (RULES § « Versions »), confirmée dans un formulaire. Seule exception : un `Bug` créé par le skill de triage du support peut partir au backlog, sans version, au choix de l'utilisateur ou faute de version non publiée.
@@ -321,7 +326,7 @@ Un seul lot détaillé à la fois : celui en cours. L'ordre du fichier fait foi,
 <commandes de test exactes, options, device, doublures>
 
 ### Reproduction (Maestro)
-<ticket Bug seulement, sinon N/A — ticket Task, ou N/A — chore>
+<ticket Bug seulement, sinon N/A — ticket Task, N/A — ticket Story, ou N/A — chore>
 Simulateur : <nom court> (<udid>)
 #### R-01 — <comportement vérifié> — `maestro/<fichier>.yaml`
 - Préconditions : <compte, position, données>
@@ -341,7 +346,7 @@ Simulateur : <nom court> (<udid>)
 ```
 
 - Test manuel validé : compacté en une ligne, `- [x] T1 — <titre> — OK (<date>)`. Ses étapes se relisent dans l'historique git de `TICKET.md`.
-- Exception, test `(recette)` : marqué ainsi dans son titre à l'écriture (`#### T1 — <titre> (recette)`), il sert de recette au lecteur dans le commentaire de `ticket-close`. Il garde ses étapes jusqu'à la clôture, validé ou non. En général, un par problème corrigé ou par changement visible d'une `Task`.
+- Exception, test `(recette)` : marqué ainsi dans son titre à l'écriture (`#### T1 — <titre> (recette)`), il sert de recette au lecteur dans le commentaire de `ticket-close`. Il garde ses étapes jusqu'à la clôture, validé ou non. En général, un par problème corrigé ou par changement visible d'une `Task` ou d'une `Story`.
 - Numérotation stable : elle sert de référence dans les échanges et les commits. Un protocole à plusieurs scénarios homogènes peut être un tableau avec une colonne « Fait ».
 
 « Reproduction » : une entrée par flow (§ « Flows de reproduction »). La ligne « Correctif » se coche au rejeu qui suit le correctif, et se décoche si un rejeu suivant échoue. Flow écrit à la reprise alors que le correctif est déjà commité, avec un working tree sale qui empêche de prouver le rouge : `Bug confirmé : non prouvé, correctif déjà présent (<hash>)` (`ticket-resume`, étape 4). Le rejeu de clôture ne s'écrit pas ici : le dossier disparaît dans le même commit, le résultat va dans le formulaire 1 et le message de clôture de `ticket-close`.

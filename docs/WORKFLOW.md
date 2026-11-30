@@ -43,7 +43,7 @@ Premier /ticket-start de la version : release/X.Y.Z créée, numéro de version 
 Tickets sur release/X.Y.Z : /ticket-start → /ticket-close ◄──────────────┐
   │                                                                       │
   ▼                                                                       │
-Skill de build staging : build X.Y.Z+N, tickets → dans-un-build           │
+Skill de build staging : build X.Y.Z+N, tickets → build_state du type     │
   │                                                                       │
   ▼                                                                       │
 Recette OK ?                                                              │
@@ -155,15 +155,17 @@ en-cours
   │   a-livrer
   │     │ skill de build staging (ticket intégré au build)
   │     ▼
-  │   dans-un-build
+  │   dans-un-build, ou fait selon tracker.types.<type>.build_state
   │     ├── validé à la main, par qui valide la recette ──► fait
   │     └── refusé en recette, à la main ──► en-cours
   │
-  └── pull request : skill de build staging ──► dans-un-build
+  └── pull request : skill de build staging ──► build_state du type
       (pull request fusionnée, ticket intégré au build)
 ```
 
-En pull request, `/ticket-close` ne voit pas la fusion : le ticket reste en `en-cours`, et le skill de build staging le passe en `dans-un-build` quand son code est dans un build.
+En pull request, `/ticket-close` ne voit pas la fusion : le ticket reste en `en-cours`, et le skill de build staging le passe au statut de son type quand son code est dans un build.
+
+Le statut posé au build dépend du type (RULES § « Statuts », point « Statut au build ») : `dans-un-build` par défaut, pour une recette par le lecteur, ou `fait` directement, pour un type que le lecteur ne suit pas.
 
 ### Choix de la branche de base (`/ticket-start`)
 
@@ -284,7 +286,7 @@ my-ticket-workflow ──subtree pull vX.Y.Z --squash──▶ projet : .claude/
 
 Le paquet ne contient ni la configuration du projet, ni l'état de ses services. Avant le premier skill :
 1. **Configuration** : `.claude/workflow.yml`, avec les modules du projet (`modules`). Un service sans adaptateur dans `.claude/workflow/adapters/` demande d'abord son adaptateur.
-2. **Statuts** : chaque statut logique de `tracker.states` existe dans le tracker. Jira : un statut par clé, et une transition globale vers lui, dont l'id va dans `transition`. GitHub : un label au nom de `name`, et un label par type de `tracker.types`.
+2. **Statuts** : chaque statut logique de `tracker.states` existe dans le tracker. Jira : un statut par clé, et une transition globale vers lui, dont l'id va dans `transition`. GitHub : un label au nom de `name`, et un label par type, au nom de `tracker.types.<type>.name`. Jira : un type de ticket au nom de chaque `tracker.types.<type>.name`.
 3. **Versions du tracker** : chaque version non publiée porte un nom au format de l'adaptateur (§ 4), ou devient un placeholder.
 4. **Tags de build** : la CI pose un tag au gabarit `releases.build_tag` sur chaque build.
 5. **Versions publiées** : `app-store-connect` demande la lane `app_store_versions` et sa clé d'API. `git-tags` demande le tag `vX.Y.Z` sur chaque version publiée qui a encore sa `release/*` sur origin : sans lui, elle passe pour ouverte.

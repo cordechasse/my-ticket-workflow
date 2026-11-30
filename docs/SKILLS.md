@@ -23,7 +23,7 @@ Les commandes d'une version, dans l'ordre. Exemple de la 1.6.0 avec deux tickets
 /ticket-close                                 fusion dans release/1.6.0, ticket a-livrer
 /ticket-start APP-2                           part de release/1.6.0
 /ticket-close
-skill de build staging                        build 1.6.0+N.staging, tickets dans-un-build
+skill de build staging                        build 1.6.0+N.staging, tickets au statut de leur type
 /ticket-start APP-3                           correctif de recette, part de release/1.6.0
 /ticket-close                                 fusion dans release/1.6.0
 skill de build staging                        nouveau build de recette
@@ -123,7 +123,7 @@ Brouillon validé, puis création                                               
   │                                                                             │
   ├─────────────────────────────────────────────────────────────────────────────┘
   ▼
-Type Bug ou Task jugé d'après le sujet
+Type Bug, Story ou Task jugé d'après le sujet
   ├── mal typé ──► Changement de type proposé, écrit après accord
   │
   ▼
@@ -174,7 +174,7 @@ La règle complète de choix de la base est dans [`WORKFLOW.md`](WORKFLOW.md), �
 | Git | Premier ticket d'une version : `release/X.Y.Z` créée depuis la release ouverte inférieure (sinon `origin/develop`) avec le commit `chore(release): X.Y.Z`, et poussée, après accord. Branche `<type>/APP-<n>_<description>` créée depuis `origin/<base>`, sans suivi distant. Worktree `../<dépôt>-APP-<n>`, dans lequel la session entre. Commit `docs(ticket): démarrage, … #APP-<n>`, non poussé |
 | Fichiers | `docs/tickets/<slug>/TICKET.md`, plus `maestro/` (flows de reproduction) pour un `Bug`. `TICKET.md` garde la base dans `base:` |
 | Onglet et simulateur | Nom court du ticket : la branche sans `<type>/` (`APP-<n>_<description>`). Onglet herdr de la session renommé ainsi dès le ticket lu, avant tout formulaire, puis renommé encore si la description change au formulaire de branche. Module `simulator` : simulateur dédié de ce nom créé après accord, avec le certificat `simulator.root_cert`. Pour un `Bug`, il est proposé dès la reproduction |
-| Tracker | Ticket créé si besoin (assigné à toi, reporter `tracker.reporter`), type `Bug` ou `Task` corrigé après accord s'il ne correspond pas au sujet, version du ticket écrite si elle change, statut `en-cours` |
+| Tracker | Ticket créé si besoin (assigné à toi, reporter `tracker.reporter`), type `Bug`, `Story` ou `Task` corrigé après accord s'il ne correspond pas au sujet, version du ticket écrite si elle change, statut `en-cours` |
 
 Arrêts : version publiée, ligne hotfix sans release, version sans release plus basse qu'une release ouverte, aucune version choisie, création de la release refusée. Avertissement sans arrêt : version placeholder, base sur la release ouverte la plus récente (le ticket ne pourra être intégré qu'une fois la version numérotée). Module `poc`, version POC : base `origin/poc/<nom>`, nommée par la description de la version ; sans description, formulaire parmi les `origin/poc/*` ou nouveau POC (`poc/<nom>` créée depuis la release ouverte la plus récente, choisie dans un formulaire s'il y en a plusieurs, sinon `origin/develop`, et poussée), puis description écrite, chaque écriture après accord.
 
@@ -275,7 +275,7 @@ au fil de l'eau, hors route signalé
 | Git | Worktree créé pour la branche du ticket si aucun ne la tient, après accord. Release en retard sur une release inférieure ou sur `develop` : fusion et push, après accord. Branche en retard sur sa release : `Merge branch '<base>' into <branche> #APP-<n>`, après accord. Jamais imposé. Reproduction d'un bug dont le correctif est déjà commité : `switch --detach` sur la base de la branche le temps d'un rejeu rouge, puis retour sur la branche. Ancien format : `git rm` des 4 fichiers et commit `docs(ticket): conversion au format TICKET.md #APP-<n>`, après accord |
 | Onglet et simulateur | Onglet herdr renommé au nom court du ticket dès la session trouvée, avant tout formulaire. Simulateur dédié réutilisé s'il existe, sinon créé après accord |
 | Fichiers | Pendant la session : « Sujets analysés », « Tests » et « Traductions » de `TICKET.md` mis à jour dès qu'un sujet est tranché, qu'un test manuel a un résultat ou qu'une clé change. « Statut » et ligne du lot réécrits en fin de lot. Reproduction faite à la reprise : flows dans `maestro/`, « Reproduction » et critère du lot de correctif écrits tout de suite |
-| Tracker | Type `Bug` ou `Task` corrigé après accord, seulement pour une session plus ancienne que la reproduction |
+| Tracker | Type `Bug`, `Story` ou `Task` corrigé après accord, seulement pour une session plus ancienne que la reproduction |
 
 **Hook `ticket-detect`** (`.claude/hooks/ticket-detect.sh`) : à chaque ouverture de session et après `/clear`, il cherche une session dont `branch:` est la branche courante (dans `TICKET.md`, ou dans `STATE.md` pour l'ancien format) et affiche son « Statut » à Claude. Il purge aussi les phases de plus de 2 jours (status line, ci-dessous). Claude propose alors la reprise si ta demande porte sur le ticket. Sinon, il traite la demande et te prévient que rien n'est tracé dans les fichiers du ticket.
 

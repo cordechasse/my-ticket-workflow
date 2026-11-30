@@ -8,6 +8,32 @@ Numéros au format `X.Y.Z`, fixés par la migration qu'une montée demande au pr
 
 Chaque version a un tag annoté `vX.Y.Z`. Montée de version : README § « Montée de version ».
 
+## 1.2.0 (2026-11-30)
+
+### Changements
+- Skill `ticket-review` : revue de code d'une branche de ticket ou de chore avant clôture. Agents
+  choisis par déclencheurs et profondeur (`basse`, `normale`, `max`, table `auto` ou argument),
+  build des fichiers Swift du diff, conformité au ticket, vérification de chaque constat par la
+  session, sévérités 🔴🟠🟡🔵 et verdict.
+- 10 agents `agents/review-*.md` (`qualite`, `exactitude`, `regression`, `concurrence`,
+  `memoire-cpu`, `batterie`, `donnees-api`, `app-store`, `prompts`, `balayage`), modèle et effort
+  dans leur frontmatter, règles communes dans `skills/ticket-review/regles-agents.md`. Chaque
+  agent lit `.claude/review/<agent>.md` du projet s'il existe.
+- Rapport privé en artefact : gabarit fixe `rapport.html` et `report.json` écrit par la session,
+  republié à la même URL à chaque revue.
+- Journal de rendement `<git-common-dir>/claude/review-log.jsonl`, une ligne par agent et par
+  revue, synthèse proposée toutes les 10 revues.
+- `ticket-close` délègue sa revue à `ticket-review`, et ne relance pas une revue à jour.
+- FORMAT § « Frontmatter » : `last_review` et `review_report` dans `TICKET.md`.
+- `link.sh` lie `agents/` sous `.claude/agents/paquet`. `check.sh` contrôle aussi les chemins
+  cités par `.claude/review/*.md`.
+- Clé facultative `review.sensitive_paths` (globs) : un fichier sous une zone sensible passe la
+  revue en profondeur `max`.
+
+### Migration
+Aucun geste requis : `link.sh` de la montée crée le lien des agents. Facultatif : zones sensibles
+dans `review.sensitive_paths`, spécialisation des agents dans `.claude/review/<agent>.md`.
+
 ## 1.1.0 (2026-11-27)
 
 ### Changements

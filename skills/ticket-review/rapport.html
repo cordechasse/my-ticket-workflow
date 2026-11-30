@@ -1,0 +1,289 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap">
+<style>
+/* Gabarit fixe de ticket-review : lit report.json publié à côté (rapport.md). Aucun titre ici :
+   le publish passe `title`. Mise en page : une colonne de lecture, verdict en tête, constats en
+   fiches à bande de sévérité, tableaux de conformité et d'agents dessous. */
+:root {
+  --bg: #f6f7f9; --surface: #ffffff; --fg: #1b1f27; --muted: #5c6575; --line: #dde1e8;
+  --accent: #2f5bd3; --code-bg: #eef1f6;
+  --red: #c4302b; --orange: #c56a12; --yellow: #a68a00; --blue: #3567c9; --ok: #2f8a4e;
+  --red-bg: #fbe9e8; --orange-bg: #fcf0e2; --yellow-bg: #faf5d9; --blue-bg: #e8eefb; --ok-bg: #e5f4ea;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-head: "IBM Plex Sans Condensed", "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12151b; --surface: #1a1e26; --fg: #e4e7ed; --muted: #98a1b2; --line: #2c323d;
+    --accent: #7d9cf0; --code-bg: #232833;
+    --red: #f07a73; --orange: #f0a85a; --yellow: #e2c84a; --blue: #84a6f2; --ok: #6cc98c;
+    --red-bg: #3a1f1e; --orange-bg: #3a2a18; --yellow-bg: #35301a; --blue-bg: #1e2a44; --ok-bg: #1b3324;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12151b; --surface: #1a1e26; --fg: #e4e7ed; --muted: #98a1b2; --line: #2c323d;
+  --accent: #7d9cf0; --code-bg: #232833;
+  --red: #f07a73; --orange: #f0a85a; --yellow: #e2c84a; --blue: #84a6f2; --ok: #6cc98c;
+  --red-bg: #3a1f1e; --orange-bg: #3a2a18; --yellow-bg: #35301a; --blue-bg: #1e2a44; --ok-bg: #1b3324;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--font-body); }
+main {
+  max-width: 980px; margin: 0 auto; display: grid; gap: 28px;
+  padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1, h2 { font-family: var(--font-head); font-weight: 600; text-wrap: balance; margin: 0; }
+h1 { font-size: 1.9rem; line-height: 1.15; }
+h2 { font-size: 1.15rem; letter-spacing: .01em; }
+section { display: grid; gap: 12px; min-width: 0; }
+.meta { color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .9rem; }
+.mono, code { font-family: var(--font-mono); font-size: .86em; }
+.label { text-transform: uppercase; letter-spacing: .07em; font-size: .72rem; color: var(--muted); font-weight: 600; }
+.verdict {
+  display: grid; gap: 10px; padding: 18px 20px; border-radius: 10px;
+  background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--state);
+}
+.verdict strong { font-family: var(--font-head); font-size: 1.4rem; color: var(--state); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  font: 500 .85rem var(--font-body); padding: 4px 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--sev); color: var(--sev); background: var(--sev-bg);
+  font-variant-numeric: tabular-nums;
+}
+.chip[aria-pressed="false"] { background: transparent; opacity: .55; }
+.chip:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sev-red { --sev: var(--red); --sev-bg: var(--red-bg); }
+.sev-orange { --sev: var(--orange); --sev-bg: var(--orange-bg); }
+.sev-yellow { --sev: var(--yellow); --sev-bg: var(--yellow-bg); }
+.sev-blue { --sev: var(--blue); --sev-bg: var(--blue-bg); }
+.findings { display: grid; gap: 12px; }
+.finding {
+  background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--sev);
+  border-radius: 8px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0;
+}
+.finding header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.finding h3 { margin: 0; font-size: 1rem; font-weight: 600; flex: 1 1 260px; }
+.where { color: var(--accent); word-break: break-all; }
+.tag { font-size: .75rem; padding: 1px 8px; border-radius: 4px; background: var(--code-bg); color: var(--muted); }
+.tag.decision { color: var(--fg); }
+blockquote {
+  margin: 0; padding: 8px 12px; background: var(--code-bg); border-radius: 6px;
+  font-family: var(--font-mono); font-size: .84rem; overflow-x: auto; white-space: pre;
+}
+dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; }
+dt { color: var(--muted); font-size: .88rem; }
+dd { margin: 0; min-width: 0; }
+.table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+td.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.status { font-weight: 500; white-space: nowrap; }
+.st-couverte { color: var(--ok); } .st-partielle { color: var(--orange); }
+.st-absente { color: var(--red); } .st-exclue { color: var(--muted); }
+.skipped td { color: var(--muted); }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+summary { cursor: pointer; font-weight: 500; }
+ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.empty { color: var(--muted); font-style: italic; }
+.error { padding: 16px; border-radius: 8px; background: var(--red-bg); color: var(--red); }
+@media (max-width: 520px) { dl { grid-template-columns: 1fr; } dt { margin-top: 4px; } h1 { font-size: 1.5rem; } }
+</style>
+
+<main id="app">
+  <p class="empty">Chargement du rapport…</p>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var SEV = {
+    red: { icon: "🔴", name: "Bug ou régression" },
+    orange: { icon: "🟠", name: "Problème probable" },
+    yellow: { icon: "🟡", name: "Fragilité" },
+    blue: { icon: "🔵", name: "Convention" }
+  };
+  var ORDER = ["red", "orange", "yellow", "blue"];
+  var VERDICT = {
+    "a-corriger": { text: "À corriger avant clôture", color: "var(--red)" },
+    "reserves": { text: "Clôturable avec réserves", color: "var(--orange)" },
+    "clos": { text: "Clôturable", color: "var(--ok)" }
+  };
+  var DECISION = { "a-corriger": "à corriger", "garde": "gardé en l'état", "ecarte": "écarté" };
+  var app = document.getElementById("app");
+
+  // Élément DOM sans innerHTML : le rapport cite du code et du texte de ticket.
+  function el(tag, attrs, children) {
+    var node = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (key) {
+      if (key === "text") node.textContent = attrs[key];
+      else if (key === "style") node.style.cssText = attrs[key];
+      else node.setAttribute(key, attrs[key]);
+    });
+    (children || []).forEach(function (child) {
+      if (child == null) return;
+      node.appendChild(typeof child === "string" ? document.createTextNode(child) : child);
+    });
+    return node;
+  }
+  function duration(ms) {
+    if (ms == null) return "—";
+    var s = Math.round(ms / 1000);
+    return s < 60 ? s + " s" : Math.floor(s / 60) + " min " + String(s % 60).padStart(2, "0");
+  }
+  function tokens(n) { return n == null ? "—" : (n / 1000).toFixed(1).replace(".", ",") + " k"; }
+  function where(f) { return f.file ? f.file + (f.line ? ":" + f.line : "") : ""; }
+
+  function table(headers, rows) {
+    return el("div", { class: "table-wrap" }, [el("table", {}, [
+      el("thead", {}, [el("tr", {}, headers.map(function (h) { return el("th", { text: h }); }))]),
+      el("tbody", {}, rows)
+    ])]);
+  }
+
+  function header(r) {
+    var meta = [r.branch + " → " + r.target, "HEAD " + r.head, r.date];
+    if (r.ticket && r.ticket.key) meta.unshift(r.ticket.key + (r.ticket.title ? " · " + r.ticket.title : ""));
+    return el("section", {}, [
+      el("span", { class: "label", text: "Revue de code" }),
+      el("h1", { text: r.title || r.branch }),
+      el("div", { class: "meta" }, meta.map(function (m) { return el("span", { text: m }); }))
+    ]);
+  }
+
+  function verdict(r, counts, onToggle) {
+    var v = VERDICT[r.verdict] || { text: r.verdict, color: "var(--muted)" };
+    var chips = ORDER.map(function (sev) {
+      var chip = el("button", {
+        class: "chip sev-" + sev, type: "button", "aria-pressed": "true",
+        title: SEV[sev].name, id: "chip-" + sev
+      }, [SEV[sev].icon + " " + counts[sev]]);
+      chip.addEventListener("click", function () {
+        var on = chip.getAttribute("aria-pressed") !== "true";
+        chip.setAttribute("aria-pressed", String(on));
+        onToggle(sev, on);
+      });
+      return chip;
+    });
+    var lines = [
+      el("strong", { text: v.text }),
+      el("div", { class: "meta" }, [
+        el("span", { text: "Profondeur " + r.depth + (r.forced ? " (forcée)" : "") + " — " + (r.depth_reason || "") })
+      ]),
+      el("div", { class: "chips" }, chips)
+    ];
+    (r.unfinished_lots || []).forEach(function (lot) {
+      lines.push(el("span", { class: "meta", text: "Lot non terminé : " + lot }));
+    });
+    return el("section", { class: "verdict", style: "--state:" + v.color }, lines);
+  }
+
+  function finding(f) {
+    var rows = [["Déclencheur", f.trigger], ["Impact", f.impact], ["Correction", f.fix]];
+    if (f.verification) rows.push(["Vérification", f.verification]);
+    if (f.decision_reason) rows.push(["Décision", f.decision_reason]);
+    var tags = [el("span", { class: "tag", text: f.certainty === "suspicion" ? "suspicion" : "prouvé" }),
+      el("span", { class: "tag", text: (f.agents && f.agents.length ? f.agents.join(", ") : f.axis) })];
+    if (f.decision) tags.push(el("span", { class: "tag decision", text: DECISION[f.decision] || f.decision }));
+    return el("article", { class: "finding sev-" + f.severity, "data-sev": f.severity }, [
+      el("header", {}, [
+        el("span", { "aria-label": SEV[f.severity] ? SEV[f.severity].name : f.severity,
+          text: (SEV[f.severity] || {}).icon || "•" }),
+        el("h3", { text: "C" + f.id + ". " + f.title }),
+        el("span", { class: "mono where", text: where(f) })
+      ]),
+      f.quote ? el("blockquote", { text: f.quote }) : null,
+      el("dl", {}, rows.filter(function (row) { return row[1]; }).reduce(function (acc, row) {
+        acc.push(el("dt", { text: row[0] }), el("dd", { text: row[1] }));
+        return acc;
+      }, [])),
+      el("div", { class: "chips" }, tags)
+    ]);
+  }
+
+  function render(r) {
+    var findings = (r.findings || []).slice().sort(function (a, b) {
+      return ORDER.indexOf(a.severity) - ORDER.indexOf(b.severity) || a.id - b.id;
+    });
+    var counts = { red: 0, orange: 0, yellow: 0, blue: 0 };
+    findings.forEach(function (f) { if (counts[f.severity] != null) counts[f.severity] += 1; });
+
+    var list = el("div", { class: "findings" }, findings.length
+      ? findings.map(finding)
+      : [el("p", { class: "empty", text: "Aucun constat confirmé." })]);
+    function toggle(sev, on) {
+      list.querySelectorAll('[data-sev="' + sev + '"]').forEach(function (node) { node.hidden = !on; });
+    }
+
+    var parts = [header(r), verdict(r, counts, toggle),
+      el("section", {}, [el("h2", { text: "Constats (" + findings.length + ")" }), list])];
+
+    if (r.conformity && r.conformity.length) {
+      var conf = r.conformity.map(function (c) {
+        return el("tr", {}, [el("td", { class: "num", text: String(c.id) }), el("td", { text: c.requirement }),
+          el("td", { text: c.source }), el("td", { text: c.proof || "—" }),
+          el("td", { class: "status st-" + c.status, text: c.status })]);
+      });
+      var extra = [];
+      (r.out_of_scope || []).forEach(function (t) { extra.push(el("li", { text: "Hors demande : " + t })); });
+      (r.disproportionate || []).forEach(function (t) { extra.push(el("li", { text: "Disproportionné : " + t })); });
+      parts.push(el("section", {}, [el("h2", { text: "Conformité" }),
+        table(["#", "Exigence", "Source", "Preuve", "Statut"], conf),
+        extra.length ? el("ul", {}, extra) : null]));
+    }
+
+    var agents = (r.agents || []).map(function (a) {
+      return el("tr", { class: a.run ? "" : "skipped" }, [
+        el("td", { class: "mono", text: a.name }), el("td", { text: (a.run ? "lancé" : "sauté") + " — " + (a.reason || "") }),
+        el("td", { text: a.run ? a.model + " · " + a.effort : "—" }),
+        el("td", { class: "num", text: a.run ? String(a.raw || 0) + " → " + String(a.confirmed || 0) : "—" }),
+        el("td", { class: "num", text: a.run ? tokens(a.tokens) : "—" }),
+        el("td", { class: "num", text: a.run ? duration(a.duration_ms) : "—" })]);
+    });
+    var total = (r.agents || []).reduce(function (sum, a) { return sum + (a.run ? a.tokens || 0 : 0); }, 0);
+    parts.push(el("section", {}, [el("h2", { text: "Agents" }),
+      table(["Agent", "Lancement", "Modèle", "Bruts → confirmés", "Tokens", "Durée"], agents),
+      el("span", { class: "meta", text: "Total : " + tokens(total) + " tokens" })]));
+
+    if (r.build) {
+      var b = r.build;
+      var warnings = (b.warnings || []).map(function (w) {
+        return el("li", {}, [el("span", { class: "mono", text: w.file + ":" + w.line + " " }), w.message]);
+      });
+      parts.push(el("section", {}, [el("h2", { text: "Build" }),
+        el("p", { text: b.result + (b.reason ? " — " + b.reason : "") }),
+        warnings.length ? el("ul", {}, warnings) : null]));
+    }
+
+    if (r.rejected && r.rejected.length) {
+      parts.push(el("details", {}, [el("summary", { text: "Constats écartés (" + r.rejected.length + ")" }),
+        el("ul", {}, r.rejected.map(function (x) {
+          return el("li", {}, [el("span", { class: "mono", text: where(x) + " " }),
+            x.title + " — " + x.reason + " (" + x.axis + ")"]);
+        }))]));
+    }
+
+    if (r.history && r.history.length) {
+      parts.push(el("details", {}, [el("summary", { text: "Revues précédentes (" + r.history.length + ")" }),
+        el("ul", {}, r.history.map(function (h) {
+          return el("li", { text: h.date + " · HEAD " + h.head + " · " + (VERDICT[h.verdict] || { text: h.verdict }).text + " · " + h.depth });
+        }))]));
+    }
+
+    app.replaceChildren.apply(app, parts);
+  }
+
+  fetch("report.json", { cache: "no-store" })
+    .then(function (res) { if (!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
+    .then(render)
+    .catch(function (err) {
+      app.replaceChildren(el("p", { class: "error",
+        text: "report.json est illisible ou absent à côté de la page (" + err.message + ")." }));
+    });
+})();
+</script>

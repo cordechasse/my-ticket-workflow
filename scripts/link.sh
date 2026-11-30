@@ -3,8 +3,9 @@
 #
 # Liens relatifs qui rendent le paquet visible à Claude Code depuis le projet (README § « Liens ») :
 # chaque skill, les dossiers `workflow`, `scripts` et `hooks`, le dossier `rules` sous
-# `.claude/rules/paquet`, et chaque doc. La liste suit le contenu du paquet : un skill ou une doc
-# ajoutés par une version reçoivent leur lien sans retouche du script.
+# `.claude/rules/paquet`, le dossier `agents` sous `.claude/agents/paquet`, et chaque doc. La
+# liste suit le contenu du paquet : un skill, un agent ou une doc ajoutés par une version
+# reçoivent leur lien sans retouche du script.
 # Un fichier ou un dossier réel à la place d'un lien est signalé, jamais touché. Un lien vers une
 # autre cible est remplacé. Un lien mort est listé : il se retire à la main.
 # Usage, depuis un dossier du projet :
@@ -72,6 +73,7 @@ for folder in workflow scripts hooks; do
 	ensure_link ".claude/$folder" "vendor/my-ticket-workflow/$folder"
 done
 ensure_link ".claude/rules/paquet" "../vendor/my-ticket-workflow/rules"
+ensure_link ".claude/agents/paquet" "../vendor/my-ticket-workflow/agents"
 for doc in "$PREFIX"/docs/*.md; do
 	[ -e "$doc" ] || continue
 	name=$(basename "$doc")
@@ -80,7 +82,7 @@ done
 
 # Liens morts dans les dossiers où le paquet pose ses liens : skill ou doc retirés par une
 # version, ou cible déplacée.
-for link in .claude/* .claude/skills/* .claude/rules/* docs/*; do
+for link in .claude/* .claude/skills/* .claude/rules/* .claude/agents/* docs/*; do
 	[ -L "$link" ] && [ ! -e "$link" ] && report "Lien mort : $link → $(readlink "$link")."
 done
 

@@ -36,10 +36,11 @@ mode clôture, la phase reste `clôture : revue`, écrite par `ticket-close`.
    Branche de ticket sans session : arrêt, propose `/ticket-start`.
 2. Cible : `base:` de `TICKET.md`, `develop` pour une branche `chore/`, sinon RULES § « Base d'une
    branche a posteriori ». `git fetch -q origin <cible>`.
-3. Plage : `origin/<cible>...HEAD`. Relance après un lot « Revue de clôture » terminé (`✓`) : son
-   titre donne le hash de la revue précédente, et les agents revoient le delta seul, sans les
-   fusions de la base (`git log --no-merges -p <hash>..HEAD -- <fichiers revus du point 5>`). La
-   conformité est refaite en entier : le ticket a pu changer.
+3. Plage : `origin/<cible>...HEAD`. Relance après un lot « Revue de clôture » terminé (`✓`) :
+   `last_review` donne le hash de la revue précédente, sinon le titre de ce lot. Une revue sans lot
+   a pu suivre ce lot. Les agents revoient le delta seul, sans les fusions de la base
+   (`git log --no-merges -p <hash>..HEAD -- <fichiers revus du point 5>`). La conformité est
+   refaite en entier : le ticket a pu changer.
 4. Le non commité est hors revue : un working tree sale se dit en une ligne. Un lot sans `✓` ne
    bloque pas la revue : le verdict le rappelle.
 5. Fichiers revus : ceux de la plage, sans `docs/tickets/` ni les fichiers générés (liste dans
@@ -164,10 +165,10 @@ Notes de chaque notification gardées pour le journal : `subagent_tokens`, `dura
 worktree et DerivedData du worktree (FORMAT § « Worktree »). Worktree déjà compilé (une ligne de
 `.claude/scripts/worktree-derived-data.sh <racine>`) : `touch` de chaque fichier Swift du diff,
 car un build incrémental ne réaffiche pas les warnings d'un fichier déjà compilé. Sinon build
-complet. Puis `build_sim`, avec le scheme du package de chaque fichier Swift du diff, ou celui de
-l'app pour un fichier hors package. Les appelants hors du package relèvent de `regression`. Un
-warning sur une ligne ajoutée ou modifiée devient un constat de l'axe `build`. Build en échec :
-constat 🔴 `build`, avec l'erreur.
+complet. Puis un `build_sim` par scheme distinct : celui du package de chaque fichier Swift du
+diff (`list_schemes`), ou celui de l'app pour un fichier hors package. Les appelants hors du
+package relèvent de `regression`. Un warning sur une ligne ajoutée ou modifiée devient un constat
+de l'axe `build`. Build en échec : constat 🔴 `build`, avec l'erreur.
 
 **Conformité** (session de ticket), sources dans cet ordre :
 1. la description du ticket (adaptateur `tracker-<tracker.provider>` § « Lire un ticket »)
@@ -258,9 +259,8 @@ Lot écrit à la fin de « Lots », au format de FORMAT § « Lots » :
 Frontmatter de `TICKET.md`, hors mode clôture : `last_review: <hash court de HEAD>` et
 `review_report: <URL>` (FORMAT § « Frontmatter »). Le hash court vient de
 `git rev-parse --short HEAD`, comme `head` de `report.json`. La ligne « Prochaine action » du
-Statut ne cite plus la revue : elle donne le lot « Revue de clôture » avec « Corriger
-maintenant », sinon la suite du ticket (`/ticket-close` quand tout est livré). Avec « Corriger
-plus tard », `ticket-pause` la réécrit.
+Statut donne le lot « Revue de clôture » avec « Corriger maintenant », sinon la suite du ticket
+(`/ticket-close` quand tout est livré). Avec « Corriger plus tard », `ticket-pause` la réécrit.
 
 Revue à jour : aucun fichier hors de `docs/tickets/<slug>/` ne change entre `last_review` et
 `HEAD`. Commande :

@@ -124,7 +124,8 @@ Un fichier réel à la place du lien est sauvegardé en `sections.md.backup.<dat
 une autre cible est remplacé : le dernier projet installé fournit le style. Le lien suit la
 branche du checkout principal : un style modifié dans une branche agit après sa fusion et un
 nouveau lancement du script. Le style s'active dans les réglages de l'utilisateur
-(`"outputStyle": "Sections"` de `~/.claude/settings.json`, ou `/config`).
+(`"outputStyle": "Sections"` de `~/.claude/settings.json`, ou `/config`). Claude Code lit le
+style au démarrage d'une session : une retouche agit à la session suivante.
 
 Le numéro du bloc ÉCHANGE vient d'un hook `UserPromptSubmit` de l'utilisateur, hors du paquet,
 qui écrit « Index de cet échange : NNN ». Sans ce hook, le bloc affiche `···`.

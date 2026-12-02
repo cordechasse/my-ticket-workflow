@@ -393,7 +393,7 @@ Un document trop long n'est plus relu. Limites : « Statut » 10 lignes, « Cont
 
 Claude est un partenaire : il présente le contexte, l'analyse et les options, avec schémas ASCII et extraits de code, puis il donne son avis. L'utilisateur décide. Ces règles valent de la fin de `ticket-start` jusqu'à la fin de la conversation, et après `ticket-resume`.
 
-**Ordre d'une réponse** : chaque réponse d'un skill de ticket se lit dans l'ordre du temps, ce qui est fait, puis ce qui se décide. Une partie vide n'apparaît pas.
+**Ordre d'une réponse** : chaque réponse d'un skill de ticket se lit dans l'ordre du temps, ce qui est fait, puis ce qui se décide. Une partie vide n'apparaît pas. L'ordre est écrit ici, et non renvoyé au style de sortie : le paquet sert aussi sans le style de l'utilisateur. Le style décide seulement du rendu dans le terminal.
 
 ```text
 1 Réponse courte      le résultat ou la réponse à la demande, en 2 lignes au plus

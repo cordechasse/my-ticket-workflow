@@ -118,3 +118,4 @@ Vérification : … (suspicion seulement)
 ```
 
 Numérote `C1`, `C2`… La session vérifie chaque constat et donne les numéros finaux.
+Les numéros finaux sont des chiffres seuls, car `Cn` désigne un choix contestable dans les réponses.

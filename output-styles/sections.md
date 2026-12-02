@@ -124,8 +124,10 @@ simple) n'a pas de section.
   libellé (`Message :`, `Commentaire :`). Texte d'une ligne : à la suite du libellé. Texte de
   plusieurs lignes : en bloc de code sous le libellé.
 - Une option par sous-élément à puce, titre `Option A : <option en quelques mots>`, sans
-  lettre devant, avec son détail et ses « Pour » et « Contre ». Chaque option finit par une
-  ligne U+2800, la dernière aussi. Un choix de code : chaque option en bloc de code coloré.
+  lettre devant, avec son détail et ses « Pour » et « Contre ». Question de verdict
+  (résultat d'un test, oui ou non) : chaque option garde son seul détail. Chaque option
+  finit par une ligne U+2800, la dernière aussi. Un choix de code : chaque option en bloc
+  de code coloré.
 - Après les options, au niveau du corps de la question : `Recommandation` sur sa ligne,
   puis l'option retenue et sa raison, décalées par 2 U+2800 en début de ligne. Markdown
   retire les espaces simples en début de ligne d'un paragraphe.

@@ -106,16 +106,16 @@ Une seule réponse, dans l'ordre de FORMAT § « Conduite de session », point �
 3. **Proposition** :
    - prochaine action. Début d'un lot : l'annonce de FORMAT § « Conduite de session », règle 1, sans sa question
    - retards, chacun avec sa fusion proposée, facultative : d'abord chaque source en retard sur la base, puis la branche en retard sur la base (nombre de commits, fusions de tickets apportées)
-   - module `simulator` : simulateur dédié (FORMAT § « Nom court, onglet herdr et simulateur »). Il existe, il est réutilisé (nom, udid). Sinon, sa création est la question 3.
+   - module `simulator` : simulateur dédié (FORMAT § « Nom court, onglet herdr et simulateur »). Trouvé par `find`, il est réutilisé (nom, udid). Sinon, sa prise est la question 3.
 4. **Questions**, en dernier, numérotées dans l'ordre où les actions se font. Chaque recommandation est sous sa question (FORMAT § « Conduite de session », point « Recommandation ») :
    1. fusion de chaque source dans la base
    2. fusion de la base dans la branche
-   3. module `simulator` : création du simulateur dédié, coût affiché, puis la recommandation : oui si la prochaine action ou un lot à venir passe par l'app sur simulateur, si la reproduction manque, ou si un flow de reproduction n'a pas encore sa ligne « Correctif » cochée (FORMAT § « Flows de reproduction »)
+   3. module `simulator` : prise du simulateur dédié par `acquire`, coût affiché (recyclé ou neuf), puis la recommandation : oui si la prochaine action ou un lot à venir passe par l'app sur simulateur, si la reproduction manque, ou si un flow de reproduction n'a pas encore sa ligne « Correctif » cochée (FORMAT § « Flows de reproduction »)
    4. reproduction manquante
    5. questions ouvertes de « Statut » qui bloquent la prochaine action
    6. la prochaine action, en dernier (`On lance le lot N ?` au début d'un lot).
 
-Attends la réponse avant d'écrire du code. Simulateur accepté : crée-le avant la prochaine action. Reproduction manquante acceptée : fais-la avant la prochaine action (étape 4).
+Attends la réponse avant d'écrire du code. Simulateur accepté : prends-le avant la prochaine action. Reproduction manquante acceptée : fais-la avant la prochaine action (étape 4).
 
 Fusions acceptées, avant la prochaine action, dans cet ordre :
 1. Sources dans la base : `ExitWorktree` (`keep`), RULES § « Fusion entre branches longues » depuis le dépôt principal, puis `EnterWorktree` avec `path`. Puis `git fetch -q origin <base>`.

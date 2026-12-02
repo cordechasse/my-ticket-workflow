@@ -148,8 +148,8 @@ Exploration du code et des tickets clos voisins
   ▼
 Type Bug ?
   ├── oui ──► Preuve du bug, dans cet ordre :
-  │           1. flows Maestro rouges sur le simulateur dédié (créé après
-  │              accord), dans docs/tickets/slug/maestro/
+  │           1. flows Maestro rouges sur le simulateur dédié (pris dans
+  │              le pool après accord), dans docs/tickets/slug/maestro/
   │           2. sinon test unitaire rouge, première étape du correctif
   │           3. sinon constat (rapport de crash, support, capture)
   │           Flow sauté sur accord pour un bug trivial
@@ -157,7 +157,7 @@ Type Bug ?
   ▼
 Séance d'analyse en texte, sans formulaire : liste des sujets, puis un sujet
 par réponse (contexte, options en schéma et code, avis, ta décision),
-parcours et lots, tests (simulateur dédié créé si besoin, après accord)
+parcours et lots, tests (simulateur dédié pris si besoin, après accord)
   │
   ▼
 Écriture de TICKET.md, puis audit
@@ -173,7 +173,7 @@ La règle complète de choix de la base est dans [`WORKFLOW.md`](WORKFLOW.md), �
 |---|---|
 | Git | Premier ticket d'une version : `release/X.Y.Z` créée depuis la release ouverte inférieure (sinon `origin/develop`) avec le commit `chore(release): X.Y.Z`, et poussée, après accord. Branche `<type>/APP-<n>_<description>` créée depuis `origin/<base>`, sans suivi distant. Worktree `../<dépôt>-APP-<n>`, dans lequel la session entre. Commit `docs(ticket): démarrage, … #APP-<n>`, non poussé |
 | Fichiers | `docs/tickets/<slug>/TICKET.md`, plus `maestro/` (flows de reproduction) pour un `Bug`. `TICKET.md` garde la base dans `base:` |
-| Onglet et simulateur | Nom court du ticket : la branche sans `<type>/` (`APP-<n>_<description>`). Onglet herdr de la session renommé ainsi dès le ticket lu, avant tout formulaire, puis renommé encore si la description change au formulaire de branche. Module `simulator` : simulateur dédié de ce nom créé après accord, avec le certificat `simulator.root_cert`. Pour un `Bug`, il est proposé dès la reproduction |
+| Onglet et simulateur | Nom court du ticket : la branche sans `<type>/` (`APP-<n>_<description>`). Onglet herdr de la session renommé ainsi dès le ticket lu, avant tout formulaire, puis renommé encore si la description change au formulaire de branche. Module `simulator` : simulateur dédié de ce nom pris après accord par `simulator-pool.sh` : un `LIBRE` du pool renommé, sinon un neuf avec le certificat `simulator.root_cert`. Pour un `Bug`, il est proposé dès la reproduction |
 | Tracker | Ticket créé si besoin (assigné à toi, reporter `tracker.reporter`), type `Bug`, `Story` ou `Task` corrigé après accord s'il ne correspond pas au sujet, version du ticket écrite si elle change, statut `en-cours` |
 
 Arrêts : version publiée, ligne hotfix sans release, version sans release plus basse qu'une release ouverte, aucune version choisie, création de la release refusée. Avertissement sans arrêt : version placeholder, base sur la release ouverte la plus récente (le ticket ne pourra être intégré qu'une fois la version numérotée). Module `poc`, version POC : base `origin/poc/<nom>`, nommée par la description de la version ; sans description, formulaire parmi les `origin/poc/*` ou nouveau POC (`poc/<nom>` créée depuis la release ouverte la plus récente, choisie dans un formulaire s'il y en a plusieurs, sinon `origin/develop`, et poussée), puis description écrite, chaque écriture après accord.
@@ -260,7 +260,7 @@ Ticket Bug sans flow Maestro ni note « non reproduit » ?
   ▼
 Réponse : écarts, état (parcours, résumé), prochaine action, retards,
 simulateur dédié réutilisé, puis les questions en dernier, dans l'ordre
-des actions : fusions (facultatives), création du simulateur,
+des actions : fusions (facultatives), prise du simulateur,
 reproduction, lot suivant. Chaque recommandation sous sa question.
 Attente de ton accord
   │
@@ -273,7 +273,7 @@ au fil de l'eau, hors route signalé
 | Impact | Détail |
 |---|---|
 | Git | Worktree créé pour la branche du ticket si aucun ne la tient, après accord. Release en retard sur une release inférieure ou sur `develop` : fusion et push, après accord. Branche en retard sur sa release : `Merge branch '<base>' into <branche> #APP-<n>`, après accord. Jamais imposé. Reproduction d'un bug dont le correctif est déjà commité : `switch --detach` sur la base de la branche le temps d'un rejeu rouge, puis retour sur la branche. Ancien format : `git rm` des 4 fichiers et commit `docs(ticket): conversion au format TICKET.md #APP-<n>`, après accord |
-| Onglet et simulateur | Onglet herdr renommé au nom court du ticket dès la session trouvée, avant tout formulaire. Simulateur dédié réutilisé s'il existe, sinon créé après accord |
+| Onglet et simulateur | Onglet herdr renommé au nom court du ticket dès la session trouvée, avant tout formulaire. Simulateur dédié réutilisé s'il existe, sinon pris dans le pool après accord |
 | Fichiers | Pendant la session : « Sujets analysés », « Tests » et « Traductions » de `TICKET.md` mis à jour dès qu'un sujet est tranché, qu'un test manuel a un résultat ou qu'une clé change. « Statut » et ligne du lot réécrits en fin de lot. Reproduction faite à la reprise : flows dans `maestro/`, « Reproduction » et critère du lot de correctif écrits tout de suite |
 | Tracker | Type `Bug`, `Story` ou `Task` corrigé après accord, seulement pour une session plus ancienne que la reproduction |
 
@@ -372,18 +372,18 @@ Message de clôture et commentaire au lecteur rédigés, puis audit
   │                       │
   │                       ▼
   │                     6. Suppression worktree, branche locale, dossiers de build,
-  │                        simulateur dédié
+  │                        libération du simulateur dédié
   │ fusion directe
   ▼
 merge --no-ff dans la cible, là où elle est extraite (sinon worktree temporaire)
   │
   ▼
 6. Push, commentaire au lecteur, statut a-livrer,
-   suppression worktree, branches, dossiers de build, simulateur dédié,
-   rapport de revue
+   suppression worktree, branches, dossiers de build, rapport de revue,
+   libération du simulateur dédié
 ```
 
-Les numéros sont ceux des six formulaires de validation. Le dernier est à choix multiple : chaque action se coche à part. Au-delà de 4 cases, il pose deux questions, « Git » et « Nettoyage ». Le formulaire de création du simulateur dédié n'a pas de numéro : il apparaît seulement quand le rejeu en a besoin. Les formulaires de la pause du début n'en ont pas non plus.
+Les numéros sont ceux des six formulaires de validation. Le dernier est à choix multiple : chaque action se coche à part. Au-delà de 4 cases, il pose deux questions, « Git » et « Nettoyage ». Le formulaire de prise du simulateur dédié n'a pas de numéro : il apparaît seulement quand le rejeu en a besoin. Les formulaires de la pause du début n'en ont pas non plus.
 
 Le commentaire au lecteur commence par `# Statut`, de texte « En attente de livraison », que le skill de build staging puis `/version-close` remplacent au fil des livraisons. Suit `# Évolutions/Corrections` : une section `##` par problème corrigé, avec ce qui est livré et sa recette, tirée des tests `(recette)` de `TICKET.md`. Une demande du ticket exclue, partielle ou absente a sa ligne sous `# Non livré`, à la fin. Il ne contient ni décisions, ni autre reste à faire, ni question : ces points vont dans le message de clôture.
 
@@ -391,9 +391,9 @@ Le commentaire au lecteur commence par `# Statut`, de texte « En attente de liv
 |---|---|
 | Git, branche du ticket | Commit `docs(<scope>): …` des commentaires de code. Commit `docs(ticket): clôture, … #APP-<n>` qui supprime `docs/tickets/<slug>/` et porte la synthèse (décisions, non fait, traductions) |
 | Git, cible | Commit de merge `--no-ff` dans `release/X.Y.Z`, `poc/<nom>` (ticket d'une version POC) ou `develop` (branche `chore/`), `Merge branch '<branche>' into <cible> #APP-<n>`, poussé après accord |
-| Rejeu | Ticket `Bug`, module `maestro` : build de la branche et rejeu des flows de `docs/tickets/<slug>/maestro/` sur le simulateur dédié, recréé après accord s'il manque. Les flows disparaissent avec le dossier, sans copie dans `maestro/flows/` |
+| Rejeu | Ticket `Bug`, module `maestro` : build de la branche et rejeu des flows de `docs/tickets/<slug>/maestro/` sur le simulateur dédié, pris dans le pool après accord s'il manque. Les flows disparaissent avec le dossier, sans copie dans `maestro/flows/` |
 | Revue | `/ticket-review` en mode clôture, sauf revue à jour : verdict, tableaux et rapport repris. Constats à corriger : lot « Revue de clôture » ajouté à `TICKET.md` |
-| Nettoyage | Worktree du ticket, branche locale, branche distante, dossiers de build (DerivedData MobileBuildMCP et Xcode retrouvés par `worktree-derived-data.sh`, workspace MobileBuildMCP du worktree, runs finis de `test-products`), simulateur dédié, rapport de revue (page privée et dossier de travail), chacun après accord |
+| Nettoyage | Worktree du ticket, branche locale, branche distante, dossiers de build (DerivedData MobileBuildMCP et Xcode retrouvés par `worktree-derived-data.sh`, workspace MobileBuildMCP du worktree, runs finis de `test-products`), rapport de revue (page privée et dossier de travail), chacun après accord. Simulateur dédié libéré, après accord : app staging désinstallée et retour au pool `LIBRE`, ou suppression si le pool a déjà 2 libres |
 | Tracker | Commentaire au lecteur (statut, puis livré, recette et traductions de chaque problème, demandes non livrées) au push, puis statut `a-livrer` en fusion directe. En pull request, commentaire seul : le ticket reste `en-cours` jusqu'au build staging |
 
 Arrêts : version du ticket incohérente avec la base de la branche (placeholder, version publiée entre-temps, branche partie de la mauvaise base), constats de la revue à corriger plus tard, working tree sale au moment de l'intégration, conflit de fusion, cible locale en avance sur origin.

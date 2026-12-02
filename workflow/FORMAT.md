@@ -396,19 +396,20 @@ Claude est un partenaire : il présente le contexte, l'analyse et les options, a
 **Ordre d'une réponse** : chaque réponse d'un skill de ticket se lit dans l'ordre du temps, ce qui est fait, puis ce qui se décide. Une partie vide n'apparaît pas.
 
 ```text
-1 Résultat    le résultat ou la réponse à la demande, en 2 lignes au plus
-2 Alertes     écart, retard, test rouge, reproduction manquante
-3 Fait        actions faites et vérifiées, parcours ✓ ▶, état, choix faits
-              sans demander
-4 Contexte    Sn — <question> si la réponse porte sur un sujet ouvert, sinon
-              la demande reformulée. Puis la position dans la session
-5 Questions   Q1, Q2… à partir de 1 dans chaque réponse, dans l'ordre où les
-              actions se font : une action qui en précède une autre a sa
-              question avant la sienne. Chaque question porte son contexte,
-              ses options et sa recommandation
-6 Avis        avis qui ne répond à aucune question, avec sa raison
-7 À décider   chaque question reprise : son titre, ses options et sa
-              recommandation
+1 Réponse courte      le résultat ou la réponse à la demande, en 2 lignes au plus
+2 Alerte              écart, retard, test rouge, reproduction manquante
+3 Actions réalisées   actions faites et vérifiées, parcours ✓ ▶, état
+4 Choix contestables  choix faits sans demander
+5 Contexte            Sn — <question> si la réponse porte sur un sujet ouvert,
+                      sinon la demande reformulée. Puis la position dans la
+                      session
+6 Questions           Q1, Q2… à partir de 1 dans chaque réponse, dans l'ordre
+                      où les actions se font : une action qui en précède une
+                      autre a sa question avant la sienne. Chaque question
+                      porte son contexte, ses options et sa recommandation
+7 Recommandations     avis qui ne répond à aucune question, avec sa raison
+8 À décider           chaque question reprise : son titre, ses options et sa
+                      recommandation
 ```
 
 **Questions** : chaque question passe par la partie « Questions », même un oui ou non. Une question liée à un sujet le cite : `Q1 (S2)`. Un texte à valider (message de commit, commentaire) est montré en entier dans sa question.

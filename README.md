@@ -126,6 +126,9 @@ branche du checkout principal : un style modifié dans une branche agit après s
 nouveau lancement du script. Le style s'active dans les réglages de l'utilisateur
 (`"outputStyle": "Sections"` de `~/.claude/settings.json`, ou `/config`).
 
+Le numéro du bloc ÉCHANGE vient d'un hook `UserPromptSubmit` de l'utilisateur, hors du paquet,
+qui écrit « Index de cet échange : NNN ». Sans ce hook, le bloc affiche `···`.
+
 ### Réglages
 
 Le projet garde son `.claude/settings.json`. Il déclare la status line et les hooks du paquet :

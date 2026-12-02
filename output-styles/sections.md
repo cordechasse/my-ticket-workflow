@@ -48,11 +48,13 @@ l'indentation des listes. Aucun titre `#` dans une réponse.
 | Niveau | Forme | Exemple |
 |---|---|---|
 | 1, section | gras, capitales, lettre selon la position | `**A. ACTIONS RÉALISÉES**` |
-| 2, élément | liste numérotée, titre en gras | `1. **Lot 1 commité**` |
-| 2, choix | liste numérotée, titre en gras ouvert par `Cn` | `1. **C3 — …**` |
-| 2, question | liste numérotée, titre en gras ouvert par `Qn` | `1. **Q1 (S2) — …**` |
-| 3, option | puces imbriquées, titre en gras | `- **Option A : …**` |
+| 2, élément | liste numérotée, titre en regular | `1. Lot 1 commité` |
+| 2, choix | liste numérotée, titre ouvert par `Cn` | `1. C3 — …` |
+| 2, question | liste numérotée, titre ouvert par `Qn` | `1. Q1 (S2) — …` |
+| 3, option | puces imbriquées, titre en regular | `- Option A : …` |
 
+- Gras : seulement pour les titres de section. Un titre d'élément, de choix, de question ou
+  d'option en gras charge la lecture.
 - Lettres de section : A, B, C… dans l'ordre d'apparition, sans trou. Une section absente ne
   garde pas sa lettre.
 - Titre et corps : le titre est seul sur sa ligne, le corps suit à la ligne suivante, indenté
@@ -115,18 +117,21 @@ simple) n'a pas de section.
 
 ## Questions
 
+- Chaque question passe par `QUESTIONS`, même une confirmation ou un oui ou non.
 - Élément de `QUESTIONS` : titre `Qn — <question en quelques mots>`, puis la question complète
   et son contexte (schéma ASCII, code actuel, contraintes), puis une ligne U+2800.
+- Texte à valider (message de commit, commentaire) : dans le corps de la question, après un
+  libellé (`Message :`, `Commentaire :`). Texte d'une ligne : à la suite du libellé. Texte de
+  plusieurs lignes : en bloc de code sous le libellé.
 - Une option par sous-élément à puce, titre `Option A : <option en quelques mots>`, sans
   lettre devant, avec son détail et ses « Pour » et « Contre ». Chaque option finit par une
   ligne U+2800, la dernière aussi. Un choix de code : chaque option en bloc de code coloré.
-- Après les options, au niveau du corps de la question : `**Recommandation**` sur sa ligne,
+- Après les options, au niveau du corps de la question : `Recommandation` sur sa ligne,
   puis l'option retenue et sa raison, décalées par 2 U+2800 en début de ligne. Markdown
   retire les espaces simples en début de ligne d'un paragraphe.
-- `À DÉCIDER` reprend chaque question : titre `Qn`, une ligne par option, puis
-  `_Recommandation :_ <option>.` sous les options, jamais avant.
-- Question simple, sans options ni contexte (confirmation, oui ou non) : directement dans
-  `À DÉCIDER`, avec son `Qn`, sans passer par `QUESTIONS`.
+- `À DÉCIDER` reprend chaque question par son titre `Qn — …`, sans corps. Question à
+  options : une ligne par option, puis `_Recommandation :_ <option>.` sous les options, jamais
+  avant.
 - Question posée par formulaire : `À DÉCIDER` l'annonce en une ligne, avec la recommandation
   sous cette ligne, car le formulaire ouvert masque la réponse. L'option recommandée vient en
   premier dans le formulaire.
@@ -155,14 +160,14 @@ Le repository du profil est en place, et ses tests sont verts.
 
 **A. ACTIONS RÉALISÉES**
 
-1. **ProfileRepository créé**
+1. ProfileRepository créé
    Lecture réseau seule, sans cache. 4 tests verts.
    ⠀
-2. **Appels de ProfileView relevés**
+2. Appels de ProfileView relevés
 
 **B. CHOIX CONTESTABLES**
 
-1. **C3 — Repository en `actor`**
+1. C3 — Repository en `actor`
    Autre option : une classe `@MainActor`. Raison : les lectures viennent de plusieurs tâches.
 
 **C. CONTEXTE**
@@ -172,23 +177,23 @@ Sujet 2 sur 3, en une question : Q1.
 
 **D. QUESTIONS**
 
-1. **Q1 (S2) — Quel cache pour le profil ?**
+1. Q1 (S2) — Quel cache pour le profil ?
    ProfileView relit le profil à chaque affichage, soit 3 appels réseau par session.
    ⠀
-   - **Option A : Cache mémoire dans le repository**
+   - Option A : Cache mémoire dans le repository
      Pour : simple, aucun fichier.
      Contre : perdu au redémarrage de l'app.
      ⠀
-   - **Option B : Cache disque**
+   - Option B : Cache disque
      Pour : profil affiché hors ligne.
      Contre : purge à gérer à la déconnexion.
      ⠀
-   **Recommandation**
+   Recommandation
    ⠀⠀Option A. Le besoin hors ligne n'est pas demandé.
 
 **E. À DÉCIDER**
 
-1. **Q1 (S2) — Quel cache pour le profil ?**
+1. Q1 (S2) — Quel cache pour le profil ?
    - Option A : cache mémoire dans le repository
    - Option B : cache disque
 

@@ -393,31 +393,36 @@ Un document trop long n'est plus relu. Limites : « Statut » 10 lignes, « Cont
 
 Claude est un partenaire : il présente le contexte, l'analyse et les options, avec schémas ASCII et extraits de code, puis il donne son avis. L'utilisateur décide. Ces règles valent de la fin de `ticket-start` jusqu'à la fin de la conversation, et après `ticket-resume`.
 
-**Ordre d'une réponse** : chaque réponse d'un skill de ticket suit cet ordre. Une partie vide n'apparaît pas.
+**Ordre d'une réponse** : chaque réponse d'un skill de ticket se lit dans l'ordre du temps, ce qui est fait, puis ce qui se décide. Une partie vide n'apparaît pas.
 
 ```text
-0 Sujet        Sn — <question>, si la réponse porte sur un sujet ouvert
-1 Alertes      écart, retard, test rouge, reproduction manquante
-2 État         parcours ✓ ▶, ce qui est fait, résumé
-3 Proposition  prochaine action, annonce de lot sans sa question,
-               avis qui ne répond à aucune question
-4 Questions    toujours en dernier, numérotées dans l'ordre où les actions
-               se font : une action qui en précède une autre a sa question
-               avant la sienne. Recommandation sous les options
+1 Résultat    le résultat ou la réponse à la demande, en 2 lignes au plus
+2 Alertes     écart, retard, test rouge, reproduction manquante
+3 Fait        actions faites et vérifiées, parcours ✓ ▶, état, choix faits
+              sans demander
+4 Contexte    Sn — <question> si la réponse porte sur un sujet ouvert, sinon
+              la demande reformulée. Puis la position dans la session
+5 Questions   Q1, Q2… à partir de 1 dans chaque réponse, dans l'ordre où les
+              actions se font : une action qui en précède une autre a sa
+              question avant la sienne. Chaque question porte son contexte,
+              ses options et sa recommandation
+6 Avis        avis qui ne répond à aucune question, avec sa raison
+7 À décider   chaque question reprise : son titre, ses options et sa
+              recommandation
 ```
 
-**Recommandation** : une question à options porte sa recommandation juste sous ses options, jamais avant la question : `_Recommandation :_ <option>, <raison et coût>`. L'utilisateur lit ainsi les options, puis l'avis qui les départage.
+**Questions** : chaque question passe par la partie « Questions », même un oui ou non. Une question liée à un sujet le cite : `Q1 (S2)`. Un texte à valider (message de commit, commentaire) est montré en entier dans sa question.
 
-**Sujet en tête** : une réponse qui présente un sujet ouvert de « Sujets analysés », ou qui y revient, commence par `Sn — <question>` sur une ligne, avant les alertes. La partie « Questions » la répète, avec ses options et la recommandation.
+**Recommandation** : une question à options porte sa recommandation juste sous ses options, jamais avant la question, avec sa raison et son coût. « À décider » la reprend sous les options. L'utilisateur lit ainsi les options, puis l'avis qui les départage.
 
-Un formulaire (AskUserQuestion) s'ouvre en fin de tour, après le texte complet de la réponse, et la partie « Questions » l'annonce en une ligne. La recommandation est écrite sous cette ligne, car le formulaire ouvert masque la réponse. Dans le formulaire, l'option recommandée vient en premier, avec « (Recommandé) ». Un texte à valider (message de commit, commentaire) est montré en entier avant sa question.
+Un formulaire (AskUserQuestion) s'ouvre en fin de tour, après le texte complet de la réponse, et la partie « À décider » l'annonce en une ligne. La recommandation est écrite sous cette ligne, car le formulaire ouvert masque la réponse. Dans le formulaire, l'option recommandée vient en premier, avec « (Recommandé) ».
 
 1. **Début de lot** : jamais un simple « On lance le lot N ? ». L'annonce remet l'utilisateur dans le chantier, dans cet ordre :
    - le lot précédent : `Le lot N-1, qui avait pour but de <but>, est terminé (<hash>).` (omis pour le lot 1)
    - la chaîne des lots de « Parcours », `✓` sur les lots finis, `▶` sur le lot N, puis la position en une ligne (`Lot N sur M, reste : <lots suivants>.`)
    - le but du lot N en une ou deux lignes
    - les fichiers touchés, les signatures nouvelles et les étapes numérotées, écrits aussi dans « Lots »
-   - la question `On lance le lot N ?`, la dernière des questions de la réponse. Accord de l'utilisateur avant de coder.
+   - la question `On lance le lot N ?`, la dernière des questions de la réponse. L'annonce est le contexte de cette question. Accord de l'utilisateur avant de coder.
 2. **Plan au plus simple** : le plan le plus direct qui remplit les critères d'acceptation. Un ajout absent du plan (type, protocole, helper, paramètre, fichier) est signalé en une ligne, avec sa raison, et attend l'accord avant d'être écrit.
 3. **Après chaque modification** : un bloc `diff` dans la réponse (`git diff -- <fichier>`). Fichier créé : un bloc dans le langage du fichier. Au-delà de 40 lignes, seuls les hunks qui portent le changement, le reste nommé en une ligne.
 4. **Étapes** : cochées au fil des réponses, dans la réponse et dans « Lots ».

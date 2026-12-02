@@ -83,7 +83,7 @@ Claude est un partenaire (FORMAT § « Conduite de session ») : il présente, a
 1. **Sujets** : liste des sujets à trancher, une ligne chacun, et les choix jugés évidents dans « Choix contestables ». Accord de l'utilisateur sur la liste.
    - Ticket `Bug` : le premier sujet confirme le chemin reproduit, ou la raison de la non-reproduction.
    - Ticket d'un seul lot sans choix d'architecture : aucun sujet d'architecture.
-2. **Un sujet par réponse** : première ligne `Sn — <question>` (FORMAT § « Conduite de session », point « Sujet en tête »), puis contexte (schéma ASCII, code actuel), options (schéma, extrait de code, coût), analyse. Question sous « À décider », avec la recommandation sous ses options (FORMAT § « Conduite de session », point « Recommandation »). La décision s'écrit tout de suite dans « Sujets analysés », compactée (FORMAT § « Sujets analysés »).
+2. **Un sujet par réponse** : le contexte de la réponse s'ouvre par `Sn — <question>` (FORMAT § « Conduite de session », point « Ordre d'une réponse »). La question du sujet porte son contexte (schéma ASCII, code actuel), ses options (schéma, extrait de code, coût) et l'analyse, avec la recommandation sous ses options (FORMAT § « Conduite de session », point « Recommandation »). « À décider » la reprend. La décision s'écrit tout de suite dans « Sujets analysés », compactée (FORMAT § « Sujets analysés »).
 3. **Parcours et lots** : schéma avant / cible et chaîne des lots (FORMAT § « Parcours »), puis la liste ordonnée, 1 à 2 lignes par lot (objectif, critère). Seul le lot 1 est détaillé : fichiers, signatures en bloc de code, étapes. Accord de l'utilisateur.
    - Ticket `Bug` : le lot de correctif a pour critères « test unitaire du correctif vert » et, si le bug est reproduit sur simulateur, « flows de reproduction verts ». Sans flow, il commence par le test unitaire rouge, s'il est possible. Claude rejoue les flows quand le correctif est prêt, avant le test de l'utilisateur et avant le commit.
 4. **Tests** : tests unitaires et manuels prévus, chacun avec ses étapes. Ticket `Bug` : le test unitaire du correctif, ou la raison de son absence (FORMAT § « Flows de reproduction », point « Tests unitaires »). Module `simulator` : simulateur dédié, sauf s'il est réglé à l'étape 6, question sous « À décider », coût affiché, recommandation sous la question selon le besoin (oui si Claude doit piloter l'app). Oui : création tout de suite, ou réutilisation s'il existe déjà.
@@ -137,10 +137,9 @@ Simulateur   : <nom court> (<udid>), ou aucun
 ticket-close : pas encore — lots à faire
 ```
 
-2. Annonce du lot 1 (FORMAT § « Conduite de session », règle 1), sans sa question.
-3. Questions, en dernier :
+2. Questions, en dernier :
    1. le commit `docs(ticket): démarrage, <sujet> #<clé>` (FORMAT § « Commits »), message montré en entier. Aucun push.
-   2. `On lance le lot 1 ?`
+   2. `On lance le lot 1 ?`, avec l'annonce du lot 1 pour contexte (FORMAT § « Conduite de session », règle 1).
 
    Le formulaire du commit s'ouvre en fin de tour, après le texte de la réponse.
 

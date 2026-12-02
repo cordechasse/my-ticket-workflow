@@ -8,6 +8,28 @@ Numéros au format `X.Y.Z`, fixés par la migration qu'une montée demande au pr
 
 Chaque version a un tag annoté `vX.Y.Z`. Montée de version : README § « Montée de version ».
 
+## 3.0.0 (2026-12-02)
+
+### Changements
+- Style de sortie `output-styles/sections.md` : réponses en sections en gras, hiérarchie par
+  listes, ordre du fait vers les questions, chaque option sous sa question, repères `Cn` et
+  `Qn`, ligne d'état. Une option de verdict n'a ni « Pour » ni « Contre ».
+- `scripts/setup-output-style.sh` : lien absolu de `~/.claude/output-styles/sections.md` vers le
+  style du paquet, dans le checkout principal. Un fichier réel est sauvegardé, jamais supprimé.
+- `check.sh` : signale un lien global du style absent ou mort.
+- FORMAT § « Conduite de session », point « Ordre d'une réponse » : réponse courte, alerte,
+  actions réalisées, choix contestables, contexte, questions, recommandations, à décider. Les
+  questions `Q1`, `Q2`… repartent de 1 à chaque réponse, la recommandation suit les options.
+  Le point « Sujet en tête » disparaît : `Sn` ouvre le contexte.
+- `ticket-start` et `ticket-resume` : réponses dans cet ordre.
+- README § « Style de sortie » : lien, activation, hook du numéro d'échange.
+- `ticket-review`, règles des agents : numéros finaux des constats en chiffres seuls.
+
+### Migration
+Requise. Lancer `.claude/scripts/setup-output-style.sh` depuis le projet, ou l'ajouter à son
+installation (`make setup`). Le style s'active dans les réglages de l'utilisateur
+(`"outputStyle": "Sections"`, ou `/config`).
+
 ## 2.1.0 (2026-11-30)
 
 ### Changements

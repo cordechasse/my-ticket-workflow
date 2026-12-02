@@ -18,7 +18,9 @@ workflow/adapters/               geste propre à un service (Jira, GitHub, Bitbu
 skills/                          ticket-*, chore, version-*, show-diff
 agents/                          agents de revue review-*, lancés par ticket-review
 scripts/, hooks/                 status line, phase, onglet herdr, hook commit-msg, memories,
-                                 link.sh (liens du projet), check.sh (contrôle de l'installation)
+                                 link.sh (liens du projet), check.sh (contrôle de l'installation),
+                                 setup-output-style.sh (lien du style de sortie)
+output-styles/sections.md        style de sortie des réponses, lié depuis ~/.claude
 rules/manual-tests.md            protocole des tests manuels
 docs/SKILLS.md, WORKFLOW.md, COMMITS.md  usage des skills, cycle git, format des commits
 VERSION, CHANGELOG.md            version du paquet, migration de chaque version
@@ -70,7 +72,14 @@ qui ignore `vendor/` (gems) ignore aussi le paquet : ajouter `!.claude/vendor/` 
    .claude/vendor/my-ticket-workflow/scripts/link.sh
    ```
 
-6. Suivre `docs/WORKFLOW.md` § 7 (statuts du tracker, tags de build, memories citées), jusqu'à un
+6. Lier le style de sortie (§ « Style de sortie »). L'installation du projet (`make setup`, par
+   exemple) refait ce geste :
+
+   ```sh
+   .claude/scripts/setup-output-style.sh
+   ```
+
+7. Suivre `docs/WORKFLOW.md` § 7 (statuts du tracker, tags de build, memories citées), jusqu'à un
    `.claude/scripts/check.sh` muet.
 
 ### Liens
@@ -98,6 +107,24 @@ Les dossiers `.claude/scripts`, `.claude/hooks` et `.claude/workflow` appartienn
 entier. Un script local va dans `scripts/` du projet. Une règle locale va dans `.claude/rules/`,
 hors de `paquet/`. Un agent local va dans `.claude/agents/`, hors de `paquet/`. La spécialisation
 d'un agent de revue va dans `.claude/review/<agent>.md`. Un skill local va dans `.claude/skills/`, à côté des liens.
+
+### Style de sortie
+
+`output-styles/sections.md` fixe le rendu des réponses dans le terminal : sections, hiérarchie
+par listes, repères `Cn` et `Qn`, ligne d'état. Claude Code lit les styles dans
+`~/.claude/output-styles/`, hors de tout projet. `scripts/setup-output-style.sh` y pose un lien
+absolu vers le style du paquet, dans le checkout principal du projet :
+
+```text
+~/.claude/output-styles/sections.md ──▶ <checkout principal>/.claude/vendor/
+                                          my-ticket-workflow/output-styles/sections.md
+```
+
+Un fichier réel à la place du lien est sauvegardé en `sections.md.backup.<date>`. Un lien vers
+une autre cible est remplacé : le dernier projet installé fournit le style. Le lien suit la
+branche du checkout principal : un style modifié dans une branche agit après sa fusion et un
+nouveau lancement du script. Le style s'active dans les réglages de l'utilisateur
+(`"outputStyle": "Sections"` de `~/.claude/settings.json`, ou `/config`).
 
 ### Réglages
 
@@ -198,8 +225,8 @@ et une ligne par écart. Il contrôle :
 - la config contre le schéma (clé requise absente, clé inconnue, valeur hors liste) et
   l'adaptateur de chaque service désigné
 - la status line et chaque hook du paquet déclarés dans `.claude/settings.json`
-- les liens (`link.sh --check`), les memories citées par le paquet, le relais du hook
-  `commit-msg` installé
+- les liens (`link.sh --check`), le lien global du style de sortie (absent ou mort), les
+  memories citées par le paquet, le relais du hook `commit-msg` installé
 - la copie du paquet : ni `CLAUDE.md` ni `AGENTS.md`, aucune édition commitée dans le projet et
   pas encore renvoyée, commit d'origine égal au tag de `VERSION` (dépôt du paquet lu par
   `git ls-remote`, contrôle sauté hors réseau avec une ligne d'information)

@@ -5,7 +5,8 @@
 # montée de version ou une édition du paquet (README § « Contrôle ») :
 # - config `.claude/workflow.yml` contre `workflow/config-schema.yml`, adaptateurs désignés
 # - status line et hooks du paquet déclarés dans `.claude/settings.json`
-# - liens (`link.sh --check`), memories citées par le paquet, relais du hook `commit-msg` installé
+# - liens (`link.sh --check`), lien global du style de sortie, memories citées par le paquet,
+#   relais du hook `commit-msg` installé
 # - copie du paquet : ni `CLAUDE.md` ni `AGENTS.md`, aucune édition locale non renvoyée, commit
 #   d'origine égal au tag de `VERSION`
 # - fichiers locaux du projet (spécialisation des agents de revue comprise) : chemins `.claude/…`
@@ -145,6 +146,17 @@ fi
 while IFS= read -r line; do
 	[ -n "$line" ] && report "$line"
 done < <("$PREFIX/scripts/link.sh" --check)
+
+# Lien global du style de sortie : sa cible peut être le paquet d'un autre projet, seul un lien
+# absent ou mort est un écart.
+style_link="$HOME/.claude/output-styles/sections.md"
+if [ -d "$HOME/.claude" ]; then
+	if [ ! -L "$style_link" ]; then
+		report "Style de sortie non lié : $style_link (setup-output-style.sh, README § « Style de sortie »)."
+	elif [ ! -e "$style_link" ]; then
+		report "Lien mort : $style_link → $(readlink "$style_link") (setup-output-style.sh)."
+	fi
+fi
 
 # --- Memories citées par le paquet ---
 

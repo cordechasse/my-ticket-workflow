@@ -105,7 +105,7 @@ Une chore, de l'outillage sans ticket, a le même dossier et le même suivi, san
 
 **Quand** : au début de tout ticket, nouveau ou rouvert après un refus en recette.
 
-**Usage** : `/ticket-start APP-1234`, `/ticket-start APP-1234 mode hors ligne` ou `/ticket-start mode hors ligne` (le skill propose alors de créer le ticket). Lancé depuis une branche qui a déjà une session, ou avec la clé d'un ticket en cours dans un autre worktree, il bascule sur `/ticket-resume`. `/ticket-start <clé>` et `/ticket-resume <clé>` ont le même effet (tableau de `ticket-resume`).
+**Usage** : `/ticket-start APP-1234`, `/ticket-start APP-1234 mode hors ligne` ou `/ticket-start mode hors ligne` (le skill propose alors de créer le ticket). Lancé depuis une branche qui a déjà une session, ou avec la clé d'un ticket en cours dans un autre worktree, il bascule sur `/ticket-resume`. `/ticket-start <clé>` et `/ticket-resume <clé>` ont le même effet (FORMAT § « Résolution d'une clé »).
 
 ```text
 /ticket-start
@@ -228,13 +228,7 @@ Découpage proposé, commits après accord : code d'abord, puis fichiers de sess
 
 **Quand** : à l'ouverture d'une session sur un ticket en cours. Le hook de démarrage le propose de lui-même quand ta première demande porte sur le ticket de la branche courante.
 
-**Usage** : `/ticket-resume`, `/ticket-resume <slug>` pour un ticket d'un autre worktree, ou `/ticket-resume APP-1234 [texte]` (numéro seul accepté). Le texte libre devient la première demande traitée après la reprise. Sur une session en cours ou un ticket clos, une clé a le même effet avec `/ticket-start` et `/ticket-resume` :
-
-| La clé désigne | `/ticket-start <clé>` | `/ticket-resume <clé>` |
-|---|---|---|
-| une session en cours | reprise : `ticket-resume` | reprise |
-| un ticket clos | réouverture (§ 2, point « Réouverture ») | réouverture de `ticket-start` |
-| rien | nouveau ticket | `/ticket-start <clé>` proposé |
+**Usage** : `/ticket-resume`, `/ticket-resume <slug>` pour un ticket d'un autre worktree, ou `/ticket-resume APP-1234 [texte]` (numéro seul accepté). Le texte libre devient la première demande traitée après la reprise. Sur une session en cours ou un ticket clos, une clé a le même effet avec `/ticket-start` et `/ticket-resume` : reprise de la session, ou réouverture du ticket. Règle complète : [`FORMAT.md`](../.claude/workflow/FORMAT.md) § « Résolution d'une clé ».
 
 ```text
 Ouverture de session ou /clear (hook ticket-detect)

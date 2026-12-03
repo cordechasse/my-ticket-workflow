@@ -25,7 +25,7 @@ décrit à l'étape 8.
 
 **Onglet et phase** (FORMAT § « Nom court, onglet herdr et simulateur », § « Phase dans la
 status line ») : hors mode clôture, dès la session trouvée, dans son propre appel,
-`.claude/scripts/herdr-tab.sh --branch "<branche>"`, avec le `branch:` de la session, puis les
+`<scripts>/herdr-tab.sh --branch "<branche>"`, avec le `branch:` de la session, puis les
 phases `revue : brief`, `revue : agents`, `revue : vérification`, `revue : rapport`, la première
 avec `--branch "<branche>"`. Efface la phase à la fin ou à tout arrêt. En
 mode clôture, la phase reste `clôture : revue`, écrite par `ticket-close`.

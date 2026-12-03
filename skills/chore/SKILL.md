@@ -28,7 +28,7 @@ Branche de ticket, avec ou sans session : la chore ne la reprend pas. Elle part 
 Remplace l'étape « Ticket ». Sujet pris dans `$ARGUMENTS`, sinon demandé (AskUserQuestion). Description de branche proposée : 2 à 4 mots en kebab-case, sans accent.
 - Branche `chore/<description>` ou dossier du worktree déjà présents : signale-le, puis propose de reprendre cette branche ou de choisir un autre nom.
 - Sujet limité aux memories (`.claude/context/`) : FORMAT § « Session de chore » prévoit un commit direct sur `develop`, sans session. Propose-le. Accepté : le skill s'arrête là.
-- **Onglet et phase**, dès la description proposée, avant tout formulaire, chacun dans son propre appel : `.claude/scripts/herdr-tab.sh --branch "chore/<description>"` et `.claude/scripts/session-phase.sh "démarrage : branche" --branch "chore/<description>"`, depuis le dossier de la session (FORMAT § « Nom court, onglet herdr et simulateur »). Branche `chore/*` courante sans session : cette branche. Sujet limité aux memories : rien n'est renommé avant la réponse au formulaire de ce cas.
+- **Onglet et phase**, dès la description proposée, avant tout formulaire, chacun dans son propre appel : `<scripts>/herdr-tab.sh --branch "chore/<description>"` et `<scripts>/session-phase.sh "démarrage : branche" --branch "chore/<description>"`, depuis le dossier de la session (FORMAT § « Nom court, onglet herdr et simulateur »). Branche `chore/*` courante sans session : cette branche. Sujet limité aux memories : rien n'est renommé avant la réponse au formulaire de ce cas.
 
 ## 3. Base
 

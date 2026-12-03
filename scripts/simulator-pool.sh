@@ -145,6 +145,8 @@ release() {
     return
   fi
 
+  # L'app staging seule est désinstallée, sans `simctl erase` : erase efface aussi le certificat
+  # et les ~3 Go de ressources iOS, et un libre coûterait alors autant qu'un neuf.
   # `simctl uninstall` demande un simulateur démarré. Une app absente n'est pas une erreur.
   xcrun simctl bootstatus "$udid" -b >/dev/null || fail "démarrage de $udid impossible"
   xcrun simctl uninstall "$udid" "$bundle_id" 2>/dev/null || true

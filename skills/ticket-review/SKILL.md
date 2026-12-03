@@ -24,9 +24,10 @@ désigne la session. `ticket-close` appelle ce skill avec le mot `clôture` en p
 décrit à l'étape 8.
 
 **Onglet et phase** (FORMAT § « Nom court, onglet herdr et simulateur », § « Phase dans la
-status line ») : hors mode clôture, dès la session trouvée, `.claude/scripts/herdr-tab.sh "<nom
-court>"`, puis les phases `revue : brief`, `revue : agents`, `revue : vérification`,
-`revue : rapport`, la première avec le nom court. Efface la phase à la fin ou à tout arrêt. En
+status line ») : hors mode clôture, dès la session trouvée, dans son propre appel,
+`.claude/scripts/herdr-tab.sh --branch "<branche>"`, avec le `branch:` de la session, puis les
+phases `revue : brief`, `revue : agents`, `revue : vérification`, `revue : rapport`, la première
+avec `--branch "<branche>"`. Efface la phase à la fin ou à tout arrêt. En
 mode clôture, la phase reste `clôture : revue`, écrite par `ticket-close`.
 
 ## 1. Session et périmètre

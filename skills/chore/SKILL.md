@@ -28,7 +28,7 @@ Branche de ticket, avec ou sans session : la chore ne la reprend pas. Elle part 
 Remplace l'étape « Ticket ». Sujet pris dans `$ARGUMENTS`, sinon demandé (AskUserQuestion). Description de branche proposée : 2 à 4 mots en kebab-case, sans accent.
 - Branche `chore/<description>` ou dossier du worktree déjà présents : signale-le, puis propose de reprendre cette branche ou de choisir un autre nom.
 - Sujet limité aux memories (`.claude/context/`) : FORMAT § « Session de chore » prévoit un commit direct sur `develop`, sans session. Propose-le. Accepté : le skill s'arrête là.
-- **Onglet et phase**, dès la description proposée, avant tout formulaire : `.claude/scripts/herdr-tab.sh "CHORE_<description>"` et `.claude/scripts/session-phase.sh "démarrage : branche" "CHORE_<description>"`, depuis le dossier de la session (FORMAT § « Nom court, onglet herdr et simulateur »). Branche `chore/*` courante sans session : sa description. Sujet limité aux memories : rien n'est renommé avant la réponse au formulaire de ce cas.
+- **Onglet et phase**, dès la description proposée, avant tout formulaire, chacun dans son propre appel : `.claude/scripts/herdr-tab.sh --branch "chore/<description>"` et `.claude/scripts/session-phase.sh "démarrage : branche" --branch "chore/<description>"`, depuis le dossier de la session (FORMAT § « Nom court, onglet herdr et simulateur »). Branche `chore/*` courante sans session : cette branche. Sujet limité aux memories : rien n'est renommé avant la réponse au formulaire de ce cas.
 
 ## 3. Base
 
@@ -40,7 +40,7 @@ Selon la branche courante :
 - **Branche `chore/*` sans session** (démarrée à la main) : formulaire, démarrer la session sur cette branche, ou créer `chore/<description>` (point suivant). Le premier choix est recommandé si le sujet correspond à la branche.
 - **Autre branche** : formulaire avec la branche `chore/<description>`, la base (sha court, sujet et date de `origin/develop`) et le dossier `../<nom du dépôt principal>-<description>` (FORMAT § « Worktree »). Accord : session dans un worktree, `ExitWorktree` (`keep`) d'abord. Puis, depuis le dépôt principal, `git worktree add --no-track -b chore/<description> <dossier> origin/develop`, et `EnterWorktree` avec `path`.
 
-Aucun statut de ticket. Description changée au formulaire : renomme l'onglet, et réécris la phase avec le nouveau nom court `CHORE_<description>` (FORMAT § « Nom court, onglet herdr et simulateur »).
+Aucun statut de ticket. Description changée au formulaire : renomme l'onglet, et réécris la phase, avec `--branch "chore/<nouvelle description>"` (FORMAT § « Nom court, onglet herdr et simulateur »).
 
 ## 5. Exploration
 

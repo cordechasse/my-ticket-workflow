@@ -13,6 +13,8 @@ Lis d'abord `.claude/workflow/FORMAT.md` (racine du dépôt).
 
 Cherche `branch: <branche courante>` dans `docs/tickets/*/TICKET.md`, et lis ce fichier. Aucune session : propose `/ticket-start`, ou `/chore` sur une branche `chore/`, et arrête-toi. Trouvée dans `docs/tickets/*/STATE.md` seulement : ancien format, propose `/ticket-resume`, qui le convertit, et arrête-toi.
 
+**Onglet**, dès la session trouvée, dans son propre appel : `.claude/scripts/herdr-tab.sh --branch "<branche courante>"` (FORMAT § « Nom court, onglet herdr et simulateur »). Une pause lancée dans une conversation neuve nomme ainsi son onglet. Aucune phase : la pause est courte, et le chemin de fer de `TICKET.md` reste affiché.
+
 ## 2. Collecter les sources
 
 La mémoire de la conversation ne suffit pas. Récupère, pour le repo et chaque `related_repos` (avec son propre `last_commit`) :

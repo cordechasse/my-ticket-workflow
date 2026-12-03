@@ -44,6 +44,24 @@ git log --all --full-history --grep='<clé>' --diff-filter=D --format='%h %s' --
   - aucun fichier de travail : format plus ancien, la clôture conservait un `SUMMARY.md`, lisible dans le commit de clôture lui-même (`git show <hash>:docs/tickets/<slug>/SUMMARY.md`).
 - Ticket voisin (autre clé, même sujet) : `git log --format='%h %s' -- <fichiers concernés>` donne les clés `#<clé>` des tickets qui les ont touchés, puis la recherche ci-dessus pour chacune.
 
+## Résolution d'une clé
+
+`/ticket-start <clé>` et `/ticket-resume <clé>` ont le même effet sur une même clé. Un numéro seul reçoit le préfixe `tracker.key_prefix`. Les 2 skills résolvent la clé dans cet ordre, et s'arrêtent au premier cas trouvé :
+
+| La clé désigne | Effet, quelle que soit la commande |
+|---|---|
+| une session en cours | reprise : `ticket-resume` sur cette session |
+| un ticket clos | réouverture : `ticket-start` § 2, point « Réouverture », puis ses étapes suivantes |
+| rien | nouveau ticket : `ticket-start` |
+
+1. Session en cours : `ticket: <clé>` dans un `docs/tickets/*/TICKET.md` (ou `STATE.md`, ancien format) de ce checkout ou d'un worktree de `git worktree list`. Sinon, une branche locale ou distante qui porte `<clé>_` dans son nom (`git branch -a --list '*<clé>_*'`) et un dossier de session (`git ls-tree -r --name-only <branche> -- docs/tickets/`).
+2. Ticket clos : recherche de § « Retrouver un ticket clos », la clôture la plus récente s'il y en a plusieurs. Sa branche vient du slug du commit de clôture, premier `-` changé en `/` (`fix-APP-1234_x` → `fix/APP-1234_x`). Elle nomme l'onglet dès la clôture trouvée (`herdr-tab.sh --branch`, § « Nom court, onglet herdr et simulateur »).
+3. Rien : nouveau ticket.
+
+Le texte libre après la clé est le sujet de la session : contexte de l'exploration pour `ticket-start`, première demande traitée après la reprise pour `ticket-resume`.
+
+`ticket-start` est manuel : `ticket-resume` ne l'invoque pas. Pour un ticket clos, il lit `.claude/skills/ticket-start/SKILL.md` et le suit à partir de son § 2, point « Réouverture », avec la clé et le texte libre. Chaque formulaire d'accord de `ticket-start` reste en place.
+
 ## Ticket, branche et fusion
 
 Une session est toujours reliée à un ticket du tracker (section `tracker` de la config, gestes dans l'adaptateur `tracker-<tracker.provider>`). Seule exception : la chore, de l'outillage interne sans ticket (§ « Session de chore »).
@@ -84,14 +102,15 @@ Pièges d'une session Claude Code dans un worktree :
 
 Nom court : la branche sans son préfixe `<type>/` (`feature/APP-1234_mode-hors-ligne` → `APP-1234_mode-hors-ligne`). Pour une chore, le préfixe `chore/` devient `CHORE_` (`chore/mise-a-jour-skills` → `CHORE_mise-a-jour-skills`), sur le modèle de la clé d'un ticket. Le nom court nomme l'onglet herdr de la session et le simulateur dédié du ticket.
 
-**Onglet herdr** : Claude renomme l'onglet herdr de sa session dès le premier geste du skill, avant tout formulaire, sans demander : `.claude/scripts/herdr-tab.sh "<nom court>"`, lancé depuis la racine du dossier de la session. L'utilisateur voit ainsi tout de suite le ticket de l'onglet. Le nom court est celui de la branche, ou celui qu'elle aura :
-- `ticket-start` : dès le ticket lu ou créé, nom court proposé d'après le titre (`<clé>_<description proposée>`)
-- `chore` : dès la description de branche proposée (`CHORE_<description>`)
-- `ticket-resume`, `ticket-close` : dès la session trouvée, nom court de sa branche.
+**Onglet herdr** : Claude renomme l'onglet herdr de sa session dès le premier geste du skill, avant tout formulaire, sans demander : `.claude/scripts/herdr-tab.sh --branch "<branche>"`, lancé depuis la racine du dossier de la session. L'utilisateur voit ainsi tout de suite le ticket de l'onglet. Claude ne calcule jamais le nom court : il passe la branche, et le script en tire le nom court. La branche est celle de la session, lue dans `branch:` de `TICKET.md` ou par git, ou celle qu'elle aura :
+- `ticket-start` : dès le ticket lu ou créé, branche proposée d'après le type jugé et le titre (`<feature|fix>/<clé>_<description proposée>`)
+- `chore` : dès la description de branche proposée (`chore/<description>`)
+- `ticket-resume`, `ticket-pause`, `ticket-review`, `ticket-close` : dès la session trouvée, sa branche
+- ticket clos (§ « Résolution d'une clé ») : dès la clôture trouvée, la branche tirée de son slug.
 
-Nom changé ensuite (description modifiée au formulaire de branche) : nouveau renommage, avec la phase et son nom court (§ « Phase dans la status line »). Les skills `version-*` et les skills sans version appellent aussi le script, avec leur propre nom (RULES § « Onglet herdr et phase »). Étape jamais bloquante :
+Le renommage et la phase se lancent dans leur propre appel, sans commande git ni lecture de fichier : une session dans un worktree refuse une commande composée qui contient git, et le renommage serait perdu. Nom changé ensuite (description modifiée au formulaire de branche) : nouveau renommage, avec la phase et la nouvelle branche (§ « Phase dans la status line »). Les skills `version-*` et les skills sans version passent leur propre nom, sans `--branch` (RULES § « Onglet herdr et phase »). Étape jamais bloquante :
 - session lancée hors herdr : le script ne fait rien, sans message
-- commande `herdr` absente ou en erreur (code 1, une ligne sur stderr) : étape sautée, une ligne dans le résumé, sans nouvel essai ni question
+- branche sans préfixe `feature/`, `fix/` ou `chore/`, commande `herdr` absente ou en erreur (code 1, une ligne sur stderr) : étape sautée, une ligne dans le résumé, sans nouvel essai ni question
 - script absent (release qui n'a pas encore reçu `develop`) : étape sautée, sans message.
 
 **Simulateur dédié** : module `simulator`. Sans lui : ni simulateur dédié, ni question de prise ou de libération, `simulator: none` dans `TICKET.md`, et Claude pilote l'app sur le simulateur des defaults MobileBuildMCP (`session_show_defaults`).
@@ -118,7 +137,7 @@ release/1.4.2 │ staging 1.4.2 : build                         (skill de versio
 <action> │ <étape>                                             (skill sans version)
 ```
 
-- Écriture : `.claude/scripts/session-phase.sh "<phase>" "<nom court>"`, lancé depuis la racine du dossier de la session, quelle que soit sa branche, sans `$(…)`. Le nom court accompagne la première phase d'un skill de ticket ou de chore, puis chaque changement de nom. La status line l'affiche à la place de la branche tant que la session n'est pas sur la branche du ticket. Les skills `version-*` n'en donnent pas : la branche reste affichée. Un skill sans version donne son `<action>`, qui remplace toute la ligne (RULES § « Onglet herdr et phase », point « Skill sans version »).
+- Écriture : `.claude/scripts/session-phase.sh "<phase>" --branch "<branche>"` pour la première phase d'un skill de ticket ou de chore, puis à chaque changement de branche, et `session-phase.sh "<phase>"` pour les phases suivantes. Lancé depuis la racine du dossier de la session, quelle que soit sa branche, dans son propre appel, sans `$(…)`. La branche est la même que celle de l'onglet (§ « Nom court, onglet herdr et simulateur ») : le script en tire le nom court. Un nom court faux ferait passer la session pour un skill sans version, sans clé ni chemin de fer. La status line l'affiche à la place de la branche tant que la session n'est pas sur la branche du ticket. Les skills `version-*` n'en donnent pas : la branche reste affichée. Un skill sans version donne son `<action>`, qui remplace toute la ligne (RULES § « Onglet herdr et phase », point « Skill sans version »).
 - Rangement par session : le script écrit `<git-common-dir>/claude-sessions/<session>.phase` et `.name`, avec `CLAUDE_CODE_SESSION_ID`. Une autre session du même checkout ne voit pas la phase. Le dossier commun aux worktrees garde la phase quand la session entre dans un worktree ou en sort.
 - Effacement : `.claude/scripts/session-phase.sh --clear`, qui supprime la phase et le nom court. Un skill qui s'arrête, quelle qu'en soit la cause, ou qui rend la main à la conduite de session efface sa phase. Une phase restée d'une conversation coupée n'est plus lue : la conversation suivante, ou un `/clear`, a une autre session. Le hook `ticket-detect` purge les fichiers de plus de 2 jours.
 - Script absent (worktree d'une release qui n'a pas encore reçu `develop`) : phases sautées sans message jusqu'à la fin du skill. Autre échec (`CLAUDE_CODE_SESSION_ID` absente, par exemple) : une ligne, sans nouvel essai. L'étape n'est jamais bloquante.

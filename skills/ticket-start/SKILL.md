@@ -14,7 +14,7 @@ Lis d'abord, depuis la racine du dépôt, `.claude/workflow/FORMAT.md` (ticket, 
 
 ## 1. Session existante
 
-Cherche `branch: <branche courante>` dans `docs/tickets/*/TICKET.md`, puis dans `docs/tickets/*/STATE.md` (ancien format, que `ticket-resume` convertit). Trouvée : annonce-le en une ligne et invoque `ticket-resume` pour cette session. Le skill s'arrête là.
+Cherche `branch: <branche courante>` dans `docs/tickets/*/TICKET.md`, puis dans `docs/tickets/*/STATE.md` (ancien format, que `ticket-resume` convertit). Clé dans `$ARGUMENTS` : cherche aussi sa session en cours, dans chaque worktree et chaque branche (FORMAT § « Résolution d'une clé », point 1). `ticket-resume` applique la même résolution : les 2 commandes ont le même effet. Trouvée : annonce-le en une ligne et invoque `ticket-resume` pour cette session, avec le texte libre de `$ARGUMENTS`. Le skill s'arrête là.
 
 ## 2. Ticket
 
@@ -22,9 +22,9 @@ Clé `<clé>` (ou le numéro seul) prise dans `$ARGUMENTS`, sinon dans le nom de
 
 - **Ticket existant** : lis-le (adaptateur § « Lire un ticket »), affiche en une ligne clé, type, titre et statut. Introuvable, hors du projet `tracker.project` ou titre sans rapport avec le sujet : signale-le et redemande.
 - **Pas de ticket** : rédige un brouillon selon FORMAT § « Ticket » (type, titre, description, version), fais-le valider (AskUserQuestion), puis crée-le (adaptateur § « Créer un ticket »).
-- **Réouverture** (ticket déjà travaillé) : cherche sa clôture (FORMAT § « Retrouver un ticket clos »). Trouvée : lis le message de clôture et les fichiers de travail de son parent, annonce-le, et pars de là pour l'exploration et la séance d'analyse.
+- **Réouverture** (ticket déjà travaillé) : cherche sa clôture (FORMAT § « Retrouver un ticket clos »). Trouvée : lis le message de clôture et les fichiers de travail de son parent, annonce-le, et pars de là pour l'exploration et la séance d'analyse. La description de branche proposée reprend celle de la branche close, tirée du slug de la clôture (FORMAT § « Résolution d'une clé », point 2). `ticket-resume` lancé sur la clé d'un ticket clos suit ce skill à partir d'ici.
 - **Type** : juge d'après le titre et la description le type du ticket parmi les clés présentes de `tracker.types` (`bug`, `task`, et `story` s'il est défini), selon la règle de FORMAT § « Ticket ». Brouillon : le type jugé va dans le brouillon. Ticket existant mal typé : formulaire avec le type actuel, le type proposé et la raison. Accepté : changement de type (adaptateur § « Créer un ticket »). Le tracker refuse : avertissement, l'utilisateur change le type à la main, et la session suit quand même le type validé. Refusé : le type du tracker reste. Le type validé donne le préfixe de branche (étape 4, `fix` pour un `Bug`, `feature` sinon) et décide de la reproduction (étape 6).
-- **Onglet et phase**, dès le ticket lu ou le brouillon rédigé, avant tout formulaire : choisis la description de branche (2 à 4 mots en kebab-case, sans accent, d'après le titre), puis `.claude/scripts/herdr-tab.sh "<clé>_<description>"` et `.claude/scripts/session-phase.sh "démarrage : ticket" "<clé>_<description>"`, depuis le dossier de la session (FORMAT § « Nom court, onglet herdr et simulateur », § « Phase dans la status line »). L'étape 4 propose cette description.
+- **Onglet et phase**, dès le ticket lu ou le brouillon rédigé, avant tout formulaire : choisis la description de branche (2 à 4 mots en kebab-case, sans accent, d'après le titre), puis, chacun dans son propre appel, `.claude/scripts/herdr-tab.sh --branch "<type>/<clé>_<description>"` et `.claude/scripts/session-phase.sh "démarrage : ticket" --branch "<type>/<clé>_<description>"`, `<type>` = `fix` pour le type jugé `Bug`, `feature` sinon, depuis le dossier de la session (FORMAT § « Nom court, onglet herdr et simulateur », § « Phase dans la status line »). L'étape 4 propose cette description.
 
 ## 3. Version et base
 
@@ -47,7 +47,7 @@ Selon la branche courante :
 
 Propose le passage au statut `en-cours`, dans le formulaire de la branche s'il y en a un (RULES § « Statuts », adaptateur § « Écrire un statut »). Ticket déjà `en-cours` ou plus loin : il reste tel quel. `dans-un-build` ou `fait` : signale la réouverture, le retour en arrière se fait à la main.
 
-Nom court de la branche retenue différent de celui de l'étape 2 (description changée au formulaire, branche existante) : renomme l'onglet, et réécris la phase avec ce nom court (FORMAT § « Nom court, onglet herdr et simulateur »).
+Branche retenue différente de celle de l'étape 2 (type ou description changés au formulaire, branche existante) : renomme l'onglet (`herdr-tab.sh --branch "<branche retenue>"`), et réécris la phase avec `--branch "<branche retenue>"` (FORMAT § « Nom court, onglet herdr et simulateur »).
 
 Pièges d'une session dans un worktree (`EnterWorktree`, commandes git, MobileBuildMCP) : FORMAT § « Worktree ».
 

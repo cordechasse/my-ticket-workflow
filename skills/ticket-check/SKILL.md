@@ -59,7 +59,7 @@ Hors de `<release>`, relève aussi :
 - une fusion locale non poussée : `git log --oneline origin/release/X.Y.Z..release/X.Y.Z`, si la branche locale existe
 - une pull request ouverte dont la branche du ticket est la head (adaptateur forge § « Chercher une pull request »).
 
-**Onglet herdr** : renomme l'onglet de la session au nom court de la branche du ticket, sans bloquer hors herdr (FORMAT § « Nom court, onglet herdr et simulateur »). Nom de la branche lu dans `git branch -a`, sinon dans le sujet de sa fusion (`Merge branch '<branche>'`, ou la branche citée par la fusion d'une pull request). Aucun nom trouvé : `<clé>` seule.
+**Onglet herdr** : renomme l'onglet de la session d'après la branche du ticket, sans bloquer hors herdr, dans son propre appel : `.claude/scripts/herdr-tab.sh --branch "<branche>"` (FORMAT § « Nom court, onglet herdr et simulateur »). Nom de la branche lu dans `git branch -a`, sinon dans le sujet de sa fusion (`Merge branch '<branche>'`, ou la branche citée par la fusion d'une pull request), sinon dans le slug du commit de clôture (FORMAT § « Résolution d'une clé », point 2). Aucune branche trouvée : `herdr-tab.sh "<clé>"`.
 
 **Clôture** : FORMAT § « Retrouver un ticket clos ». Trouvée : lis son message en entier, et `TICKET.md` de son parent pour les tests `(recette)` et la section « Reproduction ». Ticket rouvert, plusieurs clôtures : la plus récente fait foi, les autres donnent le contexte.
 

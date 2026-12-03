@@ -15,8 +15,9 @@
 #       certificat `simulator.root_cert`. Le skill demande l'accord de l'utilisateur avant.
 #   simulator-pool.sh release <udid>
 #       « released » : app `app.staging_bundle_id` désinstallée, simulateur arrêté et renommé
-#       `LIBRE`. « deleted » : simulateur supprimé, car le pool a déjà MAX_FREE libres, ou le
-#       simulateur n'a pas le type ou le runtime du pool, ou la config n'a pas l'app staging.
+#       `LIBRE`. « deleted » : simulateur supprimé, car le pool a déjà `simulator.max_free` libres
+#       (2 par défaut), ou le simulateur n'a pas le type ou le runtime du pool, ou la config n'a
+#       pas l'app staging.
 #       Supprime aussi chaque `LIBRE` hors du type ou du runtime du pool.
 # Erreur : une ligne sur stderr, code 1. Les avertissements vont aussi sur stderr, code 0.
 # Un script plutôt que des commandes à la main : une session dans un worktree refuse `$(…)`, et
@@ -26,8 +27,6 @@ set -uo pipefail
 
 # Nom d'un simulateur du pool, en attente d'un ticket.
 readonly FREE_NAME="LIBRE"
-# Simulateurs libres gardés au plus : deux tickets avec simulateur en parallèle, ~6 Go au repos.
-readonly MAX_FREE=2
 
 # Arrête le script avec un message d'erreur.
 fail() {
@@ -124,7 +123,12 @@ purge_stale_free() {
 
 # Libère le simulateur d'un ticket, ou le supprime si le pool n'en veut pas.
 release() {
-  local udid=$1 info free_count bundle_id
+  local udid=$1 info free_count bundle_id max_free
+  # Libres gardés au plus : le nombre de tickets avec simulateur que l'utilisateur mène en
+  # parallèle, ~3 Go chacun au repos.
+  max_free=$(config '.simulator.max_free')
+  max_free=${max_free:-2}
+  [[ "$max_free" =~ ^[0-9]+$ ]] || fail "clé simulator.max_free invalide : « $max_free », entier positif ou nul attendu"
   info=$(devices_json | jq -r --arg udid "$udid" \
     'first(.devices | to_entries[] | .key as $key | .value[] | select(.udid == $udid) | "\($key) \(.deviceTypeIdentifier)") // empty')
   [ -n "$info" ] || fail "simulateur $udid introuvable"
@@ -134,7 +138,7 @@ release() {
     '[.devices[$rt][]? | select(.name == $free and .udid != $udid)] | length')
   bundle_id=$(config '.app.staging_bundle_id')
 
-  if [ "$info" != "$runtime $device_type" ] || [ "$free_count" -ge "$MAX_FREE" ] || [ -z "$bundle_id" ]; then
+  if [ "$info" != "$runtime $device_type" ] || [ "$free_count" -ge "$max_free" ] || [ -z "$bundle_id" ]; then
     shutdown_if_booted "$udid"
     xcrun simctl delete "$udid" || fail "suppression de $udid refusée par simctl"
     echo "deleted"

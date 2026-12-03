@@ -49,6 +49,7 @@ crashlytics.project: { required_if: crash_reporter }
 
 simulator.device_type: { required_if: simulator }
 simulator.root_cert: {}
+simulator.max_free: {}
 
 translations.localizables: { required_if: translations }
 translations.rules: { required_if: translations }

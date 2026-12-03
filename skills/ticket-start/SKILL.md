@@ -14,7 +14,7 @@ Lis d'abord, depuis la racine du dépôt, `.claude/workflow/FORMAT.md` (ticket, 
 
 ## 1. Session existante
 
-Cherche `branch: <branche courante>` dans `docs/tickets/*/TICKET.md`, puis dans `docs/tickets/*/STATE.md` (ancien format, que `ticket-resume` convertit). Clé dans `$ARGUMENTS` : cherche aussi sa session en cours, dans chaque worktree et chaque branche (FORMAT § « Résolution d'une clé », point 1). `ticket-resume` applique la même résolution : les 2 commandes ont le même effet. Trouvée : annonce-le en une ligne et invoque `ticket-resume` pour cette session, avec le texte libre de `$ARGUMENTS`. Le skill s'arrête là.
+Clé dans `$ARGUMENTS` (FORMAT § « Résolution d'une clé », clé reconnue) : cherche seulement la session en cours de cette clé, dans chaque worktree et chaque branche (point 1). La branche courante ne compte pas : elle peut porter un autre ticket. `ticket-resume` applique la même résolution, et les 2 commandes ont le même effet. Sans clé : cherche `branch: <branche courante>` dans `docs/tickets/*/TICKET.md`, puis dans `docs/tickets/*/STATE.md` (ancien format, que `ticket-resume` convertit). Trouvée : annonce-le en une ligne et invoque `ticket-resume` avec le slug de cette session, suivi du texte libre de `$ARGUMENTS`. Le skill s'arrête là.
 
 ## 2. Ticket
 

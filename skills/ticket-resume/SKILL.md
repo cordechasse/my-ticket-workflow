@@ -13,9 +13,9 @@ Lis d'abord `.claude/workflow/FORMAT.md` (racine du dépôt).
 
 ## 1. Choisir la session
 
-`$ARGUMENTS` : un slug, ou une clé (numéro seul accepté) suivie d'un texte libre facultatif.
+`$ARGUMENTS` : un premier mot, slug ou clé, puis un texte libre facultatif. Premier mot égal au nom d'un dossier `docs/tickets/<slug>/` : slug. Sinon, clé reconnue (FORMAT § « Résolution d'une clé ») : clé. Ni l'un ni l'autre : tout `$ARGUMENTS` est le texte libre, et la session se choisit comme sans argument (points 3 et 4).
 
-1. Slug : `docs/tickets/<slug>/` dans ce checkout, sinon dans un worktree de `git worktree list`.
+1. Slug : `docs/tickets/<slug>/` dans ce checkout, sinon dans un worktree de `git worktree list`. Le texte libre est la première demande traitée après l'étape 5.
 2. Clé : FORMAT § « Résolution d'une clé », que `ticket-start` applique aussi :
    - session en cours : cette session. Le texte libre est la première demande traitée après l'étape 5.
    - ticket clos : onglet nommé (ci-dessous), puis réouverture. Lis `.claude/skills/ticket-start/SKILL.md` et suis-le à partir de son § 2, point « Réouverture », avec la clé et le texte libre comme sujet. Ce skill s'arrête là.

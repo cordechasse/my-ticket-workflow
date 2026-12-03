@@ -46,15 +46,15 @@ git log --all --full-history --grep='<clé>' --diff-filter=D --format='%h %s' --
 
 ## Résolution d'une clé
 
-`/ticket-start <clé>` et `/ticket-resume <clé>` ont le même effet sur une même clé. Un numéro seul reçoit le préfixe `tracker.key_prefix`. Les 2 skills résolvent la clé dans cet ordre, et s'arrêtent au premier cas trouvé :
+`/ticket-start <clé>` et `/ticket-resume <clé>` ont le même effet sur une session en cours et sur un ticket clos. Clé reconnue : le premier mot des arguments, s'il vaut `<tracker.key_prefix><n>` ou `<n>` (numéro seul, qui reçoit le préfixe). Le reste des arguments est le texte libre. Les 2 skills résolvent la clé dans cet ordre, et s'arrêtent au premier cas trouvé :
 
-| La clé désigne | Effet, quelle que soit la commande |
-|---|---|
-| une session en cours | reprise : `ticket-resume` sur cette session |
-| un ticket clos | réouverture : `ticket-start` § 2, point « Réouverture », puis ses étapes suivantes |
-| rien | nouveau ticket : `ticket-start` |
+| La clé désigne | `/ticket-start <clé>` | `/ticket-resume <clé>` |
+|---|---|---|
+| une session en cours | reprise : `ticket-resume` | reprise |
+| un ticket clos | réouverture (§ 2, point « Réouverture ») | réouverture de `ticket-start` |
+| rien | nouveau ticket | `/ticket-start <clé>` proposé |
 
-1. Session en cours : `ticket: <clé>` dans un `docs/tickets/*/TICKET.md` (ou `STATE.md`, ancien format) de ce checkout ou d'un worktree de `git worktree list`. Sinon, une branche locale ou distante qui porte `<clé>_` dans son nom (`git branch -a --list '*<clé>_*'`) et un dossier de session (`git ls-tree -r --name-only <branche> -- docs/tickets/`).
+1. Session en cours : la ligne entière `ticket: <clé>` (`rg -lx 'ticket: <clé>'`) dans un `docs/tickets/*/TICKET.md` (ou `STATE.md`, ancien format) de ce checkout ou d'un worktree de `git worktree list`. Sinon, une branche locale ou distante dont le nom contient `/<clé>_` (`git branch -a --list '*/<clé>_*'`) et un dossier de session (`git ls-tree -r --name-only <branche> -- docs/tickets/`).
 2. Ticket clos : recherche de § « Retrouver un ticket clos », la clôture la plus récente s'il y en a plusieurs. Sa branche vient du slug du commit de clôture, premier `-` changé en `/` (`fix-APP-1234_x` → `fix/APP-1234_x`). Elle nomme l'onglet dès la clôture trouvée (`herdr-tab.sh --branch`, § « Nom court, onglet herdr et simulateur »).
 3. Rien : nouveau ticket.
 

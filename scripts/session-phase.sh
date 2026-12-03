@@ -12,9 +12,10 @@
 #   session-phase.sh "<phase>" ["<nom>"]              skill de version ou sans version : écrit
 #                                                     la phase, et le nom s'il est donné
 #   session-phase.sh --clear                          supprime la phase et le nom court
-# Le nom court vient de la branche, lue par git, et non d'une déduction de Claude : la branche
-# sans son préfixe `<type>/`, avec `CHORE_` devant pour une chore. Un nom court faux ferait passer
-# la session pour un skill sans version dans la status line, sans clé ni chemin de fer.
+# Le nom court vient de la branche passée par le skill, et non d'une déduction de Claude :
+# la branche sans son préfixe `<type>/`, avec `CHORE_` devant pour une chore. Un nom court faux
+# ferait passer la session pour un skill sans version dans la status line, sans clé ni chemin
+# de fer.
 # Fichiers rangés par session Claude Code, dans <git-common-dir>/claude-sessions/<session>.phase
 # et .name : une session ne voit jamais la phase d'une autre, même dans le même checkout. Le
 # dossier commun à tous les worktrees garde la phase quand la session entre dans un worktree.

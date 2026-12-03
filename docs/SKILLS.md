@@ -228,13 +228,13 @@ Découpage proposé, commits après accord : code d'abord, puis fichiers de sess
 
 **Quand** : à l'ouverture d'une session sur un ticket en cours. Le hook de démarrage le propose de lui-même quand ta première demande porte sur le ticket de la branche courante.
 
-**Usage** : `/ticket-resume`, `/ticket-resume <slug>` pour un ticket d'un autre worktree, ou `/ticket-resume APP-1234 [texte]` (numéro seul accepté). Le texte libre devient la première demande traitée après la reprise. Une clé a le même effet avec `/ticket-start` et `/ticket-resume` :
+**Usage** : `/ticket-resume`, `/ticket-resume <slug>` pour un ticket d'un autre worktree, ou `/ticket-resume APP-1234 [texte]` (numéro seul accepté). Le texte libre devient la première demande traitée après la reprise. Sur une session en cours ou un ticket clos, une clé a le même effet avec `/ticket-start` et `/ticket-resume` :
 
-| La clé désigne | Effet, quelle que soit la commande |
-|---|---|
-| une session en cours | reprise : `ticket-resume` sur cette session |
-| un ticket clos | réouverture : `ticket-start` § 2, point « Réouverture » |
-| rien | nouveau ticket : `/ticket-start` |
+| La clé désigne | `/ticket-start <clé>` | `/ticket-resume <clé>` |
+|---|---|---|
+| une session en cours | reprise : `ticket-resume` | reprise |
+| un ticket clos | réouverture (§ 2, point « Réouverture ») | réouverture de `ticket-start` |
+| rien | nouveau ticket | `/ticket-start <clé>` proposé |
 
 ```text
 Ouverture de session ou /clear (hook ticket-detect)

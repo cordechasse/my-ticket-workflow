@@ -773,6 +773,7 @@ Le choix de l'outil vaut pour tous les worktrees du clone. Pour le changer : `gi
 | [`.claude/scripts/herdr-tab.sh`](../.claude/scripts/herdr-tab.sh) | Renommage de l'onglet herdr de la session, sans bloquer hors herdr | `ticket-start`, `chore`, `ticket-resume`, `ticket-review`, `ticket-close`, skills `version-*`, skills locaux |
 | [`.claude/scripts/build-fingerprint.sh`](../.claude/scripts/build-fingerprint.sh) | Empreinte du code d'un dépôt depuis un commit | `build-state.sh`, `statusline.sh` |
 | [`.claude/scripts/worktree-derived-data.sh`](../.claude/scripts/worktree-derived-data.sh) | Dossiers de build d'un worktree : DerivedData MobileBuildMCP et Xcode reliés par leur `WorkspacePath`, workspace MobileBuildMCP propre au worktree | `ticket-close`, `ticket-review`, skill local de lancement de l'app |
+| [`.claude/scripts/simulator-pool.sh`](../.claude/scripts/simulator-pool.sh) | Pool des simulateurs dédiés : recherche, prise et libération | `ticket-start`, `ticket-resume`, `ticket-close`, skills du projet qui pilotent l'app |
 | [`.claude/scripts/ticket-translations.rb`](../.claude/scripts/ticket-translations.rb) | Relevé des clés de traduction modifiées par la branche | `ticket-pause`, `ticket-close` |
 | [`.claude/scripts/github-api.sh`](../.claude/scripts/github-api.sh) | Appel à l'API REST GitHub pour les opérations absentes du MCP (milestones, réécriture d'un commentaire) | Adaptateur `tracker-github` |
 

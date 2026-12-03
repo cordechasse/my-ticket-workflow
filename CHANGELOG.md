@@ -8,6 +8,32 @@ Numéros au format `X.Y.Z`, fixés par la migration qu'une montée demande au pr
 
 Chaque version a un tag annoté `vX.Y.Z`. Montée de version : README § « Montée de version ».
 
+## 3.2.0 (2026-12-03)
+
+### Changements
+- `scripts/herdr-tab.sh` et `scripts/session-phase.sh` : option `--branch "<branche>"`, qui
+  calcule le nom court depuis la branche (`<type>/` retiré, `CHORE_` devant pour une chore).
+  Branche sans préfixe `<type>/` : code 1, une ligne sur stderr, jamais bloquant. La forme
+  `"<nom>"` reste pour les skills de version et sans version.
+- FORMAT § « Résolution d'une clé » : `/ticket-start <clé>` et `/ticket-resume <clé>` ont le
+  même effet. Session en cours : reprise. Ticket clos : réouverture par `ticket-start` § 2.
+  Rien : nouveau ticket.
+- `ticket-resume` : argument `<slug>`, `<clé>` ou numéro seul, puis texte libre facultatif,
+  traité comme la première demande après la reprise. Slug cherché aussi dans les worktrees.
+- `ticket-start` : une clé en cours dans un autre worktree bascule sur `ticket-resume`.
+- FORMAT § « Nom court, onglet herdr et simulateur », point « Chemin des scripts » : les skills
+  appellent `herdr-tab.sh` et `session-phase.sh` par le dossier du skill (`<scripts>/`), cwd
+  inchangé. Les scripts ont ainsi la version des skills, même sur une branche dont le paquet
+  est plus ancien. Renommage et phase dans leur propre appel, sans commande git.
+- `ticket-start`, `ticket-resume`, `chore`, `ticket-close`, `ticket-review`, `ticket-check` :
+  appels `--branch`. `ticket-pause` renomme aussi l'onglet, sans phase.
+- RULES § « Onglet herdr et phase » : scripts appelés par `<scripts>/`.
+- `docs/SKILLS.md` : usage de `ticket-start` et `ticket-resume`, tableau des scripts.
+
+### Migration
+Aucune obligation. Un skill local qui appelle `.claude/scripts/herdr-tab.sh "<nom>"` continue
+de marcher.
+
 ## 3.1.0 (2026-12-03)
 
 ### Changements

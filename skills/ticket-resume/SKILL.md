@@ -103,19 +103,19 @@ Une seule réponse, dans l'ordre de FORMAT § « Conduite de session », point �
    - la chaîne des lots de « Parcours », `✓` et `▶` à jour, et la position (`Lot N sur M, reste : <lots suivants>.`)
    - résumé en 3 lignes depuis « Statut » : lot en cours et étape, fait depuis la dernière pause, reste
    - reproduction (étape 4) : flows et état, ou raison de la non-reproduction
-   - module `simulator` : simulateur dédié réutilisé (nom, udid), s'il existe (FORMAT § « Nom court, onglet herdr et simulateur »)
+   - module `simulator` : simulateur dédié trouvé par `find` et réutilisé (nom, udid), s'il existe (FORMAT § « Nom court, onglet herdr et simulateur »)
    - questions ouvertes de « Statut » qui ne bloquent pas la prochaine action, en une ligne.
 4. **Contexte** : la prochaine action, ou le sujet ouvert qu'elle tranche (`Sn — <question>`), puis le nombre de questions qui suivent.
 5. **Questions**, numérotées dans l'ordre où les actions se font. Chacune porte son contexte, et sa recommandation sous ses options (FORMAT § « Conduite de session », point « Recommandation ») :
    1. fusion de chaque source dans la base : retard en nombre de commits, fusion facultative
    2. fusion de la base dans la branche : nombre de commits, fusions de tickets apportées
-   3. module `simulator`, simulateur dédié absent : sa création, coût affiché, puis la recommandation : oui si la prochaine action ou un lot à venir passe par l'app sur simulateur, si la reproduction manque, ou si un flow de reproduction n'a pas encore sa ligne « Correctif » cochée (FORMAT § « Flows de reproduction »)
+   3. module `simulator`, simulateur dédié absent : sa prise par `acquire`, coût affiché (recyclé ou neuf), puis la recommandation : oui si la prochaine action ou un lot à venir passe par l'app sur simulateur, si la reproduction manque, ou si un flow de reproduction n'a pas encore sa ligne « Correctif » cochée (FORMAT § « Flows de reproduction »)
    4. reproduction manquante
    5. questions ouvertes de « Statut » qui bloquent la prochaine action
    6. la prochaine action, en dernier. Début d'un lot : `On lance le lot N ?`, avec l'annonce de FORMAT § « Conduite de session », règle 1, pour contexte.
 6. **À décider** : chaque question reprise.
 
-Attends la réponse avant d'écrire du code. Simulateur accepté : crée-le avant la prochaine action. Reproduction manquante acceptée : fais-la avant la prochaine action (étape 4).
+Attends la réponse avant d'écrire du code. Simulateur accepté : prends-le avant la prochaine action. Reproduction manquante acceptée : fais-la avant la prochaine action (étape 4).
 
 Fusions acceptées, avant la prochaine action, dans cet ordre :
 1. Sources dans la base : `ExitWorktree` (`keep`), RULES § « Fusion entre branches longues » depuis le dépôt principal, puis `EnterWorktree` avec `path`. Puis `git fetch -q origin <base>`.

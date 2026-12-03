@@ -94,21 +94,17 @@ Nom changé ensuite (description modifiée au formulaire de branche) : nouveau r
 - commande `herdr` absente ou en erreur (code 1, une ligne sur stderr) : étape sautée, une ligne dans le résumé, sans nouvel essai ni question
 - script absent (release qui n'a pas encore reçu `develop`) : étape sautée, sans message.
 
-**Simulateur dédié** : module `simulator`. Sans lui : ni simulateur dédié, ni question de création ou de suppression, `simulator: none` dans `TICKET.md`, et Claude pilote l'app sur le simulateur des defaults MobileBuildMCP (`session_show_defaults`).
+**Simulateur dédié** : module `simulator`. Sans lui : ni simulateur dédié, ni question de prise ou de libération, `simulator: none` dans `TICKET.md`, et Claude pilote l'app sur le simulateur des defaults MobileBuildMCP (`session_show_defaults`).
 
-Les simulateurs existants sont partagés avec l'utilisateur. Pour piloter l'app (scénarios manuels, Maestro, captures), Claude utilise le simulateur du ticket, créé après un « oui ». Coût : 2 à 4 Go une fois l'app installée et utilisée, et de la mémoire tant qu'il est démarré. Il est supprimé à la clôture.
+Les simulateurs existants sont partagés avec l'utilisateur, et le pool ne les touche jamais. Pour piloter l'app (scénarios manuels, Maestro, captures), Claude utilise le simulateur du ticket, pris dans un pool après un « oui ». Un simulateur du pool, nommé `LIBRE`, garde son système d'un ticket à l'autre : le certificat racine et les ressources qu'iOS télécharge après le premier démarrage (environ 3 Go). Il perd l'app staging à la libération. Le pool garde `simulator.max_free` simulateurs libres au plus, 2 par défaut : le nombre de tickets avec simulateur menés en parallèle.
 
-Recherche : `xcrun simctl list devices -j | jq -r '.devices[][] | select(.name == "<nom court>") | "\(.udid) \(.state)"'`. Trouvé : il est réutilisé, sans création.
+`.claude/scripts/simulator-pool.sh`, lancé depuis la racine d'un checkout du projet, dont il lit la config (le dépôt principal à la libération de `ticket-close`), nom court écrit en clair :
+- **Recherche** : `simulator-pool.sh find "<nom court>"` donne `<udid> <état>`, ou rien. Trouvé : il est réutilisé, sans question.
+- **Prise**, après un « oui » : `simulator-pool.sh acquire "<nom court>"` donne `<udid> reused|recycled|created`. Il prend le simulateur du nom court, sinon un `LIBRE` arrêté du type `simulator.device_type` et du runtime du SDK d'Xcode, qu'il renomme, sinon il en crée un avec le certificat `simulator.root_cert`. Coût affiché avant le « oui » : aucun disque pour un simulateur recyclé, environ 3 Go pour un neuf, plus l'app, et de la mémoire tant qu'il est démarré. Un avertissement « certificat absent » sur stderr est signalé. Puis MobileBuildMCP : `session_set_defaults` avec `simulatorId` = `<udid>` et le `projectPath` du worktree.
+- **Libération** (`ticket-close`) : `simulator-pool.sh release <udid>` donne `released` (app `app.staging_bundle_id` désinstallée, simulateur renommé `LIBRE`) ou `deleted` (`simulator.max_free` libres déjà là, type ou runtime hors du pool, ou `app.staging_bundle_id` absent). Il supprime aussi chaque `LIBRE` hors du type ou du runtime du pool. Durée : environ 20 s, car la désinstallation démarre le simulateur.
+- **Erreur** : code 1 et une ligne sur stderr, reprise dans le résumé du skill.
 
-Création, une commande par appel, valeurs écrites en clair :
-1. Version du SDK de l'Xcode sélectionné : `xcrun --sdk iphonesimulator --show-sdk-version` (`26.5` donne le runtime `iOS-26-5`).
-2. `xcrun simctl create "<nom court>" <simulator.device_type> com.apple.CoreSimulator.SimRuntime.iOS-<version>`, qui affiche l'udid.
-3. Certificat racine `simulator.root_cert`, celui d'un proxy de debug par exemple : `xcrun simctl boot <udid>`, `xcrun simctl keychain <udid> add-root-cert "<simulator.root_cert, ~ développé>"`, puis `xcrun simctl shutdown <udid>` (`build_run_sim` le démarre au besoin). Clé absente : étape sautée. Fichier absent : étape sautée, et signalée.
-4. MobileBuildMCP : `session_set_defaults` avec `simulatorId` = `<udid>` et le `projectPath` du worktree.
-
-Mise en route dans l'app (compte staging, pilotage Maestro) : memory `reference_dedicated_simulator`.
-
-Suppression (`ticket-close`) : `xcrun simctl shutdown <udid>` s'il est `Booted`, puis `xcrun simctl delete <udid>`.
+Mise en route dans l'app (compte staging, pilotage Maestro) : memory `reference_dedicated_simulator`. Elle vaut aussi pour un simulateur recyclé, où l'app est neuve.
 
 ### Phase dans la status line
 

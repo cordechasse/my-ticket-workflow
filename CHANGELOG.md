@@ -8,6 +8,25 @@ Numéros au format `X.Y.Z`, fixés par la migration qu'une montée demande au pr
 
 Chaque version a un tag annoté `vX.Y.Z`. Montée de version : README § « Montée de version ».
 
+## 3.1.0 (2026-12-03)
+
+### Changements
+- `scripts/simulator-pool.sh` : pool des simulateurs dédiés, sous-commandes `find`, `acquire`
+  et `release`. La prise réutilise le simulateur du nom court, sinon un `LIBRE` arrêté du type
+  et du runtime du pool, renommé, sinon un neuf avec le certificat `simulator.root_cert`. La
+  libération désinstalle l'app staging et renomme le simulateur `LIBRE`, ou le supprime au-delà
+  de la limite. Un `LIBRE` d'un autre type ou runtime est supprimé.
+- Clé facultative `simulator.max_free` : simulateurs libres gardés au plus, 2 par défaut.
+- FORMAT § « Nom court, onglet herdr et simulateur » : pool décrit, commandes du script à la
+  place de `simctl create` et `simctl delete`.
+- `ticket-start`, `ticket-resume` et `ticket-close` : prise et libération par le script, coût
+  affiché pour un simulateur recyclé ou neuf.
+- `docs/SKILLS.md` : script dans le tableau des scripts, tableaux des skills mis à jour.
+
+### Migration
+Aucune obligation. Un simulateur dédié existant reste trouvé par son nom, et il entre dans le
+pool à la clôture de son ticket. Pour garder plus de 2 libres, ajouter `simulator.max_free`.
+
 ## 3.0.0 (2026-12-02)
 
 ### Changements

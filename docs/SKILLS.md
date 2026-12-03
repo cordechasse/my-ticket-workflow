@@ -105,13 +105,13 @@ Une chore, de l'outillage sans ticket, a le même dossier et le même suivi, san
 
 **Quand** : au début de tout ticket, nouveau ou rouvert après un refus en recette.
 
-**Usage** : `/ticket-start APP-1234`, `/ticket-start APP-1234 mode hors ligne` ou `/ticket-start mode hors ligne` (le skill propose alors de créer le ticket). Lancé depuis une branche qui a déjà une session, il bascule sur `/ticket-resume`.
+**Usage** : `/ticket-start APP-1234`, `/ticket-start APP-1234 mode hors ligne` ou `/ticket-start mode hors ligne` (le skill propose alors de créer le ticket). Lancé depuis une branche qui a déjà une session, ou avec la clé d'un ticket en cours dans un autre worktree, il bascule sur `/ticket-resume`. `/ticket-start <clé>` et `/ticket-resume <clé>` ont le même effet (FORMAT § « Résolution d'une clé »).
 
 ```text
 /ticket-start
   │
   ▼
-Session existante sur la branche ?
+Session en cours : sur la branche, ou pour la clé dans un worktree ?
   ├── oui ──► /ticket-resume
   │ non
   ▼
@@ -173,7 +173,7 @@ La règle complète de choix de la base est dans [`WORKFLOW.md`](WORKFLOW.md), �
 |---|---|
 | Git | Premier ticket d'une version : `release/X.Y.Z` créée depuis la release ouverte inférieure (sinon `origin/develop`) avec le commit `chore(release): X.Y.Z`, et poussée, après accord. Branche `<type>/APP-<n>_<description>` créée depuis `origin/<base>`, sans suivi distant. Worktree `../<dépôt>-APP-<n>`, dans lequel la session entre. Commit `docs(ticket): démarrage, … #APP-<n>`, non poussé |
 | Fichiers | `docs/tickets/<slug>/TICKET.md`, plus `maestro/` (flows de reproduction) pour un `Bug`. `TICKET.md` garde la base dans `base:` |
-| Onglet et simulateur | Nom court du ticket : la branche sans `<type>/` (`APP-<n>_<description>`). Onglet herdr de la session renommé ainsi dès le ticket lu, avant tout formulaire, puis renommé encore si la description change au formulaire de branche. Module `simulator` : simulateur dédié de ce nom pris après accord par `simulator-pool.sh` : un `LIBRE` du pool renommé, sinon un neuf avec le certificat `simulator.root_cert`. Pour un `Bug`, il est proposé dès la reproduction |
+| Onglet et simulateur | Nom court du ticket : la branche sans `<type>/` (`APP-<n>_<description>`), calculé par les scripts depuis la branche (`--branch`). Onglet herdr de la session renommé ainsi dès le ticket lu, avant tout formulaire, puis renommé encore si la branche change au formulaire de branche. Module `simulator` : simulateur dédié de ce nom pris après accord par `simulator-pool.sh` : un `LIBRE` du pool renommé, sinon un neuf avec le certificat `simulator.root_cert`. Pour un `Bug`, il est proposé dès la reproduction |
 | Tracker | Ticket créé si besoin (assigné à toi, reporter `tracker.reporter`), type `Bug`, `Story` ou `Task` corrigé après accord s'il ne correspond pas au sujet, version du ticket écrite si elle change, statut `en-cours` |
 
 Arrêts : version publiée, ligne hotfix sans release, version sans release plus basse qu'une release ouverte, aucune version choisie, création de la release refusée. Avertissement sans arrêt : version placeholder, base sur la release ouverte la plus récente (le ticket ne pourra être intégré qu'une fois la version numérotée). Module `poc`, version POC : base `origin/poc/<nom>`, nommée par la description de la version ; sans description, formulaire parmi les `origin/poc/*` ou nouveau POC (`poc/<nom>` créée depuis la release ouverte la plus récente, choisie dans un formulaire s'il y en a plusieurs, sinon `origin/develop`, et poussée), puis description écrite, chaque écriture après accord.
@@ -219,6 +219,7 @@ Découpage proposé, commits après accord : code d'abord, puis fichiers de sess
 |---|---|
 | Git | Commits proposés à chaque pause (code, puis `docs(ticket): pause, …`), après accord. Aucun push |
 | Fichiers | `TICKET.md` : « Statut » réécrit, sujets, lots, tests et « Traductions » complétés. Sujets tranchés, lots finis et tests validés compactés en une ligne, sauf les tests `(recette)` |
+| Onglet | Onglet herdr renommé d'après la branche du ticket dès la session trouvée, utile pour une pause lancée dans une conversation neuve. Aucune phase |
 | Tracker | Aucun |
 
 ### ticket-resume
@@ -227,7 +228,7 @@ Découpage proposé, commits après accord : code d'abord, puis fichiers de sess
 
 **Quand** : à l'ouverture d'une session sur un ticket en cours. Le hook de démarrage le propose de lui-même quand ta première demande porte sur le ticket de la branche courante.
 
-**Usage** : `/ticket-resume`, ou `/ticket-resume <slug>` pour un ticket d'un autre worktree.
+**Usage** : `/ticket-resume`, `/ticket-resume <slug>` pour un ticket d'un autre worktree, ou `/ticket-resume APP-1234 [texte]` (numéro seul accepté). Le texte libre devient la première demande traitée après la reprise. Sur une session en cours ou un ticket clos, une clé a le même effet avec `/ticket-start` et `/ticket-resume` : reprise de la session, ou réouverture du ticket. Règle complète : [`FORMAT.md`](../.claude/workflow/FORMAT.md) § « Résolution d'une clé ».
 
 ```text
 Ouverture de session ou /clear (hook ticket-detect)
@@ -236,7 +237,9 @@ Ouverture de session ou /clear (hook ticket-detect)
 /ticket-resume
   │
   ▼
-Session : argument, branche courante, ou choix parmi les tickets en cours
+Session : slug, clé, branche courante, ou choix parmi les tickets en cours
+  ├── clé d'un ticket clos ──► Onglet renommé, puis réouverture de ticket-start
+  │                            (version, base, branche, analyse)
   │
   ▼
 Branche extraite ici ?
@@ -273,7 +276,7 @@ au fil de l'eau, hors route signalé
 | Impact | Détail |
 |---|---|
 | Git | Worktree créé pour la branche du ticket si aucun ne la tient, après accord. Release en retard sur une release inférieure ou sur `develop` : fusion et push, après accord. Branche en retard sur sa release : `Merge branch '<base>' into <branche> #APP-<n>`, après accord. Jamais imposé. Reproduction d'un bug dont le correctif est déjà commité : `switch --detach` sur la base de la branche le temps d'un rejeu rouge, puis retour sur la branche. Ancien format : `git rm` des 4 fichiers et commit `docs(ticket): conversion au format TICKET.md #APP-<n>`, après accord |
-| Onglet et simulateur | Onglet herdr renommé au nom court du ticket dès la session trouvée, avant tout formulaire. Simulateur dédié réutilisé s'il existe, sinon pris dans le pool après accord |
+| Onglet et simulateur | Onglet herdr renommé au nom court du ticket dès la session trouvée, avant tout formulaire, ou dès la clôture trouvée pour un ticket clos. Les scripts calculent le nom court depuis la branche (`--branch`). Simulateur dédié réutilisé s'il existe, sinon pris dans le pool après accord |
 | Fichiers | Pendant la session : « Sujets analysés », « Tests » et « Traductions » de `TICKET.md` mis à jour dès qu'un sujet est tranché, qu'un test manuel a un résultat ou qu'une clé change. « Statut » et ligne du lot réécrits en fin de lot. Reproduction faite à la reprise : flows dans `maestro/`, « Reproduction » et critère du lot de correctif écrits tout de suite |
 | Tracker | Type `Bug`, `Story` ou `Task` corrigé après accord, seulement pour une session plus ancienne que la reproduction |
 
@@ -769,8 +772,8 @@ Le choix de l'outil vaut pour tous les worktrees du clone. Pour le changer : `gi
 | [`.claude/hooks/ticket-detect.sh`](../.claude/hooks/ticket-detect.sh) | Détection du ticket de la branche courante à l'ouverture de session | Claude Code (`.claude/settings.json`) |
 | [`.claude/hooks/build-state.sh`](../.claude/hooks/build-state.sh) | Empreinte du code écrite après un build MobileBuildMCP réussi | Claude Code (`.claude/settings.json`) |
 | [`.claude/scripts/statusline.sh`](../.claude/scripts/statusline.sh) | Status line : session de ticket, chemin de fer des lots, phase du skill, état du build | Claude Code (`.claude/settings.json`) |
-| [`.claude/scripts/session-phase.sh`](../.claude/scripts/session-phase.sh) | Écriture et effacement de la phase et du nom court d'un skill de ticket, de version ou sans version, par session | `ticket-start`, `chore`, `ticket-close`, `ticket-resume`, `ticket-review`, skills `version-*`, skills locaux |
-| [`.claude/scripts/herdr-tab.sh`](../.claude/scripts/herdr-tab.sh) | Renommage de l'onglet herdr de la session, sans bloquer hors herdr | `ticket-start`, `chore`, `ticket-resume`, `ticket-review`, `ticket-close`, skills `version-*`, skills locaux |
+| [`.claude/scripts/session-phase.sh`](../.claude/scripts/session-phase.sh) | Écriture et effacement de la phase et du nom court d'un skill de ticket, de version ou sans version, par session. Nom court calculé depuis la branche (`--branch`) pour un skill de ticket | `ticket-start`, `chore`, `ticket-close`, `ticket-resume`, `ticket-review`, skills `version-*`, skills locaux |
+| [`.claude/scripts/herdr-tab.sh`](../.claude/scripts/herdr-tab.sh) | Renommage de l'onglet herdr de la session, sans bloquer hors herdr. Nom court calculé depuis la branche (`--branch`) pour un skill de ticket | `ticket-start`, `chore`, `ticket-resume`, `ticket-pause`, `ticket-review`, `ticket-check`, `ticket-close`, skills `version-*`, skills locaux |
 | [`.claude/scripts/build-fingerprint.sh`](../.claude/scripts/build-fingerprint.sh) | Empreinte du code d'un dépôt depuis un commit | `build-state.sh`, `statusline.sh` |
 | [`.claude/scripts/worktree-derived-data.sh`](../.claude/scripts/worktree-derived-data.sh) | Dossiers de build d'un worktree : DerivedData MobileBuildMCP et Xcode reliés par leur `WorkspacePath`, workspace MobileBuildMCP propre au worktree | `ticket-close`, `ticket-review`, skill local de lancement de l'app |
 | [`.claude/scripts/simulator-pool.sh`](../.claude/scripts/simulator-pool.sh) | Pool des simulateurs dédiés : recherche, prise et libération | `ticket-start`, `ticket-resume`, `ticket-close`, skills du projet qui pilotent l'app |

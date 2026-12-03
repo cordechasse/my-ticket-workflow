@@ -1,7 +1,7 @@
 ---
 name: ticket-resume
-description: Reprend un ticket ou une chore depuis docs/tickets/<slug>/TICKET.md. Convertit l'ancien format à 4 fichiers, signale les écarts avec git et une reproduction de bug manquante, propose la prochaine action, puis suit la conduite de session. À utiliser pour reprendre un ticket, ou quand le hook de démarrage détecte une session.
-argument-hint: "[session]"
+description: Reprend un ticket ou une chore depuis docs/tickets/<slug>/TICKET.md, par son slug, sa clé ou la branche courante. Une clé de ticket clos le rouvre comme ticket-start. Convertit l'ancien format à 4 fichiers, signale les écarts avec git et une reproduction de bug manquante, propose la prochaine action, puis suit la conduite de session. À utiliser pour reprendre un ticket, ou quand le hook de démarrage détecte une session.
+argument-hint: "[<slug> | <clé> [texte]]"
 effort: high
 ---
 
@@ -13,11 +13,17 @@ Lis d'abord `.claude/workflow/FORMAT.md` (racine du dépôt).
 
 ## 1. Choisir la session
 
-1. `$ARGUMENTS` fourni : `docs/tickets/$ARGUMENTS/`.
-2. Sinon : la session dont `branch:` = branche courante, dans `TICKET.md`, ou dans `STATE.md` pour l'ancien format.
-3. Sinon : liste les tickets en cours de ce checkout et de chaque worktree de `git worktree list` (`<worktree>/docs/tickets/*/TICKET.md`, ou `STATE.md` pour l'ancien format : slug, branche, `last_pause`, dossier) et demande laquelle (AskUserQuestion). Aucune session : dis-le et propose `/ticket-start`, ou `/chore` sur une branche `chore/`.
+`$ARGUMENTS` : un premier mot, slug ou clé, puis un texte libre facultatif. Premier mot égal au nom d'un dossier `docs/tickets/<slug>/` de ce checkout ou d'un worktree de `git worktree list` : slug. Sinon, clé reconnue (FORMAT § « Résolution d'une clé ») : clé. Ni l'un ni l'autre : tout `$ARGUMENTS` est le texte libre, et la session se choisit comme sans argument (points 3 et 4).
 
-**Onglet et phase**, dès la session trouvée, avant tout formulaire : `.claude/scripts/herdr-tab.sh "<nom court>"` et `.claude/scripts/session-phase.sh "reprise" "<nom court>"`, nom court de la branche de la session, depuis le dossier de la session (FORMAT § « Nom court, onglet herdr et simulateur », § « Phase dans la status line »). Ils remplacent un nom ou une phase qu'un démarrage ou une clôture interrompus ont pu laisser.
+1. Slug : `docs/tickets/<slug>/` dans ce checkout, sinon dans un worktree de `git worktree list`. Le texte libre est la première demande traitée après l'étape 5.
+2. Clé : FORMAT § « Résolution d'une clé », que `ticket-start` applique aussi :
+   - session en cours : cette session. Le texte libre est la première demande traitée après l'étape 5.
+   - ticket clos : onglet nommé (ci-dessous), puis réouverture. Lis `.claude/skills/ticket-start/SKILL.md` et suis-le à partir de son § 2, point « Réouverture », avec la clé et le texte libre comme sujet. Ce skill s'arrête là.
+   - rien : dis-le et propose `/ticket-start <clé> [texte]`.
+3. Sans argument : la session dont `branch:` = branche courante, dans `TICKET.md`, ou dans `STATE.md` pour l'ancien format.
+4. Sinon : liste les tickets en cours de ce checkout et de chaque worktree de `git worktree list` (`<worktree>/docs/tickets/*/TICKET.md`, ou `STATE.md` pour l'ancien format : slug, branche, `last_pause`, dossier) et demande laquelle (AskUserQuestion). Aucune session : dis-le et propose `/ticket-start`, ou `/chore` sur une branche `chore/`.
+
+**Onglet et phase**, dès la session trouvée, avant tout formulaire, chacun dans son propre appel, depuis le dossier de la session : `<scripts>/herdr-tab.sh --branch "<branche>"` et `<scripts>/session-phase.sh "reprise" --branch "<branche>"`, avec le `branch:` de la session (FORMAT § « Nom court, onglet herdr et simulateur », § « Phase dans la status line »). Ils remplacent un nom ou une phase qu'un démarrage ou une clôture interrompus ont pu laisser. Ticket clos : `herdr-tab.sh --branch` seul, avec la branche tirée du slug de sa clôture, sans phase : `ticket-start` pose les siennes.
 
 Branche de la session différente de la branche courante, proposée dans un formulaire :
 - un worktree la tient : y entrer (`EnterWorktree` avec `path`)
@@ -93,7 +99,7 @@ Résultat écrit tout de suite, sans attendre la pause : flows dans `maestro/`, 
 
 ## 5. Présenter et attendre
 
-Efface la phase `reprise` (`.claude/scripts/session-phase.sh --clear`) : le chemin de fer de `TICKET.md` prend le relais. Un arrêt avant cette étape l'efface aussi.
+Efface la phase `reprise` (`<scripts>/session-phase.sh --clear`) : le chemin de fer de `TICKET.md` prend le relais. Un arrêt avant cette étape l'efface aussi.
 
 Une seule réponse, dans l'ordre de FORMAT § « Conduite de session », point « Ordre d'une réponse ». Une partie vide est omise.
 

@@ -28,7 +28,7 @@ Une branche de ticket sans dossier de session suit § « Clôture sans correctif
 
 Six formulaires (AskUserQuestion) jalonnent la clôture, plus celui de prise du simulateur dédié quand le rejeu de l'étape 1 le demande, celui du paquet partagé pour une chore qui le modifie, et ceux de la pause de l'étape 0. Chacun vaut accord pour ce qu'il affiche, et rien de plus.
 
-**Onglet** : dès la session trouvée (étape 0), avant tout formulaire, `.claude/scripts/herdr-tab.sh "<nom court>"`, nom court de sa branche (FORMAT § « Nom court, onglet herdr et simulateur »). La première phase de la clôture porte aussi ce nom court : `session-phase.sh "<phase>" "<nom court>"`.
+**Onglet** : dès la session trouvée (étape 0), avant tout formulaire, dans son propre appel, `<scripts>/herdr-tab.sh --branch "<branche>"`, avec le `branch:` de la session (FORMAT § « Nom court, onglet herdr et simulateur »). La première phase de la clôture passe la même branche : `session-phase.sh "<phase>" --branch "<branche>"`.
 
 **Phase** (FORMAT § « Phase dans la status line ») : au début des étapes 0 à 7, écris la phase de l'étape : `clôture : pause` (seulement si la pause a lieu), `clôture : état des lieux`, `clôture : revue`, `clôture : commentaires de code`, `clôture : message de clôture`, `clôture : commentaire au lecteur`, `clôture : audit`, `clôture : commits`, puis `clôture : paquet` (§ « Paquet partagé », s'il a lieu). Efface-la (`session-phase.sh --clear`) :
 - au début de l'étape 8, avant `ExitWorktree` : la fusion et le nettoyage suivent leurs formulaires, sans phase

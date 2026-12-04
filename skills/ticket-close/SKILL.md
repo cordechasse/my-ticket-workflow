@@ -274,7 +274,7 @@ Procédure de commit : FORMAT § « Commits ».
 
 ### Clés retirées
 
-Module `translations`, ticket seulement : le fichier `translations.rules` de la config a un § « Clés retirées ». Sans ce §, section sautée. Claude le suit après les commits du formulaire 4 et avant l'intégration : les termes que le code de la branche ne lit plus sont marqués ou supprimés dans le service de traduction, chaque geste montré, puis fait après accord. Un geste refusé ou en échec ne bloque pas la clôture : il va dans le récapitulatif de l'étape 9, avec sa raison.
+Module `translations`, ticket seulement : le fichier `translations.rules` de la config a un § « Clés retirées ». Sans ce §, section sautée. Claude lit ce § dans le fichier `translations.rules`, même déjà chargé ailleurs, puis le suit après les commits du formulaire 4 et avant l'intégration : les termes que le code de la branche ne lit plus sont marqués ou supprimés dans le service de traduction, chaque geste montré, puis fait après accord. Un geste refusé ou en échec ne bloque pas la clôture : il va dans le récapitulatif de l'étape 9, avec sa raison.
 
 ### Paquet partagé
 

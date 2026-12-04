@@ -369,6 +369,13 @@ Message de clôture et commentaire au lecteur rédigés, puis audit
 4. Commits : commentaires de code, puis clôture qui supprime docs/tickets/slug/
   │
   ▼
+Module translations, § « Clés retirées » de translations.rules : termes que le
+code ne lit plus marqués ou supprimés, chaque geste après accord
+  │
+  ▼
+Branche qui modifie le paquet : version publiée, puis tirée dans la branche
+  │
+  ▼
 5. Mode ?
   ├── pas maintenant ──► Arrêt, branche gardée
   ├── pull request ────► Push de la branche, commentaire au lecteur, lien de PR
@@ -398,6 +405,7 @@ Le commentaire au lecteur commence par `# Statut`, de texte « En attente de liv
 | Revue | `/ticket-review` en mode clôture, sauf revue à jour : verdict, tableaux et rapport repris. Constats à corriger : lot « Revue de clôture » ajouté à `TICKET.md` |
 | Nettoyage | Worktree du ticket, branche locale, branche distante, dossiers de build (DerivedData MobileBuildMCP et Xcode retrouvés par `worktree-derived-data.sh`, workspace MobileBuildMCP du worktree, runs finis de `test-products`), rapport de revue (page privée et dossier de travail), chacun après accord. Simulateur dédié libéré, après accord : app staging désinstallée et retour au pool `LIBRE`, ou suppression si le pool a déjà `simulator.max_free` libres |
 | Tracker | Commentaire au lecteur (statut, puis livré, recette et traductions de chaque problème, demandes non livrées) au push, puis statut `a-livrer` en fusion directe. En pull request, commentaire seul : le ticket reste `en-cours` jusqu'au build staging |
+| Traductions | Module `translations`, si `translations.rules` a un § « Clés retirées » : termes que le code de la branche ne lit plus, marqués ou supprimés dans le service de traduction, chaque geste après accord |
 
 Arrêts : version du ticket incohérente avec la base de la branche (placeholder, version publiée entre-temps, branche partie de la mauvaise base), constats de la revue à corriger plus tard, working tree sale au moment de l'intégration, conflit de fusion, cible locale en avance sur origin.
 
@@ -529,7 +537,7 @@ commit « démarrage » (formulaire en fin de tour), lancement du lot 1
 | Onglet et simulateur | Onglet herdr renommé `CHORE_<description>` dès la description proposée, avant tout formulaire. Simulateur dédié seulement si un lot lance l'app, après accord |
 | Tracker | Aucun |
 
-Clôture : `/ticket-close` fusionne la chore en `--no-ff` dans `develop`, sans commentaire au lecteur ni statut. Les releases ouvertes recevront `develop` quand une session les touchera. Une chore qui modifie le paquet partagé (`.claude/vendor/my-ticket-workflow/`) le publie d'abord : renvoi par `git subtree push`, fusion et tag `vX.Y.Z` dans le dépôt du paquet, puis `git subtree pull` du tag dans la chore.
+Clôture : `/ticket-close` fusionne la chore en `--no-ff` dans `develop`, sans commentaire au lecteur ni statut. Les releases ouvertes recevront `develop` quand une session les touchera. Une chore, ou un ticket, qui modifie le paquet partagé (`.claude/vendor/my-ticket-workflow/`) le publie d'abord : renvoi par `git subtree push`, fusion et tag `vX.Y.Z` dans le dépôt du paquet, puis `git subtree pull` du tag dans la branche.
 
 ## 4. Skills de version
 

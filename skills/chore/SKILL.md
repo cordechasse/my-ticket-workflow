@@ -66,4 +66,4 @@ Comme dans `ticket-start`, sans le point du ticket `Bug`.
 
 ## 10. Fin
 
-Comme dans `ticket-start`, avec le commit de démarrage sans clé : `docs(ticket): démarrage, <sujet>`. La ligne `ticket-close` du bloc de fin rappelle la cible : fusion `--no-ff` dans `develop`.
+Comme dans `ticket-start`, avec le commit de démarrage sans clé : `docs(ticket): démarrage, <sujet>`. La ligne `ticket-close` de « Suite » rappelle la cible : fusion `--no-ff` dans `develop`.

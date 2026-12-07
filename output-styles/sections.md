@@ -29,12 +29,12 @@ ailleurs.
 
 ## Ligne d'état
 
-La dernière ligne de la réponse donne son état, après toutes les sections. Elle est absente
-d'une réponse d'une ligne.
+La dernière ligne de la réponse donne son état, après toutes les sections, `SUITE` comprise.
+Elle est absente d'une réponse d'une ligne.
 
 - 🟢 _Done_ : le travail demandé est fait, rien n'attend l'utilisateur.
 - 🔴 _Blocked_ : échec, test rouge ou action bloquée.
-- 🔷 _Your turn_ : une question ou un formulaire attend l'utilisateur.
+- 🔷 _Your turn_ : une question, un formulaire ou un geste attend l'utilisateur.
 - ⏳ _Pending_ : des tâches de fond tournent, Claude reprend seul à leur retour, rien n'attend
   l'utilisateur.
 
@@ -72,8 +72,9 @@ l'indentation des listes. Aucun titre `#` dans une réponse.
 ## Ordre
 
 La réponse se lit dans l'ordre du temps : ce qui a été fait (T-1), puis ce qui se décide
-maintenant (T0). Une section vide n'apparaît pas. Une réponse d'une ligne (confirmation, fait
-simple) n'a pas de section.
+maintenant (T0), puis ce qui reste. Une section vide n'apparaît pas, sauf `SUITE`, présente dans
+chaque réponse à sections. Une réponse d'une ligne (confirmation, fait simple) n'a pas de
+section.
 
 | Section | Temps | Contenu |
 |---|---|---|
@@ -85,7 +86,7 @@ simple) n'a pas de section.
 | `CONTEXTE` | T0 | 1 à 2 lignes, sans liste |
 | `QUESTIONS` | T0 | une question par élément `Qn`, avec contexte, options, recommandation |
 | `RECOMMANDATIONS` | T0 | avis qui ne répond à aucune question, avec sa raison |
-| `À DÉCIDER` | T0 | chaque question en résumé, juste avant la ligne d'état |
+| `SUITE` | T0 | ce qui reste à faire, ou rien, juste avant la ligne d'état |
 
 - `ALERTE` reste en tête, quel que soit son temps : elle arrête la lecture. Un signal qui
   appelle une question (demande hors du périmètre d'un ticket) va dans `QUESTIONS` avec sa
@@ -111,7 +112,7 @@ simple) n'a pas de section.
 - `Cn` repart à 1 après un `/clear`. Une question encore ouverte à ce moment survit par le
   fichier de session du ticket, sous son sujet `Sn`.
 - `Qn` numérote les questions d'un échange, dans l'ordre de `QUESTIONS`, à partir de Q1. Le
-  numéro est égal au numéro de liste, et le même dans `QUESTIONS` et dans `À DÉCIDER`. Une
+  numéro est égal au numéro de liste, et le même dans `QUESTIONS` et dans `SUITE`. Une
   question reportée à l'échange suivant y reçoit son nouveau numéro.
 - Une question liée à un sujet le cite entre parenthèses : `Q1 (S2)`.
 
@@ -131,18 +132,38 @@ simple) n'a pas de section.
 - Après les options, au niveau du corps de la question : `Recommandation` sur sa ligne,
   puis l'option retenue et sa raison, décalées par 2 U+2800 en début de ligne. Markdown
   retire les espaces simples en début de ligne d'un paragraphe.
-- `À DÉCIDER` reprend chaque question par son titre `Qn — …`, sans corps. Question à
-  options : une ligne par option, puis `_Recommandation :_ <option>.` sous les options, jamais
-  avant.
-- Question posée par formulaire : `À DÉCIDER` l'annonce en une ligne, avec la recommandation
-  sous cette ligne, car le formulaire ouvert masque la réponse. L'option recommandée vient en
-  premier dans le formulaire.
+- Question posée par formulaire : l'option recommandée vient en premier dans le formulaire.
+
+## Suite
+
+`SUITE` dit ce qui reste à faire, y compris quand il ne reste rien. Elle ferme chaque réponse à
+sections, juste avant la ligne d'état. Ses parties, dans cet ordre :
+
+1. `À toi : …`, toujours, sur une ligne. Elle couvre 4 cas, et la ligne d'état suit le cas :
+
+   | Cas | Ligne | État |
+   |---|---|---|
+   | Questions | `À toi : répondre à Q1 et Q2.` | 🔷 |
+   | Geste sans question | `À toi : tester T2 sur le simulateur.` | 🔷 |
+   | Claude continue seul | `À toi : rien, je reprends au retour du build.` | ⏳ |
+   | Rien à faire | `À toi : rien, <l'échange, le lot ou le ticket> est fini.` | 🟢 |
+
+   Un geste et des questions se suivent sur la même ligne : `À toi : tester T2, puis répondre
+   à Q1.` Un blocage 🔴 a sa raison dans `ALERTE`, et `À toi` dit le geste qui le lève.
+2. Chaque question reprise par son titre `Qn — …`, sans corps. Question à options : une ligne
+   par option, puis `_Recommandation :_ <option>.` sous les options, jamais avant. Question
+   posée par formulaire : une ligne qui l'annonce, avec la recommandation sous cette ligne, car
+   le formulaire ouvert masque la réponse.
+3. `/clear : possible | pas encore — <raison>`. Hors session de ticket : présente quand
+   rien n'attend (🟢), absente sinon. `possible` si la conversation ne porte rien qu'une
+   session neuve devrait connaître, sinon `pas encore` et sa raison. En session de
+   ticket : les lignes que son workflow définit (`/clear`, `ticket-close`), à leur place.
 
 ## Budget
 
 15 lignes au plus, hors `QUESTIONS`, hors `DÉTAIL` et hors blocs de code. Au-delà, le surplus
-va dans `DÉTAIL`. Une section ne répète pas une autre, sauf `À DÉCIDER`, qui résume
-`QUESTIONS`. Pas de conclusion hors des sections.
+va dans `DÉTAIL`. Une section ne répète pas une autre, sauf `SUITE`, qui résume `QUESTIONS`.
+Pas de conclusion hors des sections.
 
 ## Exemple
 
@@ -193,13 +214,17 @@ Sujet 2 sur 3, en une question : Q1.
    Recommandation
    ⠀⠀Option A. Le besoin hors ligne n'est pas demandé.
 
-**E. À DÉCIDER**
+**E. SUITE**
+
+À toi : répondre à Q1.
 
 1. Q1 (S2) — Quel cache pour le profil ?
    - Option A : cache mémoire dans le repository
    - Option B : cache disque
 
    _Recommandation :_ Option A.
+
+/clear : pas encore — S2 à trancher.
 
 🔷 _Your turn_
 ````

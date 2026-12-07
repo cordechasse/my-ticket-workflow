@@ -119,7 +119,7 @@ Une seule réponse, dans l'ordre de FORMAT § « Conduite de session », point �
    4. reproduction manquante
    5. questions ouvertes de « Statut » qui bloquent la prochaine action
    6. la prochaine action, en dernier. Début d'un lot : `On lance le lot N ?`, avec l'annonce de FORMAT § « Conduite de session », règle 1, pour contexte.
-6. **À décider** : chaque question reprise.
+6. **Suite** : « À toi », chaque question reprise, `/clear` et `ticket-close` (FORMAT § « Conduite de session », point « Suite »).
 
 Attends la réponse avant d'écrire du code. Simulateur accepté : prends-le avant la prochaine action. Reproduction manquante acceptée : fais-la avant la prochaine action (étape 4).
 

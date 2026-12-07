@@ -93,7 +93,7 @@ Pendant le code, Claude suit la conduite de session (FORMAT § « Conduite de se
 - il suit le plan au plus simple, et signale tout ajout avant de l'écrire
 - il montre un bloc `diff` après chaque modification
 - il propose les tests manuels un par un, au format de [`.claude/rules/paquet/manual-tests.md`](../.claude/rules/paquet/manual-tests.md)
-- il finit chaque lot par un bloc qui dit si `/clear` et `/ticket-close` sont possibles.
+- il finit chaque réponse par « Suite », qui dit le geste attendu et si `/clear` et `/ticket-close` sont possibles.
 
 Ce dossier n'arrive jamais dans `develop` ni dans une release : la clôture le supprime avant la fusion, et la synthèse passe dans le message du commit de clôture.
 

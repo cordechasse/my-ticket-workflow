@@ -78,15 +78,15 @@ Type validé autre que `Bug` : étape sautée. Sinon, phase `démarrage : reprod
 
 Phase : `démarrage : séance d'analyse`.
 
-Claude est un partenaire (FORMAT § « Conduite de session ») : il présente, analyse et conseille, l'utilisateur décide. Aucun formulaire pendant la séance : chaque décision se prend en texte, sous « À décider ».
+Claude est un partenaire (FORMAT § « Conduite de session ») : il présente, analyse et conseille, l'utilisateur décide. Aucun formulaire pendant la séance : chaque décision se prend en texte, sous « Suite ».
 
 1. **Sujets** : liste des sujets à trancher, une ligne chacun, et les choix jugés évidents dans « Choix contestables ». Accord de l'utilisateur sur la liste.
    - Ticket `Bug` : le premier sujet confirme le chemin reproduit, ou la raison de la non-reproduction.
    - Ticket d'un seul lot sans choix d'architecture : aucun sujet d'architecture.
-2. **Un sujet par réponse** : le contexte de la réponse s'ouvre par `Sn — <question>` (FORMAT § « Conduite de session », point « Ordre d'une réponse »). La question du sujet porte son contexte (schéma ASCII, code actuel), ses options (schéma, extrait de code, coût) et l'analyse, avec la recommandation sous ses options (FORMAT § « Conduite de session », point « Recommandation »). « À décider » la reprend. La décision s'écrit tout de suite dans « Sujets analysés », compactée (FORMAT § « Sujets analysés »).
+2. **Un sujet par réponse** : le contexte de la réponse s'ouvre par `Sn — <question>` (FORMAT § « Conduite de session », point « Ordre d'une réponse »). La question du sujet porte son contexte (schéma ASCII, code actuel), ses options (schéma, extrait de code, coût) et l'analyse, avec la recommandation sous ses options (FORMAT § « Conduite de session », point « Recommandation »). « Suite » la reprend. La décision s'écrit tout de suite dans « Sujets analysés », compactée (FORMAT § « Sujets analysés »).
 3. **Parcours et lots** : schéma avant / cible et chaîne des lots (FORMAT § « Parcours »), puis la liste ordonnée, 1 à 2 lignes par lot (objectif, critère). Seul le lot 1 est détaillé : fichiers, signatures en bloc de code, étapes. Accord de l'utilisateur.
    - Ticket `Bug` : le lot de correctif a pour critères « test unitaire du correctif vert » et, si le bug est reproduit sur simulateur, « flows de reproduction verts ». Sans flow, il commence par le test unitaire rouge, s'il est possible. Claude rejoue les flows quand le correctif est prêt, avant le test de l'utilisateur et avant le commit.
-4. **Tests** : tests unitaires et manuels prévus, chacun avec ses étapes. Ticket `Bug` : le test unitaire du correctif, ou la raison de son absence (FORMAT § « Flows de reproduction », point « Tests unitaires »). Module `simulator` : simulateur dédié, sauf s'il est réglé à l'étape 6, question sous « À décider », coût affiché, recommandation sous la question selon le besoin (oui si Claude doit piloter l'app). Oui : prise tout de suite par `acquire`, qui réutilise le simulateur du ticket s'il existe déjà.
+4. **Tests** : tests unitaires et manuels prévus, chacun avec ses étapes. Ticket `Bug` : le test unitaire du correctif, ou la raison de son absence (FORMAT § « Flows de reproduction », point « Tests unitaires »). Module `simulator` : simulateur dédié, sauf s'il est réglé à l'étape 6, question reprise dans « Suite », coût affiché, recommandation sous la question selon le besoin (oui si Claude doit piloter l'app). Oui : prise tout de suite par `acquire`, qui réutilise le simulateur du ticket s'il existe déjà.
 
 La séance est finie quand chaque section de `TICKET.md` se remplit sans deviner. Ce qui reste inconnu va dans « Questions ouvertes » du Statut.
 
@@ -132,15 +132,19 @@ Une seule réponse, dans l'ordre de FORMAT § « Conduite de session », point �
 Parcours     : chaîne des lots, ▶ sur le lot 1
 Fichiers     : TICKET.md (<N> lignes), flows de reproduction s'il y en a
 Simulateur   : <nom court> (<udid>), ou aucun
-À toi        : relire TICKET.md, valider le commit
-/clear       : possible après le commit
-ticket-close : pas encore — lots à faire
 ```
 
-2. Questions, en dernier :
-   1. le commit `docs(ticket): démarrage, <sujet> #<clé>` (FORMAT § « Commits »), message montré en entier. Aucun push.
+2. Questions :
+   1. le commit `docs(ticket): démarrage, <sujet> #<clé>` (FORMAT § « Commits »), message montré en entier. Aucun push. Son formulaire s'ouvre en fin de tour, après le texte de la réponse.
    2. `On lance le lot 1 ?`, avec l'annonce du lot 1 pour contexte (FORMAT § « Conduite de session », règle 1).
 
-   Le formulaire du commit s'ouvre en fin de tour, après le texte de la réponse.
+3. Suite, en dernier (FORMAT § « Conduite de session », point « Suite ») :
+
+```text
+À toi : relire TICKET.md, répondre à Q1 et Q2.
+<Q1 et Q2 reprises, Q1 annoncée comme formulaire>
+/clear : pas encore — commit de démarrage à valider.
+ticket-close : pas encore — lots à faire.
+```
 
 Attends l'accord avant de coder. La suite de la conversation suit FORMAT § « Conduite de session ».

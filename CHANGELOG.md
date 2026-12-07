@@ -8,6 +8,25 @@ Numéros au format `X.Y.Z`, fixés par la migration qu'une montée demande au pr
 
 Chaque version a un tag annoté `vX.Y.Z`. Montée de version : README § « Montée de version ».
 
+## 3.4.0 (2026-12-07)
+
+### Changements
+- `output-styles/sections.md` : section finale `SUITE` à la place de `À DÉCIDER`, dans chaque
+  réponse à sections, juste avant la ligne d'état. Ligne `À toi` en 4 cas (questions, geste
+  sans question, Claude continue seul, rien à faire), questions reprises avec leurs options et
+  leur recommandation, puis ligne `/clear`. Hors session, `/clear` est présente quand rien
+  n'attend (🟢). La ligne d'état reste la dernière ligne.
+- FORMAT § « Conduite de session » : partie « Suite » en dernier point de l'ordre d'une
+  réponse, avec « À toi », les questions reprises, `/clear` et `ticket-close`. Le bloc de fin de
+  lot garde Parcours, Changements et Tests.
+- `ticket-start` (fin de démarrage), `ticket-resume` et `chore` : leurs lignes de fin passent
+  dans « Suite ».
+- `docs/SKILLS.md` : conduite de session décrite avec « Suite ».
+
+### Migration
+Aucune obligation. Un skill local qui cite « À décider », ou les lignes « À toi » et
+« /clear » d'un bloc de fin, peut passer à « Suite ».
+
 ## 3.3.0 (2026-12-04)
 
 ### Changements

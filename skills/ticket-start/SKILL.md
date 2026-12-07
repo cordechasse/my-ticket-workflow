@@ -135,17 +135,16 @@ Simulateur   : <nom court> (<udid>), ou aucun
 ```
 
 2. Questions :
-   1. le commit `docs(ticket): démarrage, <sujet> #<clé>` (FORMAT § « Commits »), message montré en entier. Aucun push.
+   1. le commit `docs(ticket): démarrage, <sujet> #<clé>` (FORMAT § « Commits »), message montré en entier. Aucun push. Son formulaire s'ouvre en fin de tour, après le texte de la réponse.
    2. `On lance le lot 1 ?`, avec l'annonce du lot 1 pour contexte (FORMAT § « Conduite de session », règle 1).
 
 3. Suite, en dernier (FORMAT § « Conduite de session », point « Suite ») :
 
 ```text
 À toi : relire TICKET.md, répondre à Q1 et Q2.
-/clear : possible après le commit.
+<Q1 et Q2 reprises, Q1 annoncée comme formulaire>
+/clear : pas encore — commit de démarrage à valider.
 ticket-close : pas encore — lots à faire.
 ```
-
-   Le formulaire du commit s'ouvre en fin de tour, après le texte de la réponse.
 
 Attends l'accord avant de coder. La suite de la conversation suit FORMAT § « Conduite de session ».

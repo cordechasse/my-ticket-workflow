@@ -424,15 +424,28 @@ Claude est un partenaire : il présente le contexte, l'analyse et les options, a
                       autre a sa question avant la sienne. Chaque question
                       porte son contexte, ses options et sa recommandation
 7 Recommandations     avis qui ne répond à aucune question, avec sa raison
-8 À décider           chaque question reprise : son titre, ses options et sa
-                      recommandation
+8 Suite               ce qui reste à faire, ou rien, dans chaque réponse :
+                      point « Suite » ci-dessous
 ```
 
 **Questions** : chaque question passe par la partie « Questions », même un oui ou non. Une question liée à un sujet le cite : `Q1 (S2)`. Un texte à valider (message de commit, commentaire) est montré en entier dans sa question.
 
-**Recommandation** : une question à options porte sa recommandation juste sous ses options, jamais avant la question, avec sa raison et son coût. « À décider » la reprend sous les options. L'utilisateur lit ainsi les options, puis l'avis qui les départage.
+**Recommandation** : une question à options porte sa recommandation juste sous ses options, jamais avant la question, avec sa raison et son coût. « Suite » la reprend sous les options. L'utilisateur lit ainsi les options, puis l'avis qui les départage.
 
-Un formulaire (AskUserQuestion) s'ouvre en fin de tour, après le texte complet de la réponse, et la partie « À décider » l'annonce en une ligne. La recommandation est écrite sous cette ligne, car le formulaire ouvert masque la réponse. Dans le formulaire, l'option recommandée vient en premier, avec « (Recommandé) ».
+Un formulaire (AskUserQuestion) s'ouvre en fin de tour, après le texte complet de la réponse, et la partie « Suite » l'annonce en une ligne. La recommandation est écrite sous cette ligne, car le formulaire ouvert masque la réponse. Dans le formulaire, l'option recommandée vient en premier, avec « (Recommandé) ».
+
+**Suite** : la dernière partie de chaque réponse dit ce qui reste à faire, y compris quand il ne reste rien. Ses lignes, dans cet ordre :
+
+```text
+À toi : <geste attendu, « répondre à Q1 et Q2 », ou « rien » et sa raison>
+<chaque question reprise : son titre, ses options et sa recommandation>
+/clear : possible | pas encore — <raison>
+ticket-close : possible | pas encore — <raison>
+```
+
+- « À toi » : toujours. Un geste et des questions se suivent sur la même ligne (`À toi : tester T2, puis répondre à Q1.`). « Rien » dit ce qui est fini (l'échange, le lot, le ticket), ou la tâche de fond que Claude attend avant de reprendre seul.
+- `/clear` : toujours. Possible quand `TICKET.md` est à jour après la dernière modification (§ « Statut »).
+- `ticket-close` : en fin de démarrage, en fin de lot, et quand la clôture est possible (§ « Statut », point « Clôture possible »).
 
 1. **Début de lot** : jamais un simple « On lance le lot N ? ». L'annonce remet l'utilisateur dans le chantier, dans cet ordre :
    - le lot précédent : `Le lot N-1, qui avait pour but de <but>, est terminé (<hash>).` (omis pour le lot 1)
@@ -446,16 +459,13 @@ Un formulaire (AskUserQuestion) s'ouvre en fin de tour, après le texte complet 
 5. **Test manuel** : proposé ou cité selon `.claude/rules/paquet/manual-tests.md`. Jamais l'identifiant seul.
 6. **Au fil de l'eau** : un sujet tranché ou ajouté s'écrit tout de suite dans « Sujets analysés », une clé de traduction dans « Traductions », le résultat d'un test manuel donné par l'utilisateur dans « Tests ». Ils survivent ainsi à une compaction de la conversation.
 7. **Hors route** : une demande hors du périmètre est signalée en une ligne, avec le choix : l'intégrer (avec un sujet), la noter dans « À ne pas oublier », ou la faire sans trace.
-8. **Fin de lot** : le bloc ci-dessous dans la réponse, puis « Statut » et la ligne du lot (après son commit) dans `TICKET.md`. Les questions (commit du lot, lot suivant) viennent après le bloc.
+8. **Fin de lot** : le bloc ci-dessous dans la réponse, puis « Statut » et la ligne du lot (après son commit) dans `TICKET.md`. Les questions (commit du lot, lot suivant) viennent après le bloc, et « Suite » dit le geste attendu, `/clear` et `ticket-close`.
 
 ```text
 Parcours     : chaîne des lots, ✓ sur le lot fini, ▶ sur le suivant
 Changements  : git diff --stat du lot, puis le diff clé de chaque fichier
 Tests        : verts / rouges / à faire par l'utilisateur (tableau d'annonce,
                .claude/rules/paquet/manual-tests.md)
-À toi        : <une seule action>
-/clear       : possible | pas encore — <raison>
-ticket-close : possible | pas encore — <raison>
 ```
 
 ## Flows de reproduction

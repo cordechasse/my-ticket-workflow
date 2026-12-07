@@ -8,6 +8,22 @@ Numéros au format `X.Y.Z`, fixés par la migration qu'une montée demande au pr
 
 Chaque version a un tag annoté `vX.Y.Z`. Montée de version : README § « Montée de version ».
 
+## 3.3.0 (2026-12-04)
+
+### Changements
+- `ticket-close` § « Clés retirées » : module `translations`, ticket seulement. Si le fichier
+  `translations.rules` a ce §, Claude le lit, puis le suit après les commits du formulaire 4 et
+  avant l'intégration. Chaque geste est montré, puis fait après accord. Un refus ou un échec ne
+  bloque pas la clôture : il va dans le récapitulatif.
+- `ticket-close` § « Paquet partagé » : il s'applique aussi à un ticket qui modifie le paquet.
+  La cible est la base du ticket. Phase `clôture : clés retirées` ajoutée.
+- FORMAT § « Session de chore », point « Paquet partagé » : un ticket dont le périmètre est le
+  workflow, sur un sujet tranché, modifie le paquet sur sa branche, et sa clôture le publie.
+- `docs/WORKFLOW.md` et `docs/SKILLS.md` : mêmes changements.
+
+### Migration
+Aucune. Sans § « Clés retirées » dans `translations.rules`, l'étape est sautée.
+
 ## 3.2.0 (2026-12-03)
 
 ### Changements

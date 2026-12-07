@@ -280,7 +280,7 @@ my-ticket-workflow ──subtree pull vX.Y.Z --squash──▶ projet : .claude/
 ```
 
 - **Installation** et **montée de version** : README du paquet, § « Installation » et § « Montée de version ». `link.sh` crée les liens, `check.sh` contrôle l'installation (README § « Contrôle »).
-- **Évolution** : un fichier du paquet se modifie dans le projet, dans une chore, sous `.claude/vendor/my-ticket-workflow/` ou par ses liens. Un commit touche le paquet ou le projet, jamais les deux. `/ticket-close` renvoie l'édition au dépôt du paquet, publie une version taguée, puis la tire dans la chore avant la fusion dans `develop` (FORMAT § « Session de chore », point « Paquet partagé »).
+- **Évolution** : un fichier du paquet se modifie dans le projet, dans une chore, ou dans un ticket dont le périmètre est le workflow, sous `.claude/vendor/my-ticket-workflow/` ou par ses liens. Un commit touche le paquet ou le projet, jamais les deux. `/ticket-close` renvoie l'édition au dépôt du paquet, publie une version taguée, puis la tire dans la branche avant la fusion dans sa cible (FORMAT § « Session de chore », point « Paquet partagé »).
 - **Versions** : numéro fixé par la migration que la montée demande au projet, détaillée par version dans `CHANGELOG.md`. Chaque projet monte à son rythme.
 - **Hors du paquet** : `.claude/workflow.yml`, `.claude/settings.json`, les skills et les règles locaux, `SKILLS-LOCAL.md`, `CLAUDE.md`, les memories et `.claude/settings.local.json`. `check.sh` signale une memory citée par le paquet et absente.
 

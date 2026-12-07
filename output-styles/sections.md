@@ -154,10 +154,10 @@ sections, juste avant la ligne d'état. Ses parties, dans cet ordre :
    par option, puis `_Recommandation :_ <option>.` sous les options, jamais avant. Question
    posée par formulaire : une ligne qui l'annonce, avec la recommandation sous cette ligne, car
    le formulaire ouvert masque la réponse.
-3. `/clear : possible | pas encore — <raison>`. Hors session de ticket : seulement quand rien
-   n'attend (🟢), possible si la conversation ne porte rien qu'une session neuve devrait
-   connaître. En session de ticket : les lignes que son workflow définit (`/clear`,
-   `ticket-close`), à leur place.
+3. `/clear : possible | pas encore — <raison>`. Hors session de ticket : présente quand
+   rien n'attend (🟢), absente sinon. `possible` si la conversation ne porte rien qu'une
+   session neuve devrait connaître, sinon `pas encore` et sa raison. En session de
+   ticket : les lignes que son workflow définit (`/clear`, `ticket-close`), à leur place.
 
 ## Budget
 

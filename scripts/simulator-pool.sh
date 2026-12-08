@@ -3,30 +3,31 @@
 #
 # Pool des simulateurs dédiés aux tickets (FORMAT § « Nom court, onglet herdr et simulateur »).
 # Un simulateur libéré à la clôture garde son système (certificat, ressources iOS téléchargées
-# après le premier démarrage, ~3 Go) et perd l'app staging. Il s'appelle alors `LIBRE`, et le
-# ticket suivant le reprend au lieu d'en créer un neuf.
+# après le premier démarrage, ~3 Go) et perd l'app staging. Il devient alors un libre, nommé
+# `<modèle> · Pool disponible` (`iPhone 16 · Pool disponible`), et le ticket suivant le reprend
+# au lieu d'en créer un neuf. Device Hub affiche déjà la version d'iOS et le type « Simulator ».
 #
 # Usage :
 #   simulator-pool.sh find <nom court>
 #       « <udid> <état> » du simulateur de ce nom, rien s'il n'existe pas.
 #   simulator-pool.sh acquire <nom court>
-#       « <udid> reused|recycled|created » : le simulateur de ce nom, sinon un `LIBRE` arrêté du
+#       « <udid> reused|recycled|created » : le simulateur de ce nom, sinon un libre arrêté du
 #       type `simulator.device_type` et du runtime du SDK d'Xcode, renommé, sinon un neuf avec le
 #       certificat `simulator.root_cert`. Le skill demande l'accord de l'utilisateur avant.
 #   simulator-pool.sh release <udid>
-#       « released » : app `app.staging_bundle_id` désinstallée, simulateur arrêté et renommé
-#       `LIBRE`. « deleted » : simulateur supprimé, car le pool a déjà `simulator.max_free` libres
+#       « released » : app `app.staging_bundle_id` désinstallée, simulateur arrêté et renommé en
+#       libre. « deleted » : simulateur supprimé, car le pool a déjà `simulator.max_free` libres
 #       (2 par défaut), ou le simulateur n'a pas le type ou le runtime du pool, ou la config n'a
 #       pas l'app staging.
-#       Supprime aussi chaque `LIBRE` hors du type ou du runtime du pool.
+#       Supprime aussi chaque libre hors du type ou du runtime du pool.
 # Erreur : une ligne sur stderr, code 1. Les avertissements vont aussi sur stderr, code 0.
 # Un script plutôt que des commandes à la main : une session dans un worktree refuse `$(…)`, et
 # la prise doit relire le nom après le renommage sans faute.
 
 set -uo pipefail
 
-# Nom d'un simulateur du pool, en attente d'un ticket.
-readonly FREE_NAME="LIBRE"
+# Fin du nom d'un simulateur du pool en attente d'un ticket, après son modèle.
+readonly FREE_SUFFIX=" · Pool disponible"
 
 # Arrête le script avec un message d'erreur.
 fail() {
@@ -49,6 +50,16 @@ current_runtime() {
   local version
   version=$(xcrun --sdk iphonesimulator --show-sdk-version) || fail "SDK iphonesimulator introuvable"
   echo "com.apple.CoreSimulator.SimRuntime.iOS-${version//./-}"
+}
+
+# Nom d'un libre du pool : le modèle de `simulator.device_type` tel que `simctl` le nomme, puis
+# le suffixe du pool.
+pool_free_name() {
+  local model
+  model=$(xcrun simctl list devicetypes -j | jq -r --arg type "$device_type" \
+    'first(.devicetypes[] | select(.identifier == $type) | .name) // empty')
+  [ -n "$model" ] || fail "type $device_type inconnu de simctl"
+  echo "${model}${FREE_SUFFIX}"
 }
 
 # « <udid> <état> » du premier simulateur disponible qui porte ce nom.
@@ -98,7 +109,7 @@ acquire() {
   fi
 
   # Une autre session peut renommer le même libre en même temps : le nom relu les départage.
-  for udid in $(devices_json | jq -r --arg rt "$runtime" --arg type "$device_type" --arg free "$FREE_NAME" \
+  for udid in $(devices_json | jq -r --arg rt "$runtime" --arg type "$device_type" --arg free "$free_name" \
     '.devices[$rt][]? | select(.name == $free and .state == "Shutdown" and .deviceTypeIdentifier == $type and .isAvailable) | .udid'); do
     xcrun simctl rename "$udid" "$name" 2>/dev/null || continue
     if [ "$(name_of "$udid")" = "$name" ]; then
@@ -110,12 +121,13 @@ acquire() {
   create_device "$name"
 }
 
-# Supprime chaque libre hors du type ou du runtime du pool : il ne servira plus.
+# Supprime chaque libre hors du type ou du runtime du pool : il ne servira plus. Un libre est
+# reconnu à son suffixe, car son nom porte le modèle d'un type peut-être retiré de la config.
 purge_stale_free() {
   local udid
-  for udid in $(devices_json | jq -r --arg rt "$runtime" --arg type "$device_type" --arg free "$FREE_NAME" \
+  for udid in $(devices_json | jq -r --arg rt "$runtime" --arg type "$device_type" --arg suffix "$FREE_SUFFIX" \
     '.devices | to_entries[] | .key as $key | .value[]
-     | select(.name == $free and ($key != $rt or .deviceTypeIdentifier != $type)) | .udid'); do
+     | select((.name | endswith($suffix)) and ($key != $rt or .deviceTypeIdentifier != $type)) | .udid'); do
     shutdown_if_booted "$udid"
     xcrun simctl delete "$udid" || echo "simulator-pool.sh : suppression du libre $udid refusée" >&2
   done
@@ -134,8 +146,8 @@ release() {
   [ -n "$info" ] || fail "simulateur $udid introuvable"
 
   purge_stale_free
-  free_count=$(devices_json | jq --arg rt "$runtime" --arg free "$FREE_NAME" --arg udid "$udid" \
-    '[.devices[$rt][]? | select(.name == $free and .udid != $udid)] | length')
+  free_count=$(devices_json | jq --arg rt "$runtime" --arg suffix "$FREE_SUFFIX" --arg udid "$udid" \
+    '[.devices[$rt][]? | select((.name | endswith($suffix)) and .udid != $udid)] | length')
   bundle_id=$(config '.app.staging_bundle_id')
 
   if [ "$info" != "$runtime $device_type" ] || [ "$free_count" -ge "$max_free" ] || [ -z "$bundle_id" ]; then
@@ -151,7 +163,7 @@ release() {
   xcrun simctl bootstatus "$udid" -b >/dev/null || fail "démarrage de $udid impossible"
   xcrun simctl uninstall "$udid" "$bundle_id" 2>/dev/null || true
   xcrun simctl shutdown "$udid" >/dev/null 2>&1 || true
-  xcrun simctl rename "$udid" "$FREE_NAME" || fail "renommage de $udid refusé par simctl"
+  xcrun simctl rename "$udid" "$free_name" || fail "renommage de $udid refusé par simctl"
   echo "released"
 }
 
@@ -165,6 +177,7 @@ config_file="$root/.claude/workflow.yml"
 device_type=$(config '.simulator.device_type')
 [ -n "$device_type" ] || fail "clé simulator.device_type absente de la config"
 runtime=$(current_runtime) || exit 1
+free_name=$(pool_free_name) || exit 1
 
 case "$command" in
   find) find_by_name "$argument" ;;

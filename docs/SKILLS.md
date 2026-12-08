@@ -284,18 +284,18 @@ au fil de l'eau, hors route signalé
 
 **Status line** (`.claude/scripts/statusline.sh`, déclarée dans `.claude/settings.json`) : en bas
 du terminal, elle affiche la session de ticket de la branche courante, l'étape en cours d'un
-démarrage, d'une clôture, d'un skill de version ou d'un skill sans version, et l'état du dernier
-build.
+démarrage, d'une clôture, d'un skill de version ou d'un skill sans version, l'état du dernier
+build et la taille du contexte.
 
 ```text
-APP-1234 mode-hors-ligne │ 1✓ › 2✓ › ▶ 3 (Titre du lot) › 4 │ build à jour
+APP-1234 mode-hors-ligne │ 1✓ › 2✓ › ▶ 3 (Titre du lot) › 4 │ build à jour │ 142k tokens
 APP-1235 mon-sujet │ démarrage : version            (sur develop, avant la branche)
 APP-1235 mon-sujet │ démarrage : séance d'analyse   (avant TICKET.md)
 CHORE mise-a-jour-skills │ ▶ 1 (Titre du lot) › 2   (chore)
 APP-1234 mode-hors-ligne │ 1✓ › 2✓ › 3✓ │ clôture : revue
 release/1.4.2 │ staging 1.4.2 : build             (skill de version)
 <action> │ <étape>                                  (skill sans version)
-develop │ build périmé                              (hors session de ticket)
+develop │ build périmé │ ⚠️ 211k tokens             (hors session de ticket)
 ```
 
 - Clé : `ticket:` du frontmatter, `CHORE` pour une chore. Slug : la branche sans type ni clé.
@@ -309,6 +309,10 @@ develop │ build périmé                              (hors session de ticket)
   phase que la session suivante ne lit pas, et que le hook `ticket-detect` purge après 2 jours
   (FORMAT § « Phase dans la status line »).
 - Ligne trop large : le titre du lot est tronqué par `…`, puis le slug.
+- Contexte : dernier segment de chaque forme, tiré de `context_window.total_input_tokens` du
+  JSON de Claude Code, arrondi au millier inférieur. `⚠️` le précède dès 200k tokens : au-delà,
+  chaque appel renvoie un contexte coûteux. Avant la première réponse, ou avec une version de
+  Claude Code sans ce champ, le segment n'apparaît pas. Il n'est jamais tronqué.
 - Build : le hook `build-state` (`.claude/hooks/build-state.sh`, `PostToolUse` sur `build_sim` et
   `build_run_sim` de MobileBuildMCP) écrit l'empreinte du code après un build réussi, dans
   `<git-dir du worktree>/claude-build-state`. La status line la recalcule : `build à jour` si le

@@ -15,6 +15,9 @@
 # Skill sans version (triage du support, par exemple), quelle que soit la session : son nom et sa
 # phase, d'après RULES § « Onglet herdr et phase », point « Skill sans version ».
 #   <action> │ <étape>
+# Taille du contexte, en dernier segment de chaque forme, précédée de ⚠️ dès 200k tokens :
+#   CHORE mise-a-jour-skills │ ▶ 1 (Titre) │ 142k tokens
+#   APP-1234 mode-hors-ligne │ 1✓ › 2✓ │ build à jour │ ⚠️ 211k tokens
 # Hors dépôt git : ligne vide.
 # Entrée : le JSON de Claude Code sur stdin. Lancé à chaque message de l'assistant : il reste rapide.
 
@@ -37,6 +40,16 @@ if [ -f "$state_file" ]; then
   read -r built_sha built_fingerprint <"$state_file"
   fingerprint=$("$(dirname "$0")"/build-fingerprint.sh "$root" "$built_sha" 2>/dev/null)
   if [ "$fingerprint" = "$built_fingerprint" ]; then build="build à jour"; else build="build périmé"; fi
+fi
+
+# Taille du contexte de la dernière réponse, donnée par Claude Code. L'emoji signale le seuil de
+# 200k tokens, au-delà duquel chaque appel renvoie un contexte coûteux. Avant la première
+# réponse, ou sans le champ (version ancienne de Claude Code) : aucun segment.
+context=""
+tokens=$(jq -r '.context_window.total_input_tokens // 0' <<<"$input")
+if [[ $tokens =~ ^[0-9]+$ ]] && [ "$tokens" -gt 0 ]; then
+  context="$((tokens / 1000))k tokens"
+  [ "$tokens" -ge 200000 ] && context="⚠️ $context"
 fi
 
 ticket_file=""
@@ -65,7 +78,7 @@ prefix=$(yq -r '.tracker.key_prefix // ""' "$root/.claude/workflow.yml" 2>/dev/n
 # Skill sans lien avec la branche (triage du support, par exemple) : son nom, posé comme nom
 # court, remplace la branche, la session de ticket et l'état du build, sans rapport avec son travail.
 if [ -n "$name" ] && [ -n "$phase" ] && [[ ! $name =~ ^("$prefix"[0-9]+|CHORE)_ ]]; then
-  echo "$name │ $phase"
+  echo "$name │ $phase${context:+ │ $context}"
   exit 0
 fi
 
@@ -87,7 +100,7 @@ elif [[ $name =~ ^(${prefix}[0-9]+|CHORE)_ ]]; then
   key=${BASH_REMATCH[1]}
   source=$name
 else
-  echo "$branch${phase:+ │ $phase}${build:+ │ $build}"
+  echo "$branch${phase:+ │ $phase}${build:+ │ $build}${context:+ │ $context}"
   exit 0
 fi
 
@@ -141,7 +154,7 @@ title=$(sed -n 2p <<<"$lots")
 width=${COLUMNS:-200}
 compose() {
   local lots=${railway/ @TITLE@/${title:+ ($title)}}
-  echo "$label $slug${lots:+ │ $lots}${phase:+ │ $phase}${build:+ │ $build}"
+  echo "$label $slug${lots:+ │ $lots}${phase:+ │ $phase}${build:+ │ $build}${context:+ │ $context}"
 }
 line=$(compose)
 overflow=$((${#line} - width))

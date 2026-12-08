@@ -8,6 +8,23 @@ Numéros au format `X.Y.Z`, fixés par la migration qu'une montée demande au pr
 
 Chaque version a un tag annoté `vX.Y.Z`. Montée de version : README § « Montée de version ».
 
+## 3.5.0 (2026-12-08)
+
+### Changements
+- `scripts/simulator-pool.sh` : un simulateur libre du pool s'appelle `<modèle> · Pool
+  disponible` (`iPhone 16 · Pool disponible`), au lieu de `LIBRE`. Le modèle est le nom que
+  `simctl` donne au type `simulator.device_type`. Le comptage et la purge reconnaissent un libre
+  à la fin de son nom. Un type inconnu de `simctl` arrête `acquire` et `release` (code 1), mais
+  pas `find`.
+- FORMAT § « Nom court, onglet herdr et simulateur » et `docs/SKILLS.md` : nouveau nom des
+  libres.
+
+### Migration
+Aucune obligation. Un ancien `LIBRE` n'est plus recyclé ni purgé par le script. Pour le garder
+dans le pool : `xcrun simctl list devices | grep LIBRE` donne son udid, puis
+`xcrun simctl rename <udid> "<modèle> · Pool disponible"`. Sinon, le supprimer. Une doc ou un
+skill local qui cite `LIBRE` peut passer au nouveau nom.
+
 ## 3.4.0 (2026-12-07)
 
 ### Changements

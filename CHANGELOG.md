@@ -8,6 +8,18 @@ Numéros au format `X.Y.Z`, fixés par la migration qu'une montée demande au pr
 
 Chaque version a un tag annoté `vX.Y.Z`. Montée de version : README § « Montée de version ».
 
+## 3.6.0 (2026-12-08)
+
+### Changements
+- `scripts/statusline.sh` : la taille du contexte de la session est le dernier segment de chaque
+  forme de la ligne (`│ 142k tokens`), précédée de `⚠️` dès 200k tokens. Le nombre vient de
+  `context_window.total_input_tokens` du JSON de Claude Code, arrondi au millier inférieur. Avant
+  la première réponse, ou sans ce champ, le segment n'apparaît pas. Il n'est jamais tronqué.
+- `docs/SKILLS.md` § « Status line » : segment du contexte.
+
+### Migration
+Aucune obligation. Une version de Claude Code sans `context_window` n'affiche pas le segment.
+
 ## 3.5.0 (2026-12-08)
 
 ### Changements

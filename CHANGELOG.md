@@ -8,6 +8,20 @@ Numéros au format `X.Y.Z`, fixés par la migration qu'une montée demande au pr
 
 Chaque version a un tag annoté `vX.Y.Z`. Montée de version : README § « Montée de version ».
 
+## 3.7.0 (2026-12-08)
+
+### Changements
+- `ticket-close` : module `translations`, ticket seulement. Si `translations.rules` a un
+  § « Termes du ticket », la clôture le suit après les commits du formulaire 4 et avant
+  § « Clés retirées ». Les termes du ticket sont revus selon sa version, sûre seulement à la
+  clôture (ticket déplacé, version numérotée depuis). « Traductions » de `TICKET.md` se lit dans
+  le parent du commit de clôture. Chaque geste est fait après accord. Nouvelle phase
+  `clôture : termes du ticket`.
+- `docs/SKILLS.md` § `ticket-close` : schéma et ligne « Traductions » du tableau.
+
+### Migration
+Aucune obligation. Sans § « Termes du ticket » dans `translations.rules`, l'étape est sautée.
+
 ## 3.6.0 (2026-12-08)
 
 ### Changements

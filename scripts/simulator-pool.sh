@@ -101,12 +101,16 @@ create_device() {
 
 # Simulateur du nom court : le sien, sinon un libre renommé, sinon un neuf.
 acquire() {
-  local name=$1 found udid
+  local name=$1 found udid free_name
   found=$(find_by_name "$name")
   if [ -n "$found" ]; then
     echo "${found%% *} reused"
     return
   fi
+
+  # Calculé après la recherche : le simulateur déjà pris d'un ticket se retrouve même quand le
+  # type du pool a disparu de `simctl`.
+  free_name=$(pool_free_name) || exit 1
 
   # Une autre session peut renommer le même libre en même temps : le nom relu les départage.
   for udid in $(devices_json | jq -r --arg rt "$runtime" --arg type "$device_type" --arg free "$free_name" \
@@ -135,7 +139,7 @@ purge_stale_free() {
 
 # Libère le simulateur d'un ticket, ou le supprime si le pool n'en veut pas.
 release() {
-  local udid=$1 info free_count bundle_id max_free
+  local udid=$1 info free_count bundle_id max_free free_name
   # Libres gardés au plus : le nombre de tickets avec simulateur que l'utilisateur mène en
   # parallèle, ~3 Go chacun au repos.
   max_free=$(config '.simulator.max_free')
@@ -157,6 +161,10 @@ release() {
     return
   fi
 
+  # Calculé avant tout geste sur le simulateur : un type inconnu de `simctl` arrête la libération
+  # sans laisser un simulateur à moitié libéré.
+  free_name=$(pool_free_name) || exit 1
+
   # L'app staging seule est désinstallée, sans `simctl erase` : erase efface aussi le certificat
   # et les ~3 Go de ressources iOS, et un libre coûterait alors autant qu'un neuf.
   # `simctl uninstall` demande un simulateur démarré. Une app absente n'est pas une erreur.
@@ -177,7 +185,6 @@ config_file="$root/.claude/workflow.yml"
 device_type=$(config '.simulator.device_type')
 [ -n "$device_type" ] || fail "clé simulator.device_type absente de la config"
 runtime=$(current_runtime) || exit 1
-free_name=$(pool_free_name) || exit 1
 
 case "$command" in
   find) find_by_name "$argument" ;;

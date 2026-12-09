@@ -99,7 +99,9 @@ flows).
 5. Rejeu : chaque flow rouge, seul, `{flow}` = son nom, `{report}` = `<travail>/flows/2`. Rouge
    au rejeu : flow rouge. Vert au rejeu : flow vert, « vert au rejeu » noté dans le rapport.
 6. Non vérifiés : aucun rapport, ou commande en échec (`exit` non nul) sans flow rouge dans les
-   rapports. Raison : les 10 dernières lignes du log.
+   rapports. Raison : les 10 dernières lignes du log. Aucun `.xml` dans `{report}` : la raison
+   commence par « aucun rapport écrit : la commande a échoué avant les flows, ou son script
+   ignore `{report}` ». Un checkout plus ancien que la clé joue les flows sans écrire de rapport.
 
 **Agents**, pendant les flows : un par candidat, tous dans un seul message, en arrière-plan.
 `subagent_type` `version-check-couple`, avec ce message :

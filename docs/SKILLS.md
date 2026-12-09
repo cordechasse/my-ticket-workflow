@@ -23,6 +23,8 @@ Les commandes d'une version, dans l'ordre. Exemple de la 1.6.0 avec deux tickets
 /ticket-close                                 fusion dans release/1.6.0, ticket a-livrer
 /ticket-start APP-2                           part de release/1.6.0
 /ticket-close
+/version-check 1.6.0                          release assemblée vérifiée : ticket qui en défait un
+                                              autre, flows Maestro (le build staging peut l'appeler)
 skill de build staging                        build 1.6.0+N.staging, tickets au statut de leur type
 /ticket-start APP-3                           correctif de recette, part de release/1.6.0
 /ticket-close                                 fusion dans release/1.6.0
@@ -64,11 +66,12 @@ skill de build prod, s'il existe
 | `/chore` | Démarrer une chore (outillage sans ticket) | Manuel | Branche `chore/`, worktree et commit de démarrage, depuis `develop` | | |
 | `/version-start` | Planifier une version | Manuel ou automatique | | Création ou renommage d'une version | |
 | `/version-hotfix` | Ouvrir un correctif de production | Manuel | `release/X.Y.(Z+1)`, bump, push | Version `X.Y.(Z+1)` | |
+| `/version-check` | Vérifier une release assemblée avant son build staging | Manuel ou automatique | Lecture seule | | Flows Maestro (module `maestro`) sur un simulateur du pool, pris puis rendu (module `simulator`) |
 | `/version-close` | Fermer une version publiée | Manuel | Fusion dans `develop` (et `releases.closed_release_also_into`), push, suppression de la release. Source `git-tags` : tag `vX.Y.Z` | Statut du commentaire de clôture | |
 | `/version-health` | Lire la stabilité d'une version publiée (module `crash_reporter`) | Manuel | Lecture seule | Création d'un `Bug` après accord | Rapport de crash en lecture, note après accord |
 | `/show-diff` | Relire les modifications de la branche | Manuel ou automatique | Lecture seule. Clé `my-ticket-workflow.gitClient` du git config au premier lancement | | Outil Git de l'utilisateur |
 
-**Lancement** : un skill manuel se lance seulement en tapant `/nom`. C'est le cas de tous ceux qui poussent, publient ou écrivent dans le tracker. Un skill « manuel ou automatique » peut aussi être lancé par Claude quand la demande y correspond (« on fait une pause »), ou par un autre skill : `ticket-start` appelle `ticket-resume`, `ticket-close` appelle `ticket-review`, `version-hotfix` appelle `version-start`.
+**Lancement** : un skill manuel se lance seulement en tapant `/nom`. C'est le cas de tous ceux qui poussent, publient ou écrivent dans le tracker. Un skill « manuel ou automatique » peut aussi être lancé par Claude quand la demande y correspond (« on fait une pause »), ou par un autre skill : `ticket-start` appelle `ticket-resume`, `ticket-close` appelle `ticket-review`, `version-hotfix` appelle `version-start`, le skill de build staging du projet peut appeler `version-check`.
 
 **Principes communs**
 - Chaque écriture externe (push, suppression distante, tracker, publication) et chaque commit attend un accord explicite dans un formulaire. Un formulaire vaut accord pour ce qu'il affiche, et rien de plus. Exception : la page privée du rapport de `ticket-review`, publiée d'office, visible de l'utilisateur seul.
@@ -545,7 +548,7 @@ Clôture : `/ticket-close` fusionne la chore en `--no-ff` dans `develop`, sans c
 
 ## 4. Skills de version
 
-Ils lisent l'état avant toute décision : git (`fetch --prune` et tags forcés), le tracker, et la source `releases.published` des versions publiées (RULES § « Lire l'état »). `version-health` lit le rapport de crash et le tracker, sans la source des versions publiées. Les règles qu'ils appliquent sont dans [`RULES.md`](../.claude/workflow/RULES.md), le geste propre à un service dans les adaptateurs `tracker-<tracker.provider>` et `published-<releases.published>`.
+Ils lisent l'état avant toute décision : git (`fetch --prune` et tags forcés), le tracker, et la source `releases.published` des versions publiées (RULES § « Lire l'état »). `version-health` lit le rapport de crash et le tracker, sans la source des versions publiées. `version-check` lit git seul. Les règles qu'ils appliquent sont dans [`RULES.md`](../.claude/workflow/RULES.md), le geste propre à un service dans les adaptateurs `tracker-<tracker.provider>` et `published-<releases.published>`.
 
 | Clé | Valeur | Version dans le service |
 |---|---|---|
@@ -554,7 +557,7 @@ Ils lisent l'état avant toute décision : git (`fetch --prune` et tags forcés)
 | `releases.published` | `app-store-connect` | Publiée à l'approbation par Apple, lue par la lane fastlane `app_store_versions` |
 | `releases.published` | `git-tags` | Publiée quand le tag annoté `vX.Y.Z` existe, posé par `version-close` |
 
-**Onglet et phase** : dès l'étape 1, chaque skill renomme l'onglet herdr de la session `<action>`, ou `<action>-<version>` si la version est dans ses arguments, puis `<action>-<version>` une fois la version confirmée (`start-1.7.0`, `hotfix-1.4.3`, `close-1.4.1`, `version-health-1.4.2`). Le nom reste après le skill. La status line de la session affiche l'étape en cours (`release/1.4.1 │ close 1.4.1 : fusion`), effacée à la fin ou à l'arrêt. `version-start` appelé par `version-hotfix` ne touche ni l'un ni l'autre. Les skills de build du projet suivent la même règle. Règles : `RULES.md` § « Onglet herdr et phase ».
+**Onglet et phase** : dès l'étape 1, chaque skill renomme l'onglet herdr de la session `<action>`, ou `<action>-<version>` si la version est dans ses arguments, puis `<action>-<version>` une fois la version confirmée (`start-1.7.0`, `hotfix-1.4.3`, `close-1.4.1`, `version-health-1.4.2`). Le nom reste après le skill. La status line de la session affiche l'étape en cours (`release/1.4.1 │ close 1.4.1 : fusion`), effacée à la fin ou à l'arrêt. `version-start` appelé par `version-hotfix` ne touche ni l'un ni l'autre, ni `version-check` appelé par un build staging. Les skills de build du projet suivent la même règle. Règles : `RULES.md` § « Onglet herdr et phase ».
 
 ### version-start
 
@@ -631,6 +634,48 @@ commit de bump, push
 | Tracker | Version X.Y.(Z+1) de but `Fix` créée ou réutilisée, via `/version-start` |
 
 Ensuite, le cycle est celui d'une recette : `/ticket-start` des correctifs (ils partent de la nouvelle release), le skill de build staging, le skill de build prod s'il existe, `/version-close`. Les releases ouvertes supérieures reçoivent le hotfix quand une session les touche (fusion proposée), avec un conflit attendu sur la ligne de version (`releases.version_line`), résolu à la main en gardant leur version.
+
+### version-check
+
+**Rôle** : vérifier une release assemblée avant son build staging, sans refaire la revue de code. Chaque ticket a été revu seul avant sa fusion : le skill cherche un ticket B qui défait le travail d'un ticket A (fusion résolue à la main, lignes de A retirées par B), puis une régression des parcours clés par les flows Maestro joués sur la pointe.
+
+**Quand** : avant chaque build staging, appelé par le skill de build du projet ou lancé seul, à tout moment de la version.
+
+**Usage** : `/version-check 1.6.0`, `/version-check 1.6.0 --all` (toute la version) ou `/version-check 1.6.0 --flows` (flows seuls, candidats repris). Sans `--all`, les tickets B sont ceux fusionnés depuis le dernier build staging. La release doit être extraite quelque part, propre et à jour.
+
+```text
+/version-check X.Y.Z
+  │
+  ▼
+Release extraite, propre, HEAD = origin/release/X.Y.Z ?
+  ├── non ──► Arrêt : commandes pour l'extraire ou la mettre à jour
+  ├── report.json à jour sur ce HEAD ──► Verdict repris, rien relancé
+  │ oui
+  ▼
+version-candidates.rb : tag prod absent, fusions résolues à la main,
+couples (A, B) dont B retire des lignes de A
+  │
+  ├──────────────────────────────┐
+  ▼                              ▼
+Un agent par candidat :      Flows Maestro sur la pointe (fond),
+voulu, accidentel ou doute   flow rouge rejoué une fois seul
+  │                              │
+  ├──────────────────────────────┘
+  ▼
+Verdict : 🔴 accidentel, flow rouge, hotfix absent
+          🟠 doute, contrôle non vérifié     🟢 sinon
+  │
+  ▼
+report.json, tableaux dans le terminal
+```
+
+| Impact | Détail |
+|---|---|
+| Git | Lecture seule : `fetch --prune --tags --force`, aucune écriture |
+| Simulateur | Module `simulator` : `CHECK_X.Y.Z` pris dans le pool sans question, rendu à la fin. Module `maestro` : commande `maestro.flows_command` |
+| Fichiers | `report.json` et rapports JUnit dans `<git-common-dir>/claude/version-check/X.Y.Z/`, hors du dépôt |
+
+Un 🔴 se corrige dans un ticket, jamais sur la release : `/ticket-start <A>` rouvre le ticket dont le travail est perdu. Appelé par le build staging, le skill rend son verdict sans formulaire : le formulaire du 🔴 (arrêter, rejouer les flows rouges, builder quand même) est celui du skill de build.
 
 ### version-close
 
@@ -775,7 +820,7 @@ Le choix de l'outil vaut pour tous les worktrees du clone. Pour le changer : `gi
 | [`.claude/scripts/link.sh`](../.claude/scripts/link.sh) | Liens relatifs du projet vers le paquet, écarts listés par `--check` | L'utilisateur, à l'installation et à chaque montée de version |
 | [`.claude/scripts/check.sh`](../.claude/scripts/check.sh) | Contrôle de l'installation : config, adaptateurs, réglages, liens, memories, hook `commit-msg`, copie du paquet, fichiers locaux | L'utilisateur, `link.sh`, `ticket-close` (§ « Paquet partagé ») |
 | [`.claude/workflow/adapters/`](../.claude/workflow/adapters/) | Geste propre à un service : `tracker-<tracker.provider>`, `forge-<forge.provider>`, `published-<releases.published>` | Skills qui écrivent dans le tracker, la forge ou lisent les versions publiées |
-| [`.claude/agents/paquet/`](../.claude/agents/paquet/) | Agents de revue `review-*` : axe, modèle, effort | `ticket-review` |
+| [`.claude/agents/paquet/`](../.claude/agents/paquet/) | Agents de revue `review-*` : axe, modèle, effort. Agent `version-check-couple` : juge un candidat (`voulu`, `accidentel`, `doute`) | `ticket-review`, `version-check` |
 | [`.claude/skills/ticket-review/regles-agents.md`](../.claude/skills/ticket-review/regles-agents.md) | Règles communes des agents : entrées, lecture seule, sévérités, format de sortie | Agents `review-*` |
 | [`.claude/skills/ticket-review/rapport.md`](../.claude/skills/ticket-review/rapport.md) | Schéma de `report.json` et publication du rapport (gabarit `rapport.html`) | `ticket-review`, `ticket-close` |
 | [`.claude/rules/paquet/manual-tests.md`](../.claude/rules/paquet/manual-tests.md) | Protocole de chaque test manuel : annonce, un test à la fois, résultat écrit | Claude Code, chargé à chaque session (sans `paths:`) |
@@ -788,8 +833,9 @@ Le choix de l'outil vaut pour tous les worktrees du clone. Pour le changer : `gi
 | [`.claude/scripts/herdr-tab.sh`](../.claude/scripts/herdr-tab.sh) | Renommage de l'onglet herdr de la session, sans bloquer hors herdr. Nom court calculé depuis la branche (`--branch`) pour un skill de ticket | `ticket-start`, `chore`, `ticket-resume`, `ticket-pause`, `ticket-review`, `ticket-check`, `ticket-close`, skills `version-*`, skills locaux |
 | [`.claude/scripts/build-fingerprint.sh`](../.claude/scripts/build-fingerprint.sh) | Empreinte du code d'un dépôt depuis un commit | `build-state.sh`, `statusline.sh` |
 | [`.claude/scripts/worktree-derived-data.sh`](../.claude/scripts/worktree-derived-data.sh) | Dossiers de build d'un worktree : DerivedData MobileBuildMCP et Xcode reliés par leur `WorkspacePath`, workspace MobileBuildMCP propre au worktree | `ticket-close`, `ticket-review`, skill local de lancement de l'app |
-| [`.claude/scripts/simulator-pool.sh`](../.claude/scripts/simulator-pool.sh) | Pool des simulateurs dédiés : recherche, prise et libération | `ticket-start`, `ticket-resume`, `ticket-close`, skills du projet qui pilotent l'app |
+| [`.claude/scripts/simulator-pool.sh`](../.claude/scripts/simulator-pool.sh) | Pool des simulateurs dédiés : recherche, prise et libération | `ticket-start`, `ticket-resume`, `ticket-close`, `version-check`, skills du projet qui pilotent l'app |
 | [`.claude/scripts/ticket-translations.rb`](../.claude/scripts/ticket-translations.rb) | Relevé des clés de traduction modifiées par la branche | `ticket-pause`, `ticket-close` |
+| [`.claude/scripts/version-candidates.rb`](../.claude/scripts/version-candidates.rb) | Candidats d'une release en JSON : tag prod absent, fusions résolues à la main, couples (A, B) dont B retire des lignes de A | `version-check` |
 | [`.claude/scripts/github-api.sh`](../.claude/scripts/github-api.sh) | Appel à l'API REST GitHub pour les opérations absentes du MCP (milestones, réécriture d'un commentaire) | Adaptateur `tracker-github` |
 
 **Memories du projet citées par le paquet**, dans `.claude/context/`. Leur contenu est propre au projet : chaque projet qui active le module écrit la sienne.

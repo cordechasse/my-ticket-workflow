@@ -1,7 +1,7 @@
 ---
 name: version-check
 description: Vérifie une release assemblée avant son build staging. Cherche un ticket qui en défait un autre (script git, puis un agent par candidat) et joue les flows Maestro sur sa pointe. Verdict 🔴 🟠 🟢 et report.json, repris tant que la pointe ne bouge pas. À utiliser avant un build staging, ou pour contrôler une version en cours.
-argument-hint: "X.Y.Z [--all]"
+argument-hint: "X.Y.Z [--all | --flows]"
 effort: high
 ---
 
@@ -22,8 +22,11 @@ assemblée. Ce skill ne refait pas de revue de code. Il cherche 2 risques :
 Il n'écrit rien dans git ni dans le tracker. Ses fichiers de travail sont hors du dépôt.
 
 **Arguments** : `X.Y.Z`, puis `--all` pour juger toute la version. Sans `--all`, les tickets B
-sont ceux fusionnés depuis le dernier build staging (`version-candidates.rb`, en-tête). Le skill
-de build staging l'appelle avec le mot `staging` en plus : mode staging, décrit à l'étape 5.
+sont ceux fusionnés depuis le dernier build staging (`version-candidates.rb`, en-tête). `--flows`
+rejoue les seuls flows, par exemple après une correction du réseau : il ignore le verdict à jour
+et garde les candidats jugés de `report.json`. Sans `report.json` sur le même `head`, l'argument
+est ignoré, et une ligne annonce la vérification complète. Le skill de build staging l'appelle
+avec le mot `staging` en plus : mode staging, décrit à l'étape 5.
 
 **Onglet et phase** (RULES § « Onglet herdr et phase ») : action `version-check`, version
 confirmée à l'étape 1. Étapes 1 à 4 : `préparation`, `candidats`, `contrôles`, `verdict`. En mode
@@ -50,11 +53,14 @@ seuls. `simulator` absent, les flows se jouent sur le simulateur des defaults Mo
      doivent porter le même commit.
 5. Dossier de travail : `<git-common-dir>/claude/version-check/X.Y.Z/`
    (`git rev-parse --path-format=absolute --git-common-dir`).
-6. **Verdict à jour** : `report.json` du dossier de travail, avec `head` égal au `HEAD` de
-   `<dir>`, et `all` à `true` si l'argument `--all` est donné. Une ligne l'annonce (verdict,
+6. **Verdict à jour**, hors `--flows` : `report.json` du dossier de travail, avec `head` égal
+   au `HEAD` de `<dir>`, et `all` à `true` si l'argument `--all` est donné. Une ligne l'annonce (verdict,
    date, `head` court), puis l'étape 5 sans rien relancer.
 
 ## 2. Candidats
+
+`--flows` : `range`, `missing_prod_tags`, `candidates` et `all` repris de `report.json`, sans
+script ni agent. Puis l'étape 3, flows seuls.
 
 ```bash
 ruby .claude/scripts/version-candidates.rb origin/release/X.Y.Z [--all] > <travail>/candidates.json
@@ -167,4 +173,6 @@ Efface la phase (`session-phase.sh --clear`), hors mode staging.
 verdict, le `head` vérifié et le chemin de `report.json`. Le formulaire sur 🔴 est le sien.
 
 **Lancé seul** : pas de formulaire. « Suite » donne la sortie de chaque `accidentel`, et la
-relance : `/version-check X.Y.Z` après une correction fusionnée dans la release.
+relance : `/version-check X.Y.Z` après une correction fusionnée dans la release, ou
+`/version-check X.Y.Z --flows` pour rejouer les flows après une correction de l'environnement
+(réseau, simulateur).

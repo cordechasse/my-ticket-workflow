@@ -203,7 +203,7 @@ end
 
 puts JSON.generate(
   "head" => head,
-  "range" => { "from" => range_from, "to" => head },
+  "range" => { "start" => version_start, "from" => range_from, "to" => head },
   "missing_prod_tags" => missing_prod_tags,
   "resolutions" => resolutions,
   "pairs" => pairs.map do |(a, b, path), group|

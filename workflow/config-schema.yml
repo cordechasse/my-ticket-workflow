@@ -44,6 +44,13 @@ releases.build_tag: { required: true }
 app.bundle_id: { required: true }
 app.staging_bundle_id: { required_if: maestro }
 
+# Commande qui joue les flows Maestro sur la pointe d'une release (`version-check`), lancée à la
+# racine du checkout. Le skill remplace `{udid}` (simulateur démarré), `{flow}` (nom d'un flow,
+# vide pour tous) et `{report}` (dossier absolu des rapports). La commande écrit un rapport JUnit
+# par flow joué, `{report}/<flow>.xml` (`maestro test --format=JUNIT --output=…`).
+# Absente : flows « non vérifiés ».
+maestro.flows_command: {}
+
 crashlytics.app_id: { required_if: crash_reporter }
 crashlytics.project: { required_if: crash_reporter }
 

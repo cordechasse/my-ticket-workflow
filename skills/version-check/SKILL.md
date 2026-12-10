@@ -1,7 +1,7 @@
 ---
 name: version-check
 description: Vérifie une release assemblée avant son build staging. Cherche un ticket qui en défait un autre (script git, puis un agent par candidat) et joue les flows Maestro sur sa pointe. Verdict 🔴 🟠 🟢 et report.json, repris tant que la pointe ne bouge pas. À utiliser avant un build staging, ou pour contrôler une version en cours.
-argument-hint: "X.Y.Z [--all | --flows]"
+argument-hint: "X.Y.Z [--all | --flows] [staging : appel du skill de build]"
 effort: high
 ---
 

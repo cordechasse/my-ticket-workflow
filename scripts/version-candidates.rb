@@ -25,10 +25,10 @@ require "open3"
 require "set"
 require "yaml"
 
-# Fichiers générés, de configuration ou de documentation, où une ligne retirée ne défait
-# aucune logique.
+# Fichiers de dépendances, de tests, de localisation ou de documentation, où une ligne retirée
+# ne défait aucune logique.
 IGNORED_FILE = %r{
-  (\A|/)L10n\.swift\z | (\A|/)Package\.swift\z | (\A|/)Package\.resolved\z |
+  (\A|/)Package\.swift\z | (\A|/)Package\.resolved\z |
   \.xctestplan\z | \.strings\z | \.stringsdict\z | \.xcstrings\z | \.md\z
 }x
 # Lignes sans contenu propre : ponctuation seule, mot-clé seul, commentaire vide.
@@ -38,6 +38,9 @@ TRIVIAL_LINE = %r!
   \A//[/\s]*\z | \A//\s*MARK:
 !x
 TRIVIAL_LENGTH = 4
+# Fichier généré : son en-tête le dit dans ses 5 premières lignes. Le script reconnaît ainsi le
+# fichier généré de chaque projet, sans le nommer.
+GENERATED_HEADER = /Generated|DO NOT EDIT/
 
 def git(*arguments)
   output, error, status = Open3.capture3("git", *arguments)
@@ -57,6 +60,10 @@ end
 
 def ignored_path?(path)
   IGNORED_DIRECTORIES.any? { |directory| path.start_with?(directory) } || IGNORED_FILE.match?(path)
+end
+
+def generated?(content)
+  GENERATED_HEADER.match?(content.lines.first(5).join)
 end
 
 def trivial_line?(line)
@@ -136,6 +143,11 @@ end
 owner_of = ->(sha) { owners[sha] || "direct #{sha[0, 9]}" }
 b_range = git("rev-list", "#{range_from}..#{head}").lines.map(&:strip).to_set
 
+# Contenu de chaque fichier à la pointe, vide pour un fichier supprimé. Il sert à reconnaître un
+# fichier généré, puis une ligne encore présente (type 2).
+head_contents = Hash.new { |cache, path| cache[path] = git_optional("show", "#{head}:#{path}") || "" }
+ignored = ->(path) { ignored_path?(path) || generated?(head_contents[path]) }
+
 # Type 1 : fusions de la plage de B résolues à la main. Sans pathspec : avec un pathspec,
 # `git log` élague les fusions identiques à un parent, même résolues à la main.
 resolutions = []
@@ -149,7 +161,7 @@ git("log", "--merges", "--remerge-diff", "--format=@@merge %H %P%x09%s", "#{rang
     subtree = git("log", "-1", "--format=%B", second_parent).include?("git-subtree-dir:")
     current = subtree ? nil : { "merge" => sha, "subject" => subject, "files" => [] }
     resolutions << current if current
-  elsif current && (path = line[%r{\Adiff --git a/(.+) b/}, 1]) && !ignored_path?(path)
+  elsif current && (path = line[%r{\Adiff --git a/(.+) b/}, 1]) && !ignored.(path)
     current["files"] << path unless current["files"].include?(path)
   end
 end
@@ -158,7 +170,6 @@ resolutions.reject! { |resolution| resolution["files"].empty? }
 # Type 2 : lignes ajoutées par la fusion de chaque ticket A, absentes de la pointe. Une ligne
 # encore présente dans le fichier, même au sein d'une autre ligne, n'est pas retirée : c'est
 # aussi la règle de `git log -S`, qui cherche ensuite le commit qui l'a retirée.
-head_contents = Hash.new { |cache, path| cache[path] = git_optional("show", "#{head}:#{path}") || "" }
 pairs = Hash.new { |grouped, group_key| grouped[group_key] = { lines: [], moved: [], revert: false } }
 ticket_merges.each do |ticket_merge|
   merge = ticket_merge[:merge]
@@ -166,7 +177,7 @@ ticket_merges.each do |ticket_merge|
   git("diff", "--unified=0", "--no-color", "--no-ext-diff", "#{merge}^1", merge).each_line do |line|
     if line.start_with?("+++ ")
       path = line.chomp.delete_prefix("+++ ").delete_prefix("b/")
-      path = nil if path == "/dev/null" || ignored_path?(path)
+      path = nil if path == "/dev/null" || ignored.(path)
       next
     end
     next unless path && line.start_with?("+") && !line.start_with?("+++")

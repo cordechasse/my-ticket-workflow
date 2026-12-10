@@ -8,6 +8,29 @@ Numéros au format `X.Y.Z`, fixés par la migration qu'une montée demande au pr
 
 Chaque version a un tag annoté `vX.Y.Z`. Montée de version : README § « Montée de version ».
 
+## 3.8.0 (2026-12-10)
+
+### Changements
+- Skill `version-check` : vérifie une release assemblée avant son build staging
+  (`/version-check X.Y.Z [--all | --flows]`). Il cherche un ticket qui en défait un autre, puis
+  joue les flows Maestro sur la pointe de la release. Verdict 🔴 🟠 🟢 dans `report.json`, sous
+  `<git-common-dir>/claude/version-check/X.Y.Z/`, repris tant que la pointe ne bouge pas. Un
+  skill de build staging du projet peut l'appeler avec le mot `staging`.
+- `scripts/version-candidates.rb` : liste les candidats en JSON. Ce sont les fusions résolues à
+  la main (`--remerge-diff`), et les lignes ajoutées par un ticket puis retirées par un autre
+  (`git log -S`). Les tickets B viennent du dernier tag staging, ou de toute la version avec
+  `--all`. Le script signale aussi un tag prod de version inférieure absent de la release.
+- Agent `version-check-couple` : juge un candidat `voulu`, `accidentel` ou `doute`.
+- Clé facultative `maestro.flows_command` du schéma : commande des flows, avec les marqueurs
+  `{udid}`, `{flow}` et `{report}`. Elle écrit un rapport JUnit par flow.
+- `docs/SKILLS.md` : section `version-check` et ligne du tableau des skills.
+
+### Migration
+Aucune obligation. Sans `maestro.flows_command`, les flows sont « non vérifiés » et le verdict
+reste 🟠 au mieux. Pour les jouer, la commande doit écrire `{report}/<flow>.xml`
+(`maestro test --format=JUNIT --output=…`). Redémarrer Claude Code pour charger le skill et
+l'agent.
+
 ## 3.7.0 (2026-12-08)
 
 ### Changements

@@ -23,8 +23,9 @@ Il n'écrit rien dans git ni dans le tracker. Ses fichiers de travail sont hors 
 
 **Arguments** : `X.Y.Z`, puis `--all` pour juger toute la version. Sans `--all`, les tickets B
 sont ceux fusionnés depuis le dernier build staging (`version-candidates.rb`, en-tête). `--flows`
-rejoue les seuls flows, par exemple après une correction du réseau : il ignore le verdict à jour
-et garde les candidats jugés de `report.json`. Sans `report.json` sur le même `head`, l'argument
+rejoue les seuls flows rouges de `report.json`, ou tous les flows s'il n'y en a aucun, par
+exemple après une correction du réseau : il ignore le verdict à jour et garde les candidats jugés
+de `report.json`. Sans `report.json` sur le même `head`, l'argument
 est ignoré, et une ligne annonce la vérification complète. Le skill de build staging l'appelle
 avec le mot `staging` en plus : mode staging, décrit à l'étape 5.
 
@@ -59,8 +60,8 @@ seuls. `simulator` absent, les flows se jouent sur le simulateur des defaults Mo
 
 ## 2. Candidats
 
-`--flows` : `range`, `missing_prod_tags`, `candidates` et `all` repris de `report.json`, sans
-script ni agent. Puis l'étape 3, flows seuls.
+`--flows` : `range`, `missing_prod_tags`, `candidates`, `all` et `flows.results` repris de
+`report.json`, sans script ni agent. Puis l'étape 3, flows seuls.
 
 ```bash
 ruby .claude/scripts/version-candidates.rb origin/release/X.Y.Z [--all] > <travail>/candidates.json
@@ -99,6 +100,10 @@ flows).
    ```bash
    (cd <dir> && <commande>) > <travail>/flows-1.log 2>&1; echo "exit=$?" >> <travail>/flows-1.log
    ```
+
+   `--flows` avec des flows rouges dans les résultats repris (`replay` à `fail`) : ce passage joue
+   chaque flow rouge seul, `{flow}` = son nom, à la suite dans le même log. Les autres flows
+   gardent leur résultat repris. Sans flow rouge repris, ce passage joue tous les flows.
 
 4. Résultat de chaque flow : `<travail>/flows/1/<flow>.xml`. Un `<testcase>` avec `<failure>` ou
    `<error>` : rouge, sinon vert.
@@ -174,5 +179,5 @@ verdict, le `head` vérifié et le chemin de `report.json`. Le formulaire sur �
 
 **Lancé seul** : pas de formulaire. « Suite » donne la sortie de chaque `accidentel`, et la
 relance : `/version-check X.Y.Z` après une correction fusionnée dans la release, ou
-`/version-check X.Y.Z --flows` pour rejouer les flows après une correction de l'environnement
+`/version-check X.Y.Z --flows` pour rejouer les flows rouges après une correction de l'environnement
 (réseau, simulateur).

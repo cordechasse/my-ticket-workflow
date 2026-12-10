@@ -641,7 +641,7 @@ Ensuite, le cycle est celui d'une recette : `/ticket-start` des correctifs (ils 
 
 **Quand** : avant chaque build staging, appelé par le skill de build du projet ou lancé seul, à tout moment de la version.
 
-**Usage** : `/version-check 1.6.0`, `/version-check 1.6.0 --all` (toute la version) ou `/version-check 1.6.0 --flows` (flows seuls, candidats repris). Sans `--all`, les tickets B sont ceux fusionnés depuis le dernier build staging. La release doit être extraite quelque part, propre et à jour.
+**Usage** : `/version-check 1.6.0`, `/version-check 1.6.0 --all` (toute la version) ou `/version-check 1.6.0 --flows` (flows rouges seuls, tous s'il n'y en a aucun, candidats repris). Sans `--all`, les tickets B sont ceux fusionnés depuis le dernier build staging. La release doit être extraite quelque part, propre et à jour.
 
 ```text
 /version-check X.Y.Z

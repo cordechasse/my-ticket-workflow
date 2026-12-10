@@ -109,6 +109,8 @@ flows).
    `<error>` : rouge, sinon vert.
 5. Rejeu : chaque flow rouge, seul, `{flow}` = son nom, `{report}` = `<travail>/flows/2`. Rouge
    au rejeu : flow rouge. Vert au rejeu : flow vert, « vert au rejeu » noté dans le rapport.
+   Le rejeu écarte un échec passager (réseau staging, simulateur lent) : un 🔴 sur un seul
+   échec arrêterait le build pour rien.
 6. Non vérifiés : aucun rapport, ou commande en échec (`exit` non nul) sans flow rouge dans les
    rapports. Raison : les 10 dernières lignes du log. Aucun `.xml` dans `{report}` : la raison
    commence par « aucun rapport écrit : la commande a échoué avant les flows, ou son script
@@ -158,7 +160,9 @@ Verdict global, le plus fort l'emporte :
 }
 ```
 
-`a` et `b` pour un couple, `merge` pour une résolution.
+`a` et `b` pour un couple, `merge` pour une résolution. `date` : lue par
+`date '+%Y-%m-%d %H:%M'` à l'écriture du rapport, jamais déduite de la conversation, car elle
+date le verdict repris.
 
 Réponse dans le terminal :
 - verdict global et sa raison en une ligne, puis `head` court et plage

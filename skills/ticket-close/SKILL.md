@@ -31,7 +31,7 @@ Six formulaires (AskUserQuestion) jalonnent la clôture, plus celui de prise du 
 
 **Onglet** : dès la session trouvée (étape 0), avant tout formulaire, dans son propre appel, `<scripts>/herdr-tab.sh --branch "<branche>"`, avec le `branch:` de la session (FORMAT § « Nom court, onglet herdr et simulateur »). La première phase de la clôture passe la même branche : `session-phase.sh "<phase>" --branch "<branche>"`.
 
-**Phase** (FORMAT § « Phase dans la status line ») : au début des étapes 0 à 7, écris la phase de l'étape : `clôture : pause` (seulement si la pause a lieu), `clôture : état des lieux`, `clôture : revue`, `clôture : commentaires de code`, `clôture : message de clôture`, `clôture : commentaire au lecteur`, `clôture : audit`, `clôture : commits`, `clôture : clés retirées` (§ « Clés retirées », s'il a lieu), puis `clôture : paquet` (§ « Paquet partagé », s'il a lieu). Efface-la (`session-phase.sh --clear`) :
+**Phase** (FORMAT § « Phase dans la status line ») : au début des étapes 0 à 7, écris la phase de l'étape : `clôture : pause` (seulement si la pause a lieu), `clôture : état des lieux`, `clôture : revue`, `clôture : commentaires de code`, `clôture : message de clôture`, `clôture : commentaire au lecteur`, `clôture : audit`, `clôture : commits`, `clôture : termes du ticket` (§ « Termes du ticket », s'il a lieu), `clôture : clés retirées` (§ « Clés retirées », s'il a lieu), puis `clôture : paquet` (§ « Paquet partagé », s'il a lieu). Efface-la (`session-phase.sh --clear`) :
 - au début de l'étape 8, avant `ExitWorktree` : la fusion et le nettoyage suivent leurs formulaires, sans phase
 - à chaque arrêt avant l'étape 8, quelle qu'en soit la cause. Par exemple : commit de la pause refusé, écart de cohérence, formulaire refusé, « Corriger plus tard », « Annuler », arrêt demandé par l'utilisateur
 - quand « Corriger maintenant » rend la main pour corriger, avec ou sans lot « Revue de clôture » : la relance de la clôture réécrit la phase
@@ -272,9 +272,13 @@ echo "reader_comment=$reader_comment"
 
 Procédure de commit : FORMAT § « Commits ».
 
+### Termes du ticket
+
+Module `translations`, ticket seulement : le fichier `translations.rules` de la config a un § « Termes du ticket ». Sans ce §, section sautée. Claude lit ce § dans le fichier `translations.rules`, même déjà chargé ailleurs, puis le suit après les commits du formulaire 4 et avant § « Clés retirées » : les termes du ticket sont revus selon la version du ticket, sûre seulement à la clôture (ticket déplacé, version numérotée depuis). « Traductions » de `TICKET.md` se lit dans le parent du commit de clôture, qui a supprimé le fichier : `git show <hash>^:docs/tickets/<slug>/TICKET.md`. Chaque geste est montré, puis fait après accord. Un geste refusé ou en échec ne bloque pas la clôture : il va dans le récapitulatif de l'étape 9, avec sa raison.
+
 ### Clés retirées
 
-Module `translations`, ticket seulement : le fichier `translations.rules` de la config a un § « Clés retirées ». Sans ce §, section sautée. Claude lit ce § dans le fichier `translations.rules`, même déjà chargé ailleurs, puis le suit après les commits du formulaire 4 et avant l'intégration : les termes que le code de la branche ne lit plus sont marqués ou supprimés dans le service de traduction, chaque geste montré, puis fait après accord. Un geste refusé ou en échec ne bloque pas la clôture : il va dans le récapitulatif de l'étape 9, avec sa raison.
+Module `translations`, ticket seulement : le fichier `translations.rules` de la config a un § « Clés retirées ». Sans ce §, section sautée. Claude lit ce § dans le fichier `translations.rules`, même déjà chargé ailleurs, puis le suit après les commits du formulaire 4, après § « Termes du ticket », et avant l'intégration : les termes que le code de la branche ne lit plus sont marqués ou supprimés dans le service de traduction, chaque geste montré, puis fait après accord. Un geste refusé ou en échec ne bloque pas la clôture : il va dans le récapitulatif de l'étape 9, avec sa raison.
 
 ### Paquet partagé
 

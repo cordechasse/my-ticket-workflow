@@ -376,6 +376,10 @@ Message de clôture et commentaire au lecteur rédigés, puis audit
 4. Commits : commentaires de code, puis clôture qui supprime docs/tickets/slug/
   │
   ▼
+Module translations, § « Termes du ticket » de translations.rules : termes du
+ticket revus selon sa version, chaque geste après accord
+  │
+  ▼
 Module translations, § « Clés retirées » de translations.rules : termes que le
 code ne lit plus marqués ou supprimés, chaque geste après accord
   │
@@ -412,7 +416,7 @@ Le commentaire au lecteur commence par `# Statut`, de texte « En attente de liv
 | Revue | `/ticket-review` en mode clôture, sauf revue à jour : verdict, tableaux et rapport repris. Constats à corriger : lot « Revue de clôture » ajouté à `TICKET.md` |
 | Nettoyage | Worktree du ticket, branche locale, branche distante, dossiers de build (DerivedData MobileBuildMCP et Xcode retrouvés par `worktree-derived-data.sh`, workspace MobileBuildMCP du worktree, runs finis de `test-products`), rapport de revue (page privée et dossier de travail), chacun après accord. Simulateur dédié libéré, après accord : app staging désinstallée et retour au pool sous le nom `<modèle> · Pool disponible`, ou suppression si le pool a déjà `simulator.max_free` libres |
 | Tracker | Commentaire au lecteur (statut, puis livré, recette et traductions de chaque problème, demandes non livrées) au push, puis statut `a-livrer` en fusion directe. En pull request, commentaire seul : le ticket reste `en-cours` jusqu'au build staging |
-| Traductions | Module `translations`, si `translations.rules` a un § « Clés retirées » : termes que le code de la branche ne lit plus, marqués ou supprimés dans le service de traduction, chaque geste après accord |
+| Traductions | Module `translations`, si `translations.rules` a un § « Termes du ticket » : termes du ticket revus selon la version du ticket. Puis, s'il a un § « Clés retirées » : termes que le code de la branche ne lit plus, marqués ou supprimés dans le service de traduction. Chaque geste après accord |
 
 Arrêts : version du ticket incohérente avec la base de la branche (placeholder, version publiée entre-temps, branche partie de la mauvaise base), constats de la revue à corriger plus tard, working tree sale au moment de l'intégration, conflit de fusion, cible locale en avance sur origin.
 

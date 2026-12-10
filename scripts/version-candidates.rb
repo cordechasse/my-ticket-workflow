@@ -63,7 +63,7 @@ def ignored_path?(path)
 end
 
 def generated?(content)
-  GENERATED_HEADER.match?(content.lines.first(5).join)
+  GENERATED_HEADER.match?(content.each_line.first(5).join.scrub)
 end
 
 def trivial_line?(line)
@@ -144,7 +144,8 @@ owner_of = ->(sha) { owners[sha] || "direct #{sha[0, 9]}" }
 b_range = git("rev-list", "#{range_from}..#{head}").lines.map(&:strip).to_set
 
 # Contenu de chaque fichier à la pointe, vide pour un fichier supprimé. Il sert à reconnaître un
-# fichier généré, puis une ligne encore présente (type 2).
+# fichier généré, puis une ligne encore présente (type 2). Un fichier généré supprimé ou renommé
+# à la pointe n'a plus d'en-tête : ses lignes deviennent des candidats, que l'agent juge voulus.
 head_contents = Hash.new { |cache, path| cache[path] = git_optional("show", "#{head}:#{path}") || "" }
 ignored = ->(path) { ignored_path?(path) || generated?(head_contents[path]) }
 

@@ -59,6 +59,7 @@ Sujet : `$ARGUMENTS` sans la clé, sinon le titre du ticket. Avant toute questio
 - les modules, types et flux touchés
 - les docs existantes (`docs/`, README)
 - les tickets clos qui ont touché les mêmes fichiers (FORMAT § « Retrouver un ticket clos », ticket voisin) : lis leur message de clôture quand le sujet recoupe
+- l'Epic du ticket, s'il en a un (FORMAT § « Epic ») : le plan relu donne l'étape du ticket, les décisions qui la contraignent et les enfants clos voisins, dont le message de clôture se lit comme celui d'un ticket voisin. La description de l'enfant peut être plus ancienne que le plan : un écart entre les deux se pose en confirmation
 - les repos liés si le sujet en implique (demande leur chemin s'il est introuvable).
 
 Résultat présenté en 10 lignes au plus, avec un schéma ASCII du flux touché : il prépare « Contexte » de `TICKET.md`. Une réponse lue dans le code se pose en confirmation (« J'ai vu X, je pars de là ? »).

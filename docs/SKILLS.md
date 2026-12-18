@@ -146,7 +146,9 @@ Base en retard sur ses sources (releases inférieures, develop) ?
 Branche et worktree depuis origin/base, ticket en-cours
   │
   ▼
-Exploration du code et des tickets clos voisins
+Exploration du code et des tickets clos voisins. Enfant d'un Epic : plan relu,
+étape du ticket et décisions qui la contraignent, écart avec la description
+posé en confirmation
   │
   ▼
 Type Bug ?
@@ -330,7 +332,7 @@ develop │ build périmé │ ⚠️ 211k tokens             (hors session de t
 
 ### ticket-close
 
-**Rôle** : clôturer un ticket et l'intégrer. Il revoit d'abord le travail de la branche par `/ticket-review`, sauf si la revue est à jour. Puis il range ce qui doit survivre là où on le relira (pourquoi durable dans le code, synthèse dans le commit de clôture, explication au lecteur dans le tracker), supprime le dossier de travail, fusionne la branche sur sa base et nettoie.
+**Rôle** : clôturer un ticket et l'intégrer. Il revoit d'abord le travail de la branche par `/ticket-review`, sauf si la revue est à jour. Puis il range ce qui doit survivre là où on le relira (pourquoi durable dans le code, synthèse dans le commit de clôture, explication au lecteur dans le tracker), supprime le dossier de travail, fusionne la branche sur sa base et nettoie. Pour l'enfant d'un Epic, il prépare l'étape suivante du chantier : plan corrigé, enfants ouverts réévalués, enfant suivant proposé.
 
 **Quand** : quand le ticket est fini et testé. Il accepte de clôturer avec du reste à faire, qui part alors dans « Non fait ».
 
@@ -384,6 +386,11 @@ Module translations, § « Clés retirées » de translations.rules : termes que
 code ne lit plus marqués ou supprimés, chaque geste après accord
   │
   ▼
+Enfant d'un Epic : plan relu et corrigé, enfants ouverts réévalués (modifiés
+après accord), enfant suivant proposé tant que l'Epic a moins de 2 enfants
+ouverts (créé après accord), plan publié après accord s'il est un artefact
+  │
+  ▼
 Branche qui modifie le paquet : version publiée, puis tirée dans la branche
   │
   ▼
@@ -404,7 +411,7 @@ merge --no-ff dans la cible, là où elle est extraite (sinon worktree temporair
    libération du simulateur dédié
 ```
 
-Les numéros sont ceux des six formulaires de validation. Le dernier est à choix multiple : chaque action se coche à part. Au-delà de 4 cases, il pose deux questions, « Git » et « Nettoyage ». Le formulaire de prise du simulateur dédié n'a pas de numéro : il apparaît seulement quand le rejeu en a besoin. Les formulaires de la pause du début n'en ont pas non plus.
+Les numéros sont ceux des six formulaires de validation. Le dernier est à choix multiple : chaque action se coche à part. Au-delà de 4 cases, il pose deux questions, « Git » et « Nettoyage ». Le formulaire de prise du simulateur dédié n'a pas de numéro : il apparaît seulement quand le rejeu en a besoin. Les formulaires de la pause du début n'en ont pas non plus, ni les trois de l'étape suivante de l'Epic (enfants à modifier, enfant suivant, plan).
 
 Le commentaire au lecteur commence par `# Statut`, de texte « En attente de livraison », que le skill de build staging puis `/version-close` remplacent au fil des livraisons. Suit `# Évolutions/Corrections` : une section `##` par problème corrigé, avec ce qui est livré et sa recette, tirée des tests `(recette)` de `TICKET.md`. Une demande du ticket exclue, partielle ou absente a sa ligne sous `# Non livré`, à la fin. Il ne contient ni décisions, ni autre reste à faire, ni question : ces points vont dans le message de clôture.
 
@@ -415,7 +422,8 @@ Le commentaire au lecteur commence par `# Statut`, de texte « En attente de liv
 | Rejeu | Ticket `Bug`, module `maestro` : build de la branche et rejeu des flows de `docs/tickets/<slug>/maestro/` sur le simulateur dédié, pris dans le pool après accord s'il manque. Les flows disparaissent avec le dossier, sans copie dans `maestro/flows/` |
 | Revue | `/ticket-review` en mode clôture, sauf revue à jour : verdict, tableaux et rapport repris. Constats à corriger : lot « Revue de clôture » ajouté à `TICKET.md` |
 | Nettoyage | Worktree du ticket, branche locale, branche distante, dossiers de build (DerivedData MobileBuildMCP et Xcode retrouvés par `worktree-derived-data.sh`, workspace MobileBuildMCP du worktree, runs finis de `test-products`), rapport de revue (page privée et dossier de travail), chacun après accord. Simulateur dédié libéré, après accord : app staging désinstallée et retour au pool sous le nom `<modèle> · Pool disponible`, ou suppression si le pool a déjà `simulator.max_free` libres |
-| Tracker | Commentaire au lecteur (statut, puis livré, recette et traductions de chaque problème, demandes non livrées) au push, puis statut `a-livrer` en fusion directe. En pull request, commentaire seul : le ticket reste `en-cours` jusqu'au build staging |
+| Tracker | Commentaire au lecteur (statut, puis livré, recette et traductions de chaque problème, demandes non livrées) au push, puis statut `a-livrer` en fusion directe. En pull request, commentaire seul : le ticket reste `en-cours` jusqu'au build staging. Enfant d'un Epic : titre et description des enfants ouverts pas encore démarrés modifiés, enfant suivant créé avec l'Epic pour parent, sans branche ni changement de statut, chacun après accord |
+| Plan de l'Epic | Enfant d'un Epic, plan en artefact : corrections publiées par `edit_version` après accord. Plan sous une autre forme : corrections listées dans le récapitulatif, à reporter à la main |
 | Traductions | Module `translations`, si `translations.rules` a un § « Termes du ticket » : termes du ticket revus selon la version du ticket. Puis, s'il a un § « Clés retirées » : termes que le code de la branche ne lit plus, marqués ou supprimés dans le service de traduction. Chaque geste après accord |
 
 Arrêts : version du ticket incohérente avec la base de la branche (placeholder, version publiée entre-temps, branche partie de la mauvaise base), constats de la revue à corriger plus tard, working tree sale au moment de l'intégration, conflit de fusion, cible locale en avance sur origin.

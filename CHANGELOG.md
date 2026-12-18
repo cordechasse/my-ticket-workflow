@@ -8,6 +8,30 @@ Numéros au format `X.Y.Z`, fixés par la migration qu'une montée demande au pr
 
 Chaque version a un tag annoté `vX.Y.Z`. Montée de version : README § « Montée de version ».
 
+## 3.10.0 (2026-12-18)
+
+### Changements
+- `workflow/FORMAT.md` § « Epic » : un chantier long se découpe en un Epic et des tickets
+  enfants, un par étape, créés un ou deux à l'avance. Le plan du chantier est le premier lien
+  ou chemin sous `## Plan` de la description de l'Epic. § « Ticket » : l'enfant d'un Epic créé
+  par `ticket-close` peut partir au backlog, sans version.
+- Adaptateurs `tracker-jira` et `tracker-github` : § « Lire le parent » (Epic reconnu par le
+  niveau du parent sous Jira, toute issue parente sous GitHub), « Lister les enfants » et
+  « Modifier un ticket ». « Créer un ticket » accepte un parent.
+- `ticket-close` § « Étape suivante de l'Epic », ticket seulement, avant le formulaire 5 : lit
+  le parent et le plan, corrige le plan, réévalue les enfants ouverts pas encore démarrés,
+  propose l'enfant suivant (première étape sans enfant, tant que l'Epic a moins de 2 enfants
+  ouverts) et le crée après accord. Le plan modifié est republié après un « oui » quand c'est
+  un artefact. Phase `clôture : epic`. Refus ou échec : la clôture continue.
+- `ticket-start` § 5 « Exploration » : relit le plan de l'Epic d'un enfant, et note l'étape et
+  les décisions qui la contraignent dans « Contexte » de `TICKET.md`.
+- `docs/WORKFLOW.md` § 3 « Epic et tickets enfants », `docs/SKILLS.md` : entrées de
+  `ticket-close` et `ticket-start`.
+
+### Migration
+Aucune obligation. Pour profiter de l'étape, la description d'un Epic porte son plan sous un
+titre `## Plan`.
+
 ## 3.9.0 (2026-12-18)
 
 ### Changements

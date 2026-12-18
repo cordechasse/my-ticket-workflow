@@ -76,9 +76,22 @@ Une session est toujours reliée à un ticket du tracker (section `tracker` de l
   `tracker.types.story` est facultatif : sans lui, `Task` couvre aussi les fonctions nouvelles. Chaque type porte son nom dans le service (`tracker.types.<type>.name`) et le statut logique posé à son build staging (`tracker.types.<type>.build_state`, RULES § « Statuts »). Le type d'un ticket existant peut être faux : `ticket-start` le juge d'après le titre et la description, et propose de le changer en cas d'écart. Le type validé par l'utilisateur décide du préfixe de branche (`fix` pour un `Bug`, `feature` sinon) et de la reproduction sur simulateur (§ « Flows de reproduction »), même quand le tracker refuse le changement.
 - Lecteur : `tracker.reader`, `tracker.reader_profile`. Titre technique accepté, sans noms de types ni de fichiers.
 - Description courte : 2 à 5 lignes (objectif ou problème, périmètre en une phrase). Pour un crash, un paragraphe « Origine » (version, environnement, nombre d'occurrences si connu, lien du rapport de crash). Les détails techniques vont dans des commentaires séparés, hors de la description.
-- Assigné à l'utilisateur, rattaché à une seule version, la version du ticket (RULES § « Versions »), confirmée dans un formulaire. Seule exception : un `Bug` créé par le skill de triage du support peut partir au backlog, sans version, au choix de l'utilisateur ou faute de version non publiée.
+- Assigné à l'utilisateur, rattaché à une seule version, la version du ticket (RULES § « Versions »), confirmée dans un formulaire. Deux exceptions peuvent partir au backlog, sans version :
+  - un `Bug` créé par le skill de triage du support, au choix de l'utilisateur ou faute de version non publiée
+  - l'enfant d'un Epic créé par `ticket-close`, au choix de l'utilisateur : sa version se confirme à son démarrage (§ « Epic »).
 - Reporter : `tracker.reporter`, pour tout ticket créé par les skills. Clé absente : le tracker pose son défaut. Non bloquant : si le tracker le refuse, le ticket est créé sans, avec un avertissement.
 - Statuts et écritures dans le tracker : `.claude/workflow/RULES.md` § « Statuts ». Cycle complet : `docs/WORKFLOW.md`.
+
+### Epic
+
+Un chantier long se découpe en un Epic et des tickets enfants, un par étape. Les enfants se créent au fil du chantier, un ou deux à l'avance au plus : un enfant créé trop tôt ne tient pas compte des ajustements des étapes précédentes. L'Epic n'a ni branche, ni code, ni session.
+
+- Epic : le parent d'un ticket, reconnu par l'adaptateur § « Lire le parent ». Un ticket sans parent, ou dont le parent n'est pas un Epic, n'a pas d'Epic.
+- Enfants : adaptateur § « Lister les enfants », avec le statut et la version de chacun.
+- Plan du chantier : le premier lien ou chemin sous le titre `## Plan` de la description de l'Epic. Ordre des étapes et décisions du chantier y vivent, hors du tracker.
+- Lecture du plan, selon sa forme : lien d'artefact par l'outil d'artefact (`read_artifact`), autre URL par une lecture web, chemin du dépôt par `Read`. Sans titre `## Plan`, ou plan illisible : une ligne le dit, et l'étape continue sans le plan.
+
+Deux skills l'utilisent : `ticket-start` § 5 relit le plan avant d'analyser un enfant, et `ticket-close` § « Étape suivante de l'Epic » corrige le plan, réévalue les enfants ouverts et propose l'enfant suivant.
 
 ### Branche
 

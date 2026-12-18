@@ -8,6 +8,24 @@ Numéros au format `X.Y.Z`, fixés par la migration qu'une montée demande au pr
 
 Chaque version a un tag annoté `vX.Y.Z`. Montée de version : README § « Montée de version ».
 
+## 3.9.0 (2026-12-18)
+
+### Changements
+- Style `Sections` § « Réponse codée » : l'utilisateur peut répondre aux questions en texte par
+  un code d'une ligne (`ABRo`), un caractère par question. `a`-`k` option, `r` recommandation,
+  `o`/`n` oui ou non, `l` (`later`) reporter, `w` ou `?` (`what`) réexpliquer, sans distinction
+  de casse, commentaire `<n>: <texte>`.
+  Claude écrit `Lu : …` en tête de sa réponse, et repose les questions d'un code faux sans
+  agir. Le code est facultatif, et les formulaires restent hors du code.
+- Style `Sections` § « Questions » : une question oui ou non n'a plus d'options, `(o/n)` à la
+  fin du titre. § « Suite » : ligne `Reportée : …` hors session de ticket. Exemple avec une
+  question oui ou non.
+- `workflow/FORMAT.md` § « Conduite de session », point « Questions » : une question reportée
+  s'écrit dans « Questions ouvertes » du Statut.
+
+### Migration
+Aucune obligation. Le style se relit au démarrage d'une session.
+
 ## 3.8.0 (2026-12-10)
 
 ### Changements

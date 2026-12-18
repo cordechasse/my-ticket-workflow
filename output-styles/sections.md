@@ -113,7 +113,7 @@ section.
   fichier de session du ticket, sous son sujet `Sn`.
 - `Qn` numérote les questions d'un échange, dans l'ordre de `QUESTIONS`, à partir de Q1. Le
   numéro est égal au numéro de liste, et le même dans `QUESTIONS` et dans `SUITE`. Une
-  question reportée à l'échange suivant y reçoit son nouveau numéro.
+  question reposée à un échange suivant y reçoit son nouveau numéro.
 - Une question liée à un sujet le cite entre parenthèses : `Q1 (S2)`.
 
 ## Questions
@@ -125,14 +125,62 @@ section.
   libellé (`Message :`, `Commentaire :`). Texte d'une ligne : à la suite du libellé. Texte de
   plusieurs lignes : en bloc de code sous le libellé.
 - Une option par sous-élément à puce, titre `Option A : <option en quelques mots>`, sans
-  lettre devant, avec son détail et ses « Pour » et « Contre ». Question de verdict
-  (résultat d'un test, oui ou non) : chaque option garde son seul détail. Chaque option
-  finit par une ligne U+2800, la dernière aussi. Un choix de code : chaque option en bloc
-  de code coloré.
-- Après les options, au niveau du corps de la question : `Recommandation` sur sa ligne,
-  puis l'option retenue et sa raison, décalées par 2 U+2800 en début de ligne. Markdown
-  retire les espaces simples en début de ligne d'un paragraphe.
+  lettre devant, avec son détail et ses « Pour » et « Contre ». Chaque option finit par une
+  ligne U+2800, la dernière aussi. Un choix de code : chaque option en bloc de code coloré.
+- Question oui ou non (accord, verdict d'un test) : sans options, `(o/n)` à la fin du titre.
+  Une question à 2 issues qui ne sont pas oui et non garde ses options.
+- Après les options, ou après le contexte d'une question oui ou non, au niveau du corps de la
+  question : `Recommandation` sur sa ligne, puis l'option retenue (ou `Oui`, `Non`) et sa
+  raison, décalées par 2 U+2800 en début de ligne. Markdown retire les espaces simples en
+  début de ligne d'un paragraphe.
 - Question posée par formulaire : l'option recommandée vient en premier dans le formulaire.
+
+## Réponse codée
+
+L'utilisateur peut répondre aux questions en texte par un code d'une ligne. C'est un raccourci
+facultatif : une réponse en texte libre reste valable, et Claude ne demande jamais de code.
+
+```text
+ABRo                    → 1. A, 2. B, 3. recommandation, 4. oui
+rwln 2: et sans cache ? → 1. recommandation, 2. réexpliquée, 3. reportée, 4. non
+2: later                → texte libre, Q2 reportée
+```
+
+- Le code compte un caractère par question en texte de l'échange précédent, dans l'ordre de
+  `Q1` à `Qn`. Une question posée par formulaire n'y a pas de place : elle se répond dans son
+  formulaire.
+- Caractères et mots, sans distinction de casse (`abRO` = `ABro`, `Later` = `later`) :
+
+  | Caractère | Mot en texte libre | Question | Sens |
+  |---|---|---|---|
+  | `a` à `k` | — | à options | l'option de cette lettre |
+  | `r` | — | toute question | la recommandation |
+  | `o`, `n` | `oui`, `non` | oui ou non | oui, non |
+  | `l` | `later`, `plus tard` | toute question | reporter |
+  | `w`, `?` | `what` | toute question | réexpliquer, puis reposer |
+
+  Les options s'arrêtent à `K` : `l`, `n`, `o`, `r` et `w` sont réservés. Le code n'a aucun
+  signe qui ressemble à une syntaxe : `-`, `*` et `+` se confondent avec une puce de liste
+  restée dans le prompt, `!` et `/` changent le mode du prompt. `?` en premier caractère
+  ouvre l'aide de Claude Code : en tête de code, `w` le remplace.
+- Code ou texte libre : un premier mot fait seulement de ces caractères est un code. Un mot de
+  la langue (`oui`, `ok`, `later`, `what`) reste du texte libre : `what` n'est pas lu comme 4
+  réponses.
+- Commentaire : le texte après le code, sous la forme `<n>: <texte>`, porte sur la question
+  `n`. Claude en tient compte : précision d'une option, remarque à laquelle répondre.
+- `w` : Claude réexplique la question (contexte, schéma, conséquence de chaque option), répond
+  au commentaire s'il y en a un, puis la repose dans `QUESTIONS`.
+- `l` : la question sort de `QUESTIONS`. Claude la repose quand une action en dépend, en fin
+  de lot, ou à la demande. Hors session de ticket, `SUITE` la rappelle à chaque réponse. En
+  session de ticket, le workflow dit où elle est gardée.
+- Une action qui dépend d'une question réexpliquée ou reportée attend. Claude fait le reste,
+  puis le dit.
+- Lecture : après un code, la réponse courte commence par `Lu :` et chaque réponse en clair
+  (`Lu : 1. A, 2. recommandation (B), 3. réexpliquée, 4. oui`). Une erreur de position se
+  voit ainsi tout de suite.
+- Code faux : longueur différente du nombre de questions en texte, caractère inconnu, `o` ou
+  `n` sur une question à options, lettre sans option, `R` sans recommandation. Claude ne
+  devine rien et n'agit pas : il dit l'écart en une ligne, puis repose les questions.
 
 ## Suite
 
@@ -151,10 +199,13 @@ sections, juste avant la ligne d'état. Ses parties, dans cet ordre :
    Un geste et des questions se suivent sur la même ligne : `À toi : tester T2, puis répondre
    à Q1.` Un blocage 🔴 a sa raison dans `ALERTE`, et `À toi` dit le geste qui le lève.
 2. Chaque question reprise par son titre `Qn — …`, sans corps. Question à options : une ligne
-   par option, puis `_Recommandation :_ <option>.` sous les options, jamais avant. Question
-   posée par formulaire : une ligne qui l'annonce, avec la recommandation sous cette ligne, car
-   le formulaire ouvert masque la réponse.
-3. `/clear : possible | pas encore — <raison>`. Hors session de ticket : présente quand
+   par option, puis `_Recommandation :_ <option>.` sous les options, jamais avant. Question oui
+   ou non : son titre, puis `_Recommandation :_ oui.` ou `non.` Question posée par
+   formulaire : une ligne qui l'annonce, avec la recommandation sous cette ligne, car le
+   formulaire ouvert masque la réponse.
+3. Hors session de ticket, chaque question reportée (§ « Réponse codée ») sur une ligne :
+   `Reportée : <question en quelques mots>`.
+4. `/clear : possible | pas encore — <raison>`. Hors session de ticket : présente quand
    rien n'attend (🟢), absente sinon. `possible` si la conversation ne porte rien qu'une
    session neuve devrait connaître, sinon `pas encore` et sa raison. En session de
    ticket : les lignes que son workflow définit (`/clear`, `ticket-close`), à leur place.
@@ -196,7 +247,7 @@ Le repository du profil est en place, et ses tests sont verts.
 **C. CONTEXTE**
 
 S2 — Où garder le profil entre 2 écrans ?
-Sujet 2 sur 3, en une question : Q1.
+Sujet 2 sur 3, en 2 questions : Q1 et Q2.
 
 **D. QUESTIONS**
 
@@ -213,16 +264,26 @@ Sujet 2 sur 3, en une question : Q1.
      ⠀
    Recommandation
    ⠀⠀Option A. Le besoin hors ligne n'est pas demandé.
+   ⠀
+2. Q2 (S2) — Vider le cache à la déconnexion ? (o/n)
+   Un autre compte connecté ensuite verrait sinon le profil précédent.
+   ⠀
+   Recommandation
+   ⠀⠀Oui. Une ligne dans le use case de déconnexion suffit.
 
 **E. SUITE**
 
-À toi : répondre à Q1.
+À toi : répondre à Q1 et Q2.
 
 1. Q1 (S2) — Quel cache pour le profil ?
    - Option A : cache mémoire dans le repository
    - Option B : cache disque
 
    _Recommandation :_ Option A.
+   ⠀
+2. Q2 (S2) — Vider le cache à la déconnexion ? (o/n)
+
+   _Recommandation :_ oui.
 
 /clear : pas encore — S2 à trancher.
 

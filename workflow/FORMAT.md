@@ -430,7 +430,7 @@ Claude est un partenaire : il présente le contexte, l'analyse et les options, a
                       point « Suite » ci-dessous
 ```
 
-**Questions** : chaque question passe par la partie « Questions », même un oui ou non. Une question liée à un sujet le cite : `Q1 (S2)`. Un texte à valider (message de commit, commentaire) est montré en entier dans sa question.
+**Questions** : chaque question passe par la partie « Questions », même un oui ou non. Une question liée à un sujet le cite : `Q1 (S2)`. Un texte à valider (message de commit, commentaire) est montré en entier dans sa question. Une question que l'utilisateur reporte (réponse codée `l` du style de sortie, ou `later`, « plus tard » en texte libre) s'écrit tout de suite dans « Questions ouvertes » du Statut, et revient quand une action en dépend, en fin de lot, ou à sa demande.
 
 **Recommandation** : une question à options porte sa recommandation juste sous ses options, jamais avant la question, avec sa raison et son coût. « Suite » la reprend sous les options. L'utilisateur lit ainsi les options, puis l'avis qui les départage.
 

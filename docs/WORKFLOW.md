@@ -218,6 +218,30 @@ Branche créée, ticket en-cours
 
 À l'intégration, `/ticket-close` recalcule la base de la branche et vérifie qu'elle porte toujours la version du ticket : la version du ticket a pu changer, ou la version être publiée entre-temps. Au démarrage et à chaque reprise, la release est d'abord comparée à ses sources (releases inférieures, `develop`), puis la branche à la release : chaque retard donne une fusion proposée, jamais imposée. Déroulé complet : [`SKILLS.md`](SKILLS.md).
 
+### Epic et tickets enfants
+
+Un chantier long se découpe en un Epic et des tickets enfants, un par étape. L'Epic n'a ni branche, ni code, ni session. Le plan du chantier (ordre des étapes, décisions) vit hors du tracker : le premier lien ou chemin sous le titre `## Plan` de la description de l'Epic. Les enfants se créent un ou deux à l'avance au plus, pour tenir compte des ajustements des étapes précédentes.
+
+```text
+Epic APP-100  ── ## Plan ──▶ artefact, page web ou fichier du dépôt
+  ├── APP-101  étape 1   fait
+  ├── APP-102  étape 2   en-cours   ── /ticket-start : plan relu
+  └── APP-103  étape 3   ouvert     ── créé par la clôture de APP-101
+
+/ticket-close APP-102
+  1. corrections du plan (étape faite, Non fait, Décisions)
+  2. enfants ouverts réévalués : APP-103 modifié après accord
+  3. étape suivante : la 4, si l'Epic a moins de 2 enfants ouverts
+  4. enfant créé après accord, version ou backlog, sans branche
+  5. plan publié après accord (artefact), sinon liste à reporter
+```
+
+- `/ticket-start` d'un enfant relit le plan : étape du ticket, décisions qui la contraignent, enfants clos voisins. Un écart entre la description de l'enfant et le plan se pose en confirmation.
+- `/ticket-close` d'un enfant passe l'étape suivante après le commit de clôture, quel que soit le mode d'intégration choisi. Un enfant démarré, inutile ou à fusionner est signalé, jamais modifié ni fermé. Refus ou échec : une ligne dans le récapitulatif, la clôture continue.
+- Un ticket sans parent, ou dont le parent n'est pas un Epic, et une chore n'ont pas cette étape.
+
+Règle complète : [`FORMAT.md`](../.claude/workflow/FORMAT.md) § « Epic ». Gestes du tracker : adaptateur `tracker-<tracker.provider>`, § « Lire le parent », « Lister les enfants », « Créer un ticket », « Modifier un ticket ».
+
 ## 4. Règles de version
 
 | Notion | Définition |

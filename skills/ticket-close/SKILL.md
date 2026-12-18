@@ -1,6 +1,6 @@
 ---
 name: ticket-close
-description: Clôture un ticket ou une chore. Rejeu des flows Maestro de reproduction d'un bug, revue avant clôture par ticket-review si elle n'est pas à jour (agents, build, conformité à la demande du ticket et à ses commentaires), pourquoi durable en commentaires de code, synthèse dans le commit qui supprime docs/tickets/<slug>/, commentaire au lecteur validé, enfant suivant proposé et plan corrigé pour l'enfant d'un Epic, fusion --no-ff sur la base contrôlée avec la version du ticket, push avec passage au statut à livrer, suppression du worktree, des branches, du simulateur dédié et du rapport de revue.
+description: Clôture un ticket ou une chore. Rejeu des flows Maestro de reproduction d'un bug, revue avant clôture par ticket-review si elle n'est pas à jour (agents, build, conformité à la demande du ticket et à ses commentaires), pourquoi durable en commentaires de code, synthèse dans le commit qui supprime docs/tickets/<slug>/, commentaire au lecteur validé, enfants suivants proposés quand leurs étapes attendues sont faites et plan corrigé pour l'enfant d'un Epic, fusion --no-ff sur la base contrôlée avec la version du ticket, push avec passage au statut à livrer, suppression du worktree, des branches, du simulateur dédié et du rapport de revue.
 argument-hint: "[session]"
 disable-model-invocation: true
 effort: high
@@ -294,16 +294,17 @@ Ticket seulement, après les commits du formulaire 4 et § « Clés retirées »
    - Enfant pas encore démarré, avec un écart : titre et description proposés en entier dans la réponse, au format de FORMAT § « Ticket », avec ce qui change et sa raison. Puis **formulaire des enfants** (choix multiple) : les enfants à modifier. Accord : adaptateur § « Modifier un ticket », pour chacun.
    - Enfant démarré (`en-cours`) : écart signalé en une ligne, rien n'est écrit. Sa session le traite.
    - Enfant devenu inutile, ou à fusionner avec un autre : signalé en une ligne, avec sa raison. La clôture ne le ferme pas.
+   - Enfant créé alors qu'une étape qu'il attend n'est pas faite (FORMAT § « Epic ») : signalé en une ligne, avec cette étape. Rien n'est écrit.
    - Aucun écart : une ligne le dit.
-5. **Étape suivante** : la première étape du plan corrigé sans enfant, après celle du ticket clos. L'étape du ticket se reconnaît à sa clé dans le plan, sinon à son titre.
-   - L'Epic a déjà 2 enfants ouverts ou plus : leurs clés et leurs statuts sont signalés, rien n'est créé (FORMAT § « Epic », un ou deux enfants à l'avance). Le point 8 a lieu quand même.
-   - Aucune étape sans enfant après celle du ticket clos : une ligne le dit, rien n'est créé.
-   - Sans plan : l'étape suivante se déduit des enfants et de « Non fait / reporté ». La proposition le dit.
-6. **Formulaire de l'enfant** : le brouillon entier dans la réponse, au format de FORMAT § « Ticket » (titre, type jugé, description courte), avec la clé de l'Epic comme parent. Le formulaire a deux questions :
-   - l'enfant : le créer (recommandé), ne pas le créer. Une retouche passe par « Other » : brouillon remontré en entier, puis formulaire reposé
-   - sa version (RULES § « Confirmation des numéros ») : la version du ticket clos en premier si elle n'est pas publiée, puis les autres versions non publiées (RULES § « Lire l'état »), puis le backlog (FORMAT § « Ticket », exception de l'enfant d'un Epic).
-7. **Création** : adaptateur § « Créer un ticket », avec le parent, puis son contrôle. Ni branche, ni worktree, ni changement de statut : `ticket-start` démarrera l'enfant.
-8. **Publication du plan** : corrections du point 3, plus la clé de l'enfant créé au point 7.
+5. **Étapes suivantes** : les étapes du plan corrigé sans enfant dont toutes les étapes attendues sont faites, le ticket clos compté comme fait (FORMAT § « Epic »). L'étape du ticket se reconnaît à sa clé dans le plan, sinon à son titre. Une étape qui a déjà un enfant est sautée, ouvert ou non, sauf une étape à plusieurs tickets sans enfant ouvert, que le plan ne marque pas finie (FORMAT § « Epic »).
+   - Aucune étape sans enfant dans le plan : une ligne le dit, rien n'est créé. Le point 8 a lieu quand même.
+   - Des étapes sans enfant, aucune libre : une ligne nomme la prochaine et l'étape attendue qui n'est pas faite, rien n'est créé. Le point 8 a lieu quand même.
+   - Sans plan : une seule étape, déduite des enfants et de « Non fait / reporté ». La proposition le dit.
+6. **Formulaire des enfants suivants** : chaque brouillon entier dans la réponse, au format de FORMAT § « Ticket » (titre, type jugé, description courte), avec la clé de l'Epic comme parent, et les étapes attendues de son étape. Le formulaire a deux questions :
+   - les enfants : une étape libre, le créer (recommandé) ou ne pas le créer. Plusieurs étapes libres, choix multiple, une case par enfant, toutes recommandées. Une retouche passe par « Other » : brouillons remontrés en entier, puis formulaire reposé
+   - leur version (RULES § « Confirmation des numéros »), commune aux enfants cochés : la version du ticket clos en premier si elle n'est pas publiée, puis les autres versions non publiées (RULES § « Lire l'état »), puis le backlog (FORMAT § « Ticket », exception de l'enfant d'un Epic).
+7. **Création** : adaptateur § « Créer un ticket » pour chaque enfant coché, avec le parent, puis son contrôle. Ni branche, ni worktree, ni changement de statut : `ticket-start` démarrera chaque enfant.
+8. **Publication du plan** : corrections du point 3, plus la clé de chaque enfant créé au point 7.
    - Plan en artefact que l'utilisateur peut modifier : chaque modification montrée dans la réponse (texte actuel, texte nouveau), puis **formulaire du plan** (publier, ne pas publier). Accord : `read_artifact` pour la version courante, puis `edit_version` avec cette version comme `base_version`.
    - Autre forme (page web, fichier du dépôt) : liste seule, dans le récapitulatif de l'étape 9.
 
@@ -403,7 +404,7 @@ Dans cet ordre, pour chaque choix retenu :
 
 ## 9. Fin
 
-Récapitulatif : commits, fusion (sha), push, écritures dans le tracker, ce qui a été supprimé et ce qui reste. Enfant d'un Epic (§ « Étape suivante de l'Epic ») : les enfants ouverts modifiés et les écarts signalés, l'enfant créé avec sa clé ou la raison de son absence, puis les corrections du plan, publiées ou à reporter à la main.
+Récapitulatif : commits, fusion (sha), push, écritures dans le tracker, ce qui a été supprimé et ce qui reste. Enfant d'un Epic (§ « Étape suivante de l'Epic ») : les enfants ouverts modifiés et les écarts signalés, les enfants créés avec leur clé, ou la raison de leur absence (étape attendue pas faite), puis les corrections du plan, publiées ou à reporter à la main.
 
 ## Clôture sans correctif
 

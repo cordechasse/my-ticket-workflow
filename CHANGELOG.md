@@ -8,6 +8,27 @@ Numéros au format `X.Y.Z`, fixés par la migration qu'une montée demande au pr
 
 Chaque version a un tag annoté `vX.Y.Z`. Montée de version : README § « Montée de version ».
 
+## 3.11.0 (2026-12-18)
+
+### Changements
+- `workflow/FORMAT.md` § « Epic » : un enfant se crée seulement quand toutes les étapes qu'il
+  attend sont faites, et plusieurs enfants ensemble seulement s'ils peuvent avancer en
+  parallèle. La règle « un ou deux à l'avance » disparaît, sans plafond d'enfants ouverts. Le
+  plan écrit ce que chaque étape attend (« attend : étapes 2 et 3 »). Sans mention, une étape
+  attend la précédente. Étape faite : son enfant est au statut `a-livrer`, `dans-un-build` ou
+  `fait`, et le ticket clos compte comme fait. Sans plan : une seule étape à la fois. Étape à
+  plusieurs tickets : un enfant à la fois, sauf si le plan détaille ses tickets.
+- `ticket-close` § « Étape suivante de l'Epic » : le point 4 signale un enfant créé avant une
+  étape qu'il attend. Le point 5 retient toutes les étapes libres, et nomme l'étape qui bloque
+  quand aucune ne l'est. Le formulaire du point 6 propose un enfant par étape libre (choix
+  multiple), avec une version commune, et le point 7 les crée.
+- `docs/WORKFLOW.md` § 3 « Epic et tickets enfants » et `docs/SKILLS.md` : règle et schéma
+  alignés.
+
+### Migration
+Aucune obligation. Pour qu'un chantier avance en parallèle, son plan écrit ce que chaque étape
+attend.
+
 ## 3.10.0 (2026-12-18)
 
 ### Changements

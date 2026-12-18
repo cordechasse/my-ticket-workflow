@@ -23,6 +23,16 @@ MCP GitHub, lecture de l'issue par son numéro.
 - Statut : issue fermée, statut logique `fait`. Issue ouverte : la clé de `tracker.states` dont le `name` est égal à un label de l'issue. Aucune clé égale : statut initial.
 - Version du ticket : `milestone.title` et `milestone.number`. Description d'une version POC : `milestone.description`.
 
+## Lire le parent
+
+MCP GitHub, `issue_read` avec la méthode `get_parent`. Aucune issue rendue : aucun parent. GitHub n'a pas de niveau de hiérarchie : toute issue parente est un Epic.
+
+Plan de l'Epic : le corps de l'issue parente (FORMAT § « Epic »).
+
+## Lister les enfants
+
+MCP GitHub, `issue_read` de l'Epic avec la méthode `get_sub_issues`. Statut, type et version de chaque enfant : § « Lire un ticket ».
+
 ## Lire les commentaires
 
 MCP GitHub, commentaires de l'issue, du plus ancien au plus récent. Chaque commentaire porte son `id`, utile à § « Remplacer la ligne de statut ».
@@ -43,8 +53,9 @@ MCP GitHub, création d'une issue dans `tracker.project`, description en Markdow
 - type : label `tracker.types.<type>.name` du type validé (`bug`, `task` ou `story`)
 - assigné : l'utilisateur
 - version : `milestone` = numéro du milestone, un seul. Ticket au backlog : champ absent.
+- parent, pour l'enfant d'un Epic : après la création, `sub_issue_write` avec la méthode `add`, `issue_number` = numéro de l'Epic, `sub_issue_id` = `id` de l'issue créée (pas son numéro). Échec : l'issue reste créée sans parent, avec un avertissement.
 
-Contrôle : § « Lire un ticket ».
+Contrôle : § « Lire un ticket », et § « Lire le parent » pour un enfant.
 
 Changer le type d'un ticket existant : MCP GitHub, mise à jour des labels de l'issue, le label de l'ancien type retiré, celui du nouveau ajouté. Les autres labels restent.
 

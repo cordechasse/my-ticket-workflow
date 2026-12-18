@@ -18,6 +18,17 @@ MCP Atlassian, site `tracker.site`, projet `tracker.project`. Le `cloudId` se li
 - Statut : `status.name`. Son statut logique (RULES § « Statuts ») est la clé de `tracker.states` dont le `name` est égal. Aucune clé égale : statut initial.
 - Version du ticket : `fixVersions[].name` et `fixVersions[].id`. Description d'une version POC : `fixVersions[].description`.
 
+## Lire le parent
+
+1. § « Lire un ticket » : `parent.key`. Champ absent : aucun parent. La vue `compact` omet ce champ.
+2. `getJiraIssue` du parent, vue `full` : c'est un Epic si `issuetype.hierarchyLevel` vaut 1. Un ticket standard vaut 0, un sous-ticket -1. Le résumé du parent lu au point 1 n'a pas ce niveau.
+
+Plan de l'Epic : sa description, lue au point 2 (FORMAT § « Epic »).
+
+## Lister les enfants
+
+`searchJiraIssuesUsingJql`, JQL `project = <tracker.project> AND parent = <clé de l'Epic> ORDER BY created ASC`, vue `evidence`, champs `summary`, `status`, `issuetype`, `fixVersions`. Statut logique et type de chaque enfant : § « Lire un ticket ».
+
 ## Lire les commentaires
 
 `listJiraIssueComments` (via `discover` si besoin), du plus ancien au plus récent. Pour un corps à réécrire (§ « Remplacer la ligne de statut ») : `responseContentFormat: "html"`.
@@ -39,8 +50,9 @@ MCP Atlassian, site `tracker.site`, projet `tracker.project`. Le `cloudId` se li
 - assigné : l'utilisateur
 - reporter : `additional_fields.reporter` = `{"accountId": "<tracker.reporter>"}`. Jira le refuse (compte introuvable, inactif, champ non modifiable) : création sans reporter, avec un avertissement
 - version : `additional_fields.fixVersions` = `[{"id": "<id>"}]`, une seule version. Ticket au backlog : champ absent.
+- parent, pour l'enfant d'un Epic : `parent` = clé de l'Epic.
 
-Contrôle : § « Lire un ticket ».
+Contrôle : § « Lire un ticket », et § « Lire le parent » pour un enfant.
 
 Changer le type d'un ticket existant : `editJiraIssue` sur `issuetype`. Refus de Jira (workflow, schéma de types) : l'utilisateur change le type à la main, et le type validé par l'utilisateur reste celui de la session (FORMAT § « Ticket »).
 

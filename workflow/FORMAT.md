@@ -84,14 +84,19 @@ Une session est toujours reliée à un ticket du tracker (section `tracker` de l
 
 ### Epic
 
-Un chantier long se découpe en un Epic et des tickets enfants, un par étape. Les enfants se créent au fil du chantier, un ou deux à l'avance au plus : un enfant créé trop tôt ne tient pas compte des ajustements des étapes précédentes. L'Epic n'a ni branche, ni code, ni session.
+Un chantier long se découpe en un Epic et des tickets enfants, un par étape. L'Epic n'a ni branche, ni code, ni session.
+
+Un enfant se crée seulement quand toutes les étapes qu'il attend sont faites : un enfant créé plus tôt ne tient pas compte des ajustements de ces étapes. Plusieurs enfants se créent ensemble seulement s'ils peuvent avancer en parallèle, c'est-à-dire si aucun n'attend un autre.
 
 - Epic : le parent d'un ticket, reconnu par l'adaptateur § « Lire le parent ». Un ticket sans parent, ou dont le parent n'est pas un Epic, n'a pas d'Epic.
 - Enfants : adaptateur § « Lister les enfants », avec le statut et la version de chacun.
-- Plan du chantier : le premier lien ou chemin sous le titre `## Plan` de la description de l'Epic. Ordre des étapes et décisions du chantier y vivent, hors du tracker.
+- Plan du chantier : le premier lien ou chemin sous le titre `## Plan` de la description de l'Epic. Ordre des étapes, étapes attendues et décisions du chantier y vivent, hors du tracker.
 - Lecture du plan, selon sa forme : lien d'artefact par l'outil d'artefact (`read_artifact`), autre URL par une lecture web, chemin du dépôt par `Read`. Sans titre `## Plan`, ou plan illisible : une ligne le dit, et l'étape continue sans le plan.
+- Étapes attendues : le plan les écrit pour chaque étape (« attend : étapes 2 et 3 », « attend : rien »). Sans mention, une étape attend celle qui la précède dans le plan. Claude ne déduit jamais seul qu'une étape peut avancer en parallèle.
+- Étape faite : son enfant n'est plus ouvert, c'est-à-dire au statut `a-livrer`, `dans-un-build` ou `fait` (RULES § « Statuts »). À sa clôture, le ticket clos compte comme fait.
+- Sans plan : une seule étape à la fois, déduite des enfants et de ce qui reste à faire.
 
-Deux skills l'utilisent : `ticket-start` § 5 relit le plan avant d'analyser un enfant, et `ticket-close` § « Étape suivante de l'Epic » corrige le plan, réévalue les enfants ouverts et propose l'enfant suivant.
+Deux skills l'utilisent : `ticket-start` § 5 relit le plan avant d'analyser un enfant, et `ticket-close` § « Étape suivante de l'Epic » corrige le plan, réévalue les enfants ouverts et propose les enfants suivants.
 
 ### Branche
 

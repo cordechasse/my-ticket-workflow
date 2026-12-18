@@ -220,19 +220,21 @@ Branche créée, ticket en-cours
 
 ### Epic et tickets enfants
 
-Un chantier long se découpe en un Epic et des tickets enfants, un par étape. L'Epic n'a ni branche, ni code, ni session. Le plan du chantier (ordre des étapes, décisions) vit hors du tracker : le premier lien ou chemin sous le titre `## Plan` de la description de l'Epic. Les enfants se créent un ou deux à l'avance au plus, pour tenir compte des ajustements des étapes précédentes.
+Un chantier long se découpe en un Epic et des tickets enfants, un par étape. L'Epic n'a ni branche, ni code, ni session. Le plan du chantier (ordre des étapes, décisions) vit hors du tracker : le premier lien ou chemin sous le titre `## Plan` de la description de l'Epic. Un enfant se crée seulement quand les étapes qu'il attend sont faites, pour tenir compte de leurs ajustements. Plusieurs enfants se créent ensemble seulement s'ils peuvent avancer en parallèle. Le plan écrit ce que chaque étape attend. Sans mention, une étape attend la précédente.
 
 ```text
 Epic APP-100  ── ## Plan ──▶ artefact, page web ou fichier du dépôt
-  ├── APP-101  étape 1   fait
-  ├── APP-102  étape 2   en-cours   ── /ticket-start : plan relu
-  └── APP-103  étape 3   ouvert     ── créé par la clôture de APP-101
+  ├── APP-101  étape 1                     fait
+  ├── APP-102  étape 2   attend : 1        en-cours   ── /ticket-start : plan relu
+  ├── APP-103  étape 3   attend : 1        en-cours   ── en parallèle de APP-102
+  │            étape 4   attend : 2
+  │            étape 5   attend : 2 et 3
 
 /ticket-close APP-102
   1. corrections du plan (étape faite, Non fait, Décisions)
   2. enfants ouverts réévalués : APP-103 modifié après accord
-  3. étape suivante : la 4, si l'Epic a moins de 2 enfants ouverts
-  4. enfant créé après accord, version ou backlog, sans branche
+  3. étapes suivantes : la 4 est libre, la 5 attend encore APP-103
+  4. enfant de l'étape 4 créé après accord, version ou backlog, sans branche
   5. plan publié après accord (artefact), sinon liste à reporter
 ```
 

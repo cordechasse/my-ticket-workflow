@@ -282,7 +282,7 @@ Module `translations`, ticket seulement : le fichier `translations.rules` de la 
 
 ### Étape suivante de l'Epic
 
-Ticket seulement, après les commits du formulaire 4 et § « Clés retirées », avant § « Paquet partagé ». Le message de clôture est commité, et l'étape passe quel que soit le choix du formulaire 5. Convention du chantier : FORMAT § « Epic ».
+Ticket seulement, après les commits du formulaire 4 et § « Clés retirées », avant § « Paquet partagé ». Le message de clôture est commité. L'étape passe avant le formulaire 5 : le mode d'intégration choisi ensuite, « Pas maintenant » compris, ne la change pas. Convention du chantier : FORMAT § « Epic ».
 
 1. **Parent** : adaptateur § « Lire le parent ». Aucun parent, ou parent qui n'est pas un Epic : section sautée, sans message ni phase. Epic trouvé : phase `clôture : epic`.
 2. **Lecture** :

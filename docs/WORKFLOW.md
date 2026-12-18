@@ -237,7 +237,7 @@ Epic APP-100  ── ## Plan ──▶ artefact, page web ou fichier du dépôt
 ```
 
 - `/ticket-start` d'un enfant relit le plan : étape du ticket, décisions qui la contraignent, enfants clos voisins. Un écart entre la description de l'enfant et le plan se pose en confirmation.
-- `/ticket-close` d'un enfant passe l'étape suivante après le commit de clôture, quel que soit le mode d'intégration choisi. Un enfant démarré, inutile ou à fusionner est signalé, jamais modifié ni fermé. Refus ou échec : une ligne dans le récapitulatif, la clôture continue.
+- `/ticket-close` d'un enfant passe l'étape suivante après le commit de clôture, avant le choix du mode d'intégration : ce choix, « Pas maintenant » compris, ne la change pas. Un enfant démarré, inutile ou à fusionner est signalé, jamais modifié ni fermé. Refus ou échec : une ligne dans le récapitulatif, la clôture continue.
 - Un ticket sans parent, ou dont le parent n'est pas un Epic, et une chore n'ont pas cette étape.
 
 Règle complète : [`FORMAT.md`](../.claude/workflow/FORMAT.md) § « Epic ». Gestes du tracker : adaptateur `tracker-<tracker.provider>`, § « Lire le parent », « Lister les enfants », « Créer un ticket », « Modifier un ticket ».

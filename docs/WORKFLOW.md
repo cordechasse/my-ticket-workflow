@@ -226,7 +226,7 @@ Un chantier long se découpe en un Epic et des tickets enfants, un par étape. L
 Epic APP-100  ── ## Plan ──▶ artefact, page web ou fichier du dépôt
   ├── APP-101  étape 1                     fait
   ├── APP-102  étape 2   attend : 1        en-cours   ── /ticket-start : plan relu
-  ├── APP-103  étape 3   attend : 1        en-cours   ── en parallèle de APP-102
+  ├── APP-103  étape 3   attend : 1        ouvert     ── en parallèle de APP-102
   │            étape 4   attend : 2
   │            étape 5   attend : 2 et 3
 

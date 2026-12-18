@@ -93,7 +93,7 @@ Un enfant se crée seulement quand toutes les étapes qu'il attend sont faites :
 - Plan du chantier : le premier lien ou chemin sous le titre `## Plan` de la description de l'Epic. Ordre des étapes, étapes attendues et décisions du chantier y vivent, hors du tracker.
 - Lecture du plan, selon sa forme : lien d'artefact par l'outil d'artefact (`read_artifact`), autre URL par une lecture web, chemin du dépôt par `Read`. Sans titre `## Plan`, ou plan illisible : une ligne le dit, et l'étape continue sans le plan.
 - Étapes attendues : le plan les écrit pour chaque étape (« attend : étapes 2 et 3 », « attend : rien »). Sans mention, une étape attend celle qui la précède dans le plan. Claude ne déduit jamais seul qu'une étape peut avancer en parallèle.
-- Étape faite : son enfant n'est plus ouvert, c'est-à-dire au statut `a-livrer`, `dans-un-build` ou `fait` (RULES § « Statuts »). À sa clôture, le ticket clos compte comme fait.
+- Étape faite : son enfant n'est plus ouvert, c'est-à-dire au statut `a-livrer`, `dans-un-build` ou `fait` (RULES § « Statuts »). À sa clôture, le ticket clos compte comme fait, sauf s'il n'est qu'un des tickets d'une étape à plusieurs tickets.
 - Sans plan : une seule étape à la fois, déduite des enfants et de ce qui reste à faire.
 - Étape à plusieurs tickets (« un ticket par service ») : un enfant à la fois, le suivant créé quand les précédents ne sont plus ouverts. Si le plan détaille ses tickets avec ce que chacun attend, chacun compte comme une étape. L'étape est faite quand le plan la marque finie.
 

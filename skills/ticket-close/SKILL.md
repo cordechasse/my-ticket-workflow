@@ -297,8 +297,8 @@ Ticket seulement, après les commits du formulaire 4 et § « Clés retirées »
    - Enfant créé alors qu'une étape qu'il attend n'est pas faite (FORMAT § « Epic ») : signalé en une ligne, avec cette étape. Rien n'est écrit.
    - Aucun écart : une ligne le dit.
 5. **Étapes suivantes** : les étapes du plan corrigé sans enfant dont toutes les étapes attendues sont faites, le ticket clos compté comme fait (FORMAT § « Epic »). L'étape du ticket se reconnaît à sa clé dans le plan, sinon à son titre. Une étape qui a déjà un enfant est sautée, ouvert ou non, sauf une étape à plusieurs tickets sans enfant ouvert, que le plan ne marque pas finie (FORMAT § « Epic »).
-   - Aucune étape libre : une ligne nomme la prochaine étape sans enfant et l'étape attendue qui n'est pas faite, rien n'est créé. Le point 8 a lieu quand même.
-   - Aucune étape sans enfant dans le plan : une ligne le dit, rien n'est créé.
+   - Aucune étape sans enfant dans le plan : une ligne le dit, rien n'est créé. Le point 8 a lieu quand même.
+   - Des étapes sans enfant, aucune libre : une ligne nomme la prochaine et l'étape attendue qui n'est pas faite, rien n'est créé. Le point 8 a lieu quand même.
    - Sans plan : une seule étape, déduite des enfants et de « Non fait / reporté ». La proposition le dit.
 6. **Formulaire des enfants suivants** : chaque brouillon entier dans la réponse, au format de FORMAT § « Ticket » (titre, type jugé, description courte), avec la clé de l'Epic comme parent, et les étapes attendues de son étape. Le formulaire a deux questions :
    - les enfants : une étape libre, le créer (recommandé) ou ne pas le créer. Plusieurs étapes libres, choix multiple, une case par enfant, toutes recommandées. Une retouche passe par « Other » : brouillons remontrés en entier, puis formulaire reposé

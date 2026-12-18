@@ -91,7 +91,7 @@ Un chantier long se découpe en un Epic et des tickets enfants, un par étape. L
 - Plan du chantier : le premier lien ou chemin sous le titre `## Plan` de la description de l'Epic. Ordre des étapes et décisions du chantier y vivent, hors du tracker.
 - Lecture du plan, selon sa forme : lien d'artefact par l'outil d'artefact (`read_artifact`), autre URL par une lecture web, chemin du dépôt par `Read`. Sans titre `## Plan`, ou plan illisible : une ligne le dit, et l'étape continue sans le plan.
 
-Deux skills l'utilisent : `ticket-start` § 5 relit le plan avant d'analyser un enfant, et `ticket-close` § « Étape suivante de l'Epic » propose l'enfant suivant et les corrections du plan.
+Deux skills l'utilisent : `ticket-start` § 5 relit le plan avant d'analyser un enfant, et `ticket-close` § « Étape suivante de l'Epic » corrige le plan, réévalue les enfants ouverts et propose l'enfant suivant.
 
 ### Branche
 

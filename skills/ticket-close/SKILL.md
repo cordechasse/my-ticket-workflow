@@ -1,6 +1,6 @@
 ---
 name: ticket-close
-description: Clôture un ticket ou une chore. Rejeu des flows Maestro de reproduction d'un bug, revue avant clôture par ticket-review si elle n'est pas à jour (agents, build, conformité à la demande du ticket et à ses commentaires), pourquoi durable en commentaires de code, synthèse dans le commit qui supprime docs/tickets/<slug>/, commentaire au lecteur validé, fusion --no-ff sur la base contrôlée avec la version du ticket, push avec passage au statut à livrer, suppression du worktree, des branches, du simulateur dédié et du rapport de revue.
+description: Clôture un ticket ou une chore. Rejeu des flows Maestro de reproduction d'un bug, revue avant clôture par ticket-review si elle n'est pas à jour (agents, build, conformité à la demande du ticket et à ses commentaires), pourquoi durable en commentaires de code, synthèse dans le commit qui supprime docs/tickets/<slug>/, commentaire au lecteur validé, enfant suivant proposé et plan corrigé pour l'enfant d'un Epic, fusion --no-ff sur la base contrôlée avec la version du ticket, push avec passage au statut à livrer, suppression du worktree, des branches, du simulateur dédié et du rapport de revue.
 argument-hint: "[session]"
 disable-model-invocation: true
 effort: high
@@ -20,18 +20,18 @@ Lis d'abord, depuis la racine du dépôt, `.claude/workflow/FORMAT.md` et `.clau
 Le reste se retrouve dans l'historique git (FORMAT § « Retrouver un ticket clos »).
 
 Branche `chore/` (FORMAT § « Session de chore ») : cible `develop`, ni tracker ni commentaire au lecteur. Les releases ouvertes recevront `develop` quand une session les touchera (RULES § « Rôle de `develop` »).
-- Avec un dossier de session : toutes les étapes, avec ces écarts. Étape 1 : cible `develop`, sans lecture du tracker ni des versions publiées, et reproduction sautée. Étape 2 : conformité sans tracker (§ « Chore »). Étape 4 : sujet sans clé. Étape 5, formulaire 3 et points du commentaire au lecteur de l'audit : sautés. Étape 8 : la pull request ne publie aucun commentaire, et le push de `develop` du formulaire 6 n'écrit rien dans le tracker.
+- Avec un dossier de session : toutes les étapes, avec ces écarts. Étape 1 : cible `develop`, sans lecture du tracker ni des versions publiées, et reproduction sautée. Étape 2 : conformité sans tracker (§ « Chore »). Étape 4 : sujet sans clé. Étape 5, formulaire 3 et points du commentaire au lecteur de l'audit : sautés. § « Étape suivante de l'Epic » : sautée. Étape 8 : la pull request ne publie aucun commentaire, et le push de `develop` du formulaire 6 n'écrit rien dans le tracker.
 - Sans dossier de session (chore démarrée à la main, ou relance après un arrêt dans § « Paquet partagé ») : l'étape 0 est sautée, l'étape 1 se limite à la cible et au working tree, l'étape 2 à la revue sans conformité (§ « Chore »), puis § « Paquet partagé » si la chore modifie le paquet, puis l'étape 8.
 
 Branche de chore ou de ticket qui modifie le paquet partagé (FORMAT § « Session de chore », point « Paquet partagé ») : § « Paquet partagé », à la fin de l'étape 7.
 
 Une branche de ticket sans dossier de session suit § « Clôture sans correctif » si l'analyse a conclu que l'app n'est pas en cause. Sinon elle s'arrête là : rien à clôturer, propose `/ticket-start`.
 
-Six formulaires (AskUserQuestion) jalonnent la clôture, plus celui de prise du simulateur dédié quand le rejeu de l'étape 1 le demande, celui du paquet partagé pour une branche qui le modifie, et ceux de la pause de l'étape 0. Chacun vaut accord pour ce qu'il affiche, et rien de plus.
+Six formulaires (AskUserQuestion) jalonnent la clôture, plus celui de prise du simulateur dédié quand le rejeu de l'étape 1 le demande, celui du paquet partagé pour une branche qui le modifie, les trois de l'étape suivante pour l'enfant d'un Epic, et ceux de la pause de l'étape 0. Chacun vaut accord pour ce qu'il affiche, et rien de plus.
 
 **Onglet** : dès la session trouvée (étape 0), avant tout formulaire, dans son propre appel, `<scripts>/herdr-tab.sh --branch "<branche>"`, avec le `branch:` de la session (FORMAT § « Nom court, onglet herdr et simulateur »). La première phase de la clôture passe la même branche : `session-phase.sh "<phase>" --branch "<branche>"`.
 
-**Phase** (FORMAT § « Phase dans la status line ») : au début des étapes 0 à 7, écris la phase de l'étape : `clôture : pause` (seulement si la pause a lieu), `clôture : état des lieux`, `clôture : revue`, `clôture : commentaires de code`, `clôture : message de clôture`, `clôture : commentaire au lecteur`, `clôture : audit`, `clôture : commits`, `clôture : termes du ticket` (§ « Termes du ticket », s'il a lieu), `clôture : clés retirées` (§ « Clés retirées », s'il a lieu), puis `clôture : paquet` (§ « Paquet partagé », s'il a lieu). Efface-la (`session-phase.sh --clear`) :
+**Phase** (FORMAT § « Phase dans la status line ») : au début des étapes 0 à 7, écris la phase de l'étape : `clôture : pause` (seulement si la pause a lieu), `clôture : état des lieux`, `clôture : revue`, `clôture : commentaires de code`, `clôture : message de clôture`, `clôture : commentaire au lecteur`, `clôture : audit`, `clôture : commits`, `clôture : termes du ticket` (§ « Termes du ticket », s'il a lieu), `clôture : clés retirées` (§ « Clés retirées », s'il a lieu), `clôture : epic` (§ « Étape suivante de l'Epic », une fois l'Epic trouvé), puis `clôture : paquet` (§ « Paquet partagé », s'il a lieu). Efface-la (`session-phase.sh --clear`) :
 - au début de l'étape 8, avant `ExitWorktree` : la fusion et le nettoyage suivent leurs formulaires, sans phase
 - à chaque arrêt avant l'étape 8, quelle qu'en soit la cause. Par exemple : commit de la pause refusé, écart de cohérence, formulaire refusé, « Corriger plus tard », « Annuler », arrêt demandé par l'utilisateur
 - quand « Corriger maintenant » rend la main pour corriger, avec ou sans lot « Revue de clôture » : la relance de la clôture réécrit la phase
@@ -280,6 +280,35 @@ Module `translations`, ticket seulement : le fichier `translations.rules` de la 
 
 Module `translations`, ticket seulement : le fichier `translations.rules` de la config a un § « Clés retirées ». Sans ce §, section sautée. Claude lit ce § dans le fichier `translations.rules`, même déjà chargé ailleurs, puis le suit après les commits du formulaire 4, après § « Termes du ticket », et avant l'intégration : les termes que le code de la branche ne lit plus sont marqués ou supprimés dans le service de traduction, chaque geste montré, puis fait après accord. Un geste refusé ou en échec ne bloque pas la clôture : il va dans le récapitulatif de l'étape 9, avec sa raison.
 
+### Étape suivante de l'Epic
+
+Ticket seulement, après les commits du formulaire 4 et § « Clés retirées », avant § « Paquet partagé ». Le message de clôture est commité, et l'étape passe quel que soit le choix du formulaire 5. Convention du chantier : FORMAT § « Epic ».
+
+1. **Parent** : adaptateur § « Lire le parent ». Aucun parent, ou parent qui n'est pas un Epic : section sautée, sans message ni phase. Epic trouvé : phase `clôture : epic`.
+2. **Lecture** :
+   - le plan, lu selon FORMAT § « Epic ». Plan absent ou illisible : une ligne le dit
+   - les enfants de l'Epic, adaptateur § « Lister les enfants », avec statut, type et version
+   - « Décisions » et « Non fait / reporté » du message de clôture.
+3. **Corrections du plan** : listées d'après le point 2. Par exemple : étape du ticket clos marquée faite avec sa clé, étape ajustée ou ajoutée d'après « Non fait / reporté », décision nouvelle d'après « Décisions ». Aucune correction : une ligne le dit. Les points 4 et 5 lisent le plan corrigé, le point 8 le publie.
+4. **Enfants ouverts** : un enfant ouvert n'est ni au statut `a-livrer`, ni `dans-un-build`, ni `fait` (RULES § « Statuts »). Une résolution peut changer les étapes et le périmètre qui suivent : chaque enfant ouvert est relu contre « Décisions », « Non fait / reporté » et le plan corrigé (étape, périmètre, titre).
+   - Enfant pas encore démarré, avec un écart : titre et description proposés en entier dans la réponse, au format de FORMAT § « Ticket », avec ce qui change et sa raison. Puis **formulaire des enfants** (choix multiple) : les enfants à modifier. Accord : adaptateur § « Modifier un ticket », pour chacun.
+   - Enfant démarré (`en-cours`) : écart signalé en une ligne, rien n'est écrit. Sa session le traite.
+   - Enfant devenu inutile, ou à fusionner avec un autre : signalé en une ligne, avec sa raison. La clôture ne le ferme pas.
+   - Aucun écart : une ligne le dit.
+5. **Étape suivante** : la première étape du plan corrigé sans enfant, après celle du ticket clos. L'étape du ticket se reconnaît à sa clé dans le plan, sinon à son titre.
+   - L'Epic a déjà 2 enfants ouverts ou plus : leurs clés et leurs statuts sont signalés, rien n'est créé (FORMAT § « Epic », un ou deux enfants à l'avance). Le point 8 a lieu quand même.
+   - Aucune étape sans enfant après celle du ticket clos : une ligne le dit, rien n'est créé.
+   - Sans plan : l'étape suivante se déduit des enfants et de « Non fait / reporté ». La proposition le dit.
+6. **Formulaire de l'enfant** : le brouillon entier dans la réponse, au format de FORMAT § « Ticket » (titre, type jugé, description courte), avec la clé de l'Epic comme parent. Le formulaire a deux questions :
+   - l'enfant : le créer (recommandé), ne pas le créer. Une retouche passe par « Other » : brouillon remontré en entier, puis formulaire reposé
+   - sa version (RULES § « Confirmation des numéros ») : la version du ticket clos en premier si elle n'est pas publiée, puis les autres versions non publiées (RULES § « Lire l'état »), puis le backlog (FORMAT § « Ticket », exception de l'enfant d'un Epic).
+7. **Création** : adaptateur § « Créer un ticket », avec le parent, puis son contrôle. Ni branche, ni worktree, ni changement de statut : `ticket-start` démarrera l'enfant.
+8. **Publication du plan** : corrections du point 3, plus la clé de l'enfant créé au point 7.
+   - Plan en artefact que l'utilisateur peut modifier : chaque modification montrée dans la réponse (texte actuel, texte nouveau), puis **formulaire du plan** (publier, ne pas publier). Accord : `read_artifact` pour la version courante, puis `edit_version` avec cette version comme `base_version`.
+   - Autre forme (page web, fichier du dépôt) : liste seule, dans le récapitulatif de l'étape 9.
+
+Refus ou échec d'un point : une ligne dans le récapitulatif de l'étape 9, avec sa raison, et la clôture continue.
+
 ### Paquet partagé
 
 Branche de chore ou de ticket qui modifie le paquet : son arbre diffère du dernier commit de squash du subtree, comme au contrôle de `.claude/scripts/check.sh`. `git log -1 --format=%h --grep='^git-subtree-dir: .claude/vendor/my-ticket-workflow/*$' HEAD` donne ce commit `<squash>`, puis `git diff --quiet <squash> HEAD:.claude/vendor/my-ticket-workflow` échoue. Sinon, section sautée : une branche qui tire seulement une version publiée (`subtree pull`) n'a rien à publier. Le paquet est publié avant la fusion dans la cible (`develop` pour une chore, la base pour un ticket) : un autre projet ne tire qu'une version taguée, et une branche d'intégration ne porte jamais une édition du paquet non renvoyée.
@@ -374,7 +403,7 @@ Dans cet ordre, pour chaque choix retenu :
 
 ## 9. Fin
 
-Récapitulatif : commits, fusion (sha), push, écritures dans le tracker, ce qui a été supprimé et ce qui reste.
+Récapitulatif : commits, fusion (sha), push, écritures dans le tracker, ce qui a été supprimé et ce qui reste. Enfant d'un Epic (§ « Étape suivante de l'Epic ») : les enfants ouverts modifiés et les écarts signalés, l'enfant créé avec sa clé ou la raison de son absence, puis les corrections du plan, publiées ou à reporter à la main.
 
 ## Clôture sans correctif
 

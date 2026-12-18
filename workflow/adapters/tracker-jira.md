@@ -56,6 +56,10 @@ Contrôle : § « Lire un ticket », et § « Lire le parent » pour un enfant.
 
 Changer le type d'un ticket existant : `editJiraIssue` sur `issuetype`. Refus de Jira (workflow, schéma de types) : l'utilisateur change le type à la main, et le type validé par l'utilisateur reste celui de la session (FORMAT § « Ticket »).
 
+## Modifier un ticket
+
+`editJiraIssue`, `summary` pour le titre, `description` pour la description, seulement les champs changés. Description en Markdown, sauf si sa lecture a rendu du HTML (`appliedContentFormat` = `html`, contenu riche) : écriture en HTML, `contentFormat: "html"`, pour garder ce contenu. Contrôle : § « Lire un ticket ».
+
 ## Changer la version d'un ticket
 
 `editJiraIssue`, `fixVersions` = `[{"id": "<id>"}]`, une seule version.

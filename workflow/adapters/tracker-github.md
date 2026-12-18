@@ -59,6 +59,10 @@ Contrôle : § « Lire un ticket », et § « Lire le parent » pour un enfant.
 
 Changer le type d'un ticket existant : MCP GitHub, mise à jour des labels de l'issue, le label de l'ancien type retiré, celui du nouveau ajouté. Les autres labels restent.
 
+## Modifier un ticket
+
+MCP GitHub, mise à jour de l'issue (`issue_write`, méthode `update`), `title` pour le titre, `body` pour la description en Markdown, seulement les champs changés. Contrôle : § « Lire un ticket ».
+
 ## Changer la version d'un ticket
 
 MCP GitHub, mise à jour de l'issue, `milestone` = numéro du milestone.

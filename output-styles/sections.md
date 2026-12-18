@@ -106,7 +106,7 @@ section.
 |---|---|---|
 | `Cn` | choix contestable | conversation, numéros continus |
 | `Qn` | question | un échange, de Q1 à Qn |
-| `Option A` à `Option Z` | option d'une question | une question |
+| `Option A` à `Option K` | option d'une question | une question |
 | `Sn`, `Tn`, `Lot N` | sujet, test manuel, lot | session de ticket, définis par son workflow |
 
 - `Cn` repart à 1 après un `/clear`. Une question encore ouverte à ce moment survit par le
@@ -118,7 +118,8 @@ section.
 
 ## Questions
 
-- Chaque question passe par `QUESTIONS`, même une confirmation ou un oui ou non.
+- Chaque question passe par `QUESTIONS`, même une confirmation ou un oui ou non. Exception :
+  une question posée par formulaire n'a pas de `Qn`, et seule `SUITE` l'annonce.
 - Élément de `QUESTIONS` : titre `Qn — <question en quelques mots>`, puis la question complète
   et son contexte (schéma ASCII, code actuel, contraintes), puis une ligne U+2800.
 - Texte à valider (message de commit, commentaire) : dans le corps de la question, après un
@@ -163,9 +164,9 @@ rwln 2: et sans cache ? → 1. recommandation, 2. réexpliquée, 3. reportée, 4
   signe qui ressemble à une syntaxe : `-`, `*` et `+` se confondent avec une puce de liste
   restée dans le prompt, `!` et `/` changent le mode du prompt. `?` en premier caractère
   ouvre l'aide de Claude Code : en tête de code, `w` le remplace.
-- Code ou texte libre : un premier mot fait seulement de ces caractères est un code. Un mot de
-  la langue (`oui`, `ok`, `later`, `what`) reste du texte libre : `what` n'est pas lu comme 4
-  réponses.
+- Code ou texte libre : `oui`, `non`, `ok`, `later`, `what` et `plus tard` sont du texte libre,
+  même faits de caractères du code. Tout autre premier mot fait seulement de ces caractères
+  est un code : `non` n'est pas lu comme 3 réponses.
 - Commentaire : le texte après le code, sous la forme `<n>: <texte>`, porte sur la question
   `n`. Claude en tient compte : précision d'une option, remarque à laquelle répondre.
 - `w` : Claude réexplique la question (contexte, schéma, conséquence de chaque option), répond

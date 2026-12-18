@@ -251,7 +251,7 @@ Claude se lance toujours depuis le repo racine de la session.
 Lot 2/4 en cours — <titre>, étape 3.
 Prochaine action : <fichier, symbole, état actuel (stub, test rouge…), geste à faire>.
 En cours (non commité) : `<fichier>` — <état>.
-Questions ouvertes : S4 — <question en une ligne>.
+Questions ouvertes : S4 — <question en une ligne>, ou la question seule si elle n'a pas de sujet.
 À toi : <une seule action attendue de l'utilisateur, ou « rien »>.
 /clear : possible | pas encore — <raison>.
 Clôture : possible | pas encore — <raison>.

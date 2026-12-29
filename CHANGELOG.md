@@ -8,6 +8,18 @@ Numéros au format `X.Y.Z`, fixés par la migration qu'une montée demande au pr
 
 Chaque version a un tag annoté `vX.Y.Z`. Montée de version : README § « Montée de version ».
 
+## 3.11.1 (2026-12-29)
+
+### Changements
+- `scripts/worktree-derived-data.sh` : un DerivedData appartient au worktree dès que son
+  `WorkspacePath` est sous la racine du worktree, et plus seulement quand il est son
+  `*.xcodeproj`. Un `xcodebuild -derivedDataPath` lancé depuis un package y écrit le dossier de
+  ce package : `ticket-close` ne proposait alors plus de supprimer ce DerivedData. Un worktree
+  peut avoir plusieurs lignes. Le format de sortie ne change pas.
+
+### Migration
+Aucune.
+
 ## 3.11.0 (2026-12-18)
 
 ### Changements

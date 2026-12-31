@@ -89,30 +89,32 @@ Un chantier long se découpe en un Epic et des tickets enfants, un par étape. L
 ```markdown
 ## Objectif
 <problème et résultat voulu, 2 à 4 lignes>
+Fini quand : <critère mesuré>
 ## Cible
 <état final, 10 lignes au plus>
 ## Règles
 - <règle du chantier>. Raison : <raison>.
 ## Étapes à venir
 - <Titre> : <contenu en une ligne>
-  - Touche : <modules>
+  - Touche : <modules, avec le service ou le dossier dans un module partagé>
   - Attend : <rien, ou clés d'enfants et titres d'étapes>
 ## Références
 - <audit figé, règles d'architecture> : <lien ou chemin>
 ```
 
-- Étape : livrable seule. L'app compile et fonctionne sans la suivante. Une étape qui devient un enfant quitte la liste, et sa clé remplace son titre dans les lignes « Attend ». Son état est ensuite le statut de l'enfant, jamais recopié.
+- Étape : livrable seule. L'app compile et fonctionne sans la suivante. L'ancien et le nouveau code coexistent seulement si le retrait de l'ancien est une étape à venir. Une étape qui devient un enfant quitte la liste, et sa clé remplace son titre dans les lignes « Attend ». Son état est ensuite le statut de l'enfant, jamais recopié.
 - Étape faite : son enfant n'est plus ouvert, c'est-à-dire au statut `a-livrer`, `dans-un-build` ou `fait`. À sa clôture, le ticket clos compte comme fait.
-- Étape libre : tout ce qu'elle attend est fait, et elle ne touche aucun module d'un enfant ouvert. Sans ligne « Attend », elle attend la précédente. Sans ligne « Touche », elle n'avance pas en parallèle. Un enfant se crée seulement pour une étape libre.
+- Étape libre : tout ce qu'elle attend est fait, et elle ne touche aucune zone d'un enfant ouvert. Un module cité seul compte en entier. Sans ligne « Attend », elle attend la précédente. Sans ligne « Touche », elle n'avance pas en parallèle. Un enfant se crée seulement pour une étape libre, contrôlée avec sa version contre `## Règles` : un écart est signalé, l'utilisateur décide.
 - Division d'une étape trop grosse, au démarrage ou en route : l'enfant garde la première partie. Une partie libre devient un enfant, une autre va dans `## Étapes à venir`. Le ticket divisé reçoit un report à sa propre clé.
 - Section `## Étapes à venir` absente : liste vide, créée par la première étape ajoutée.
+- Epic à clore : ni étape à venir, ni enfant ouvert. Une ligne le dit, avec « Fini quand » à vérifier.
 - Epic à migrer : une description qui porte `## Plan`. Une ligne le dit, le plan n'est ni lu ni corrigé, aucun enfant n'est créé.
 
 L'enfant a une description courte (§ « Ticket ») et deux sortes de commentaires, jamais réécrits. La fiche s'écrit à sa création :
 
 ```markdown
 # Fiche technique
-Touche : <modules>
+Touche : <zones de l'étape>
 ## Contenu
 ## Pièges
 ## Risques

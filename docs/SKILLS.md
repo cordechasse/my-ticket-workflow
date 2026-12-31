@@ -144,7 +144,8 @@ Base en retard sur ses sources (releases inférieures, develop) ?
   ├── oui ──► Fusion proposée pour chacune, facultative
   │
   ▼
-Branche et worktree depuis origin/base, ticket en-cours
+Branche et worktree depuis origin/base (réouverture : branche reprise si elle
+existe encore), ticket en-cours
   │
   ▼
 Exploration du code et des tickets clos voisins. Enfant d'un Epic : description

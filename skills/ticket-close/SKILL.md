@@ -26,7 +26,7 @@ Branche `chore/` (FORMAT § « Session de chore ») : cible `develop`, ni tracke
 Branche de chore ou de ticket qui modifie le paquet partagé (FORMAT § « Session de chore », point « Paquet partagé ») : § « Paquet partagé », à la fin de l'étape 7.
 
 Branche de ticket sans dossier de session, au premier cas trouvé :
-- Clôture interrompue, commit de clôture déjà fait (`git log --full-history --diff-filter=D --format='%h %s' origin/<base>..HEAD -- docs/tickets/` non vide) : étape 0 sautée, étape 1 limitée à la cible et au working tree, étapes 2 à 6 et formulaire 4 sautés. La clôture reprend aux sections de l'étape 7 qui suivent le formulaire 4, puis à l'étape 8. Commentaire au lecteur perdu avec la conversation : étape 5 et formulaire 3 refaits, sources lues dans le parent du commit de clôture (FORMAT § « Retrouver un ticket clos »).
+- Clôture interrompue, commit de clôture déjà fait (`git log --full-history --diff-filter=D --format='%h %s' origin/<base>..HEAD -- docs/tickets/` non vide, `<base>` selon RULES § « Base d'une branche a posteriori »). Commit déjà sur `origin/<branche>` : la branche est partie en pull request, une ligne le dit, et le skill s'arrête, sauf si l'utilisateur demande de continuer. Sinon : étape 0 sautée, étape 1 limitée à la cible et au working tree, étapes 2 à 6 et formulaire 4 sautés. La clôture reprend aux sections de l'étape 7 qui suivent le formulaire 4, puis à l'étape 8. Commentaire au lecteur perdu avec la conversation : étape 5 et formulaire 3 refaits, sources lues dans le parent du commit de clôture (FORMAT § « Retrouver un ticket clos »).
 - L'analyse a conclu que l'app n'est pas en cause : § « Clôture sans correctif ».
 - Sinon : rien à clôturer, propose `/ticket-start`, et arrête-toi.
 
@@ -338,7 +338,7 @@ Branche de chore ou de ticket qui modifie le paquet : son arbre diffère du dern
 
 Branche qui modifie le paquet (§ « Paquet partagé »), dans son worktree, avant tout `ExitWorktree` : `.claude/scripts/check.sh` ne sort ni « Paquet modifié dans le projet et pas encore renvoyé », ni « Paquet tiré de … », ni « Tag … absent ». Une de ces lignes : arrêt avant le formulaire 5, la cible ne reçoit pas un paquet non publié. Reprise par § « Paquet partagé », point 1.
 
-Enfant d'un Epic, dans son worktree, avant tout `ExitWorktree` : `git fetch -q origin <cible>`, puis `git rev-list --count HEAD..origin/<cible>`. Un nombre non nul : la base a avancé, le contrôle « App livrable » de l'étape 1 est refait. Échec : arrêt avant le formulaire 5. Après le commit du correctif, `/ticket-close` reprend ici, même après un `/clear` (cas « Clôture interrompue », en tête de ce skill).
+Enfant d'un Epic, dans son worktree, avant tout `ExitWorktree` : `git fetch -q origin <cible>`, puis `git rev-list --count HEAD..origin/<cible>`, et `git log --oneline <commit de clôture>..HEAD -- . ':!.claude'`. Base qui a avancé (nombre non nul), ou code commité après la clôture (sortie non vide, un correctif par exemple) : le contrôle « App livrable » de l'étape 1 est refait. Échec : arrêt avant le formulaire 5. Après le commit du correctif, `/ticket-close` reprend ici, même après un `/clear` (cas « Clôture interrompue », en tête de ce skill).
 
 Session dans le worktree du ticket : `ExitWorktree` (`keep`) d'abord. La suite se lance depuis le dépôt principal, et le worktree du ticket pourra être retiré.
 

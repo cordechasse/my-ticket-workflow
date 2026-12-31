@@ -43,7 +43,7 @@ Aucune étape libre ni déjà créée : passe à l'étape 5.
 
 Phase : `enfants suivants`.
 
-FORMAT § « Epic », point « Création d'un enfant », pour chaque étape libre. Sources de la fiche : la ligne de l'étape, `## Cible`, `## Règles`, `## Références`, et le message de clôture de chaque enfant qu'elle attendait (FORMAT § « Retrouver un ticket clos »). Le code n'est pas exploré : `ticket-start` le fera. Un fait absent de ces sources est écrit comme inconnu.
+FORMAT § « Epic », point « Création d'un enfant », pour chaque étape libre. Sources de la fiche : la ligne de l'étape, `## Cible`, `## Règles`, `## Références`, et le message de clôture de chaque enfant qu'elle attendait (FORMAT § « Retrouver un ticket clos »). Le code n'est pas exploré : `ticket-start` le fera. Un fait absent de ces sources est écrit comme inconnu. Versions proposées : versions du tracker et versions publiées, lues avant le formulaire (RULES § « Lire l'état »).
 
 Textes en entier dans la réponse, avec chaque ligne de la description de l'Epic qui change, texte actuel et texte nouveau. Puis un formulaire :
 - les enfants à créer (choix multiple), recommandés sauf écart avec `## Règles`

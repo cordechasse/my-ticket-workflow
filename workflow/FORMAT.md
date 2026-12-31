@@ -46,17 +46,20 @@ git log --all --full-history --grep='<clé>' --diff-filter=D --format='%h %s' --
 
 ## Résolution d'une clé
 
-`/ticket-start <clé>` et `/ticket-resume <clé>` ont le même effet sur une session en cours et sur un ticket clos. Clé reconnue : le premier mot des arguments, s'il vaut `<tracker.key_prefix><n>` ou `<n>` (numéro seul, qui reçoit le préfixe). Le reste des arguments est le texte libre. Les 2 skills résolvent la clé dans cet ordre, et s'arrêtent au premier cas trouvé :
+`/ticket-start <clé>` et `/ticket-resume <clé>` ont le même effet sur une session en cours, un Epic et un ticket clos. Clé reconnue : le premier mot des arguments, s'il vaut `<tracker.key_prefix><n>` ou `<n>` (numéro seul, qui reçoit le préfixe). Le reste des arguments est le texte libre. Les 2 skills résolvent la clé dans cet ordre, et s'arrêtent au premier cas trouvé :
 
 | La clé désigne | `/ticket-start <clé>` | `/ticket-resume <clé>` |
 |---|---|---|
 | une session en cours | reprise : `ticket-resume` | reprise |
+| un Epic | `epic-resume` | `epic-resume` |
+| une clôture interrompue | `/ticket-close` proposé | `/ticket-close` proposé |
 | un ticket clos | réouverture (§ 2, point « Réouverture ») | réouverture de `ticket-start` |
 | rien | nouveau ticket | `/ticket-start <clé>` proposé |
 
 1. Session en cours : la ligne entière `ticket: <clé>` (`rg -lx 'ticket: <clé>'`) dans un `docs/tickets/*/TICKET.md` (ou `STATE.md`, ancien format) de ce checkout ou d'un worktree de `git worktree list`. Sinon, une branche locale ou distante dont le nom contient `/<clé>_` (`git branch -a --list '*/<clé>_*'`) et un dossier de session (`git ls-tree -r --name-only <branche> -- docs/tickets/`).
-2. Ticket clos : recherche de § « Retrouver un ticket clos », la clôture la plus récente s'il y en a plusieurs. Sa branche vient du slug du commit de clôture, premier `-` changé en `/` (`fix-APP-1234_x` → `fix/APP-1234_x`). Elle nomme l'onglet dès la clôture trouvée (`herdr-tab.sh --branch`, § « Nom court, onglet herdr et simulateur »).
-3. Rien : nouveau ticket.
+2. Epic : adaptateur § « Reconnaître un Epic ». Le skill lit `.claude/skills/epic-resume/SKILL.md`, le suit avec la clé, et s'arrête là. Ce cas passe avant le ticket clos : un message de clôture peut citer la clé de son Epic.
+3. Clôture interrompue ou ticket clos : recherche de § « Retrouver un ticket clos », la clôture la plus récente s'il y en a plusieurs, après `git fetch -q --prune origin`. Branche locale encore là, et commit absent de toute branche d'intégration et de la branche distante du ticket (`git branch -a --contains <hash>` ne liste ni `develop`, ni `release/*`, ni `poc/*`, ni `origin/<branche>`) : clôture interrompue, `/ticket-close` est proposé depuis le worktree de la branche, et le skill s'arrête là. Sinon, ticket clos. Commit sur `origin/<branche>` seulement : sa pull request attend peut-être sa fusion. Un formulaire propose de rouvrir le ticket sur cette branche, ou de s'arrêter jusqu'à la fusion. Sa branche vient du slug du commit de clôture, premier `-` changé en `/` (`fix-APP-1234_x` → `fix/APP-1234_x`). Elle nomme l'onglet dès la clôture trouvée (`herdr-tab.sh --branch`, § « Nom court, onglet herdr et simulateur »).
+4. Rien : nouveau ticket.
 
 Le texte libre après la clé est le sujet de la session : contexte de l'exploration pour `ticket-start`, première demande traitée après la reprise pour `ticket-resume`.
 
@@ -78,26 +81,69 @@ Une session est toujours reliée à un ticket du tracker (section `tracker` de l
 - Description courte : 2 à 5 lignes (objectif ou problème, périmètre en une phrase). Pour un crash, un paragraphe « Origine » (version, environnement, nombre d'occurrences si connu, lien du rapport de crash). Les détails techniques vont dans des commentaires séparés, hors de la description.
 - Assigné à l'utilisateur, rattaché à une seule version, la version du ticket (RULES § « Versions »), confirmée dans un formulaire. Deux exceptions peuvent partir au backlog, sans version :
   - un `Bug` créé par le skill de triage du support, au choix de l'utilisateur ou faute de version non publiée
-  - l'enfant d'un Epic créé par `ticket-close`, au choix de l'utilisateur : sa version se confirme à son démarrage (§ « Epic »).
+  - l'enfant d'un Epic créé par `ticket-close`, par `epic-resume` ou par une division, au choix de l'utilisateur : sa version se confirme à son démarrage (§ « Epic »).
 - Reporter : `tracker.reporter`, pour tout ticket créé par les skills. Clé absente : le tracker pose son défaut. Non bloquant : si le tracker le refuse, le ticket est créé sans, avec un avertissement.
 - Statuts et écritures dans le tracker : `.claude/workflow/RULES.md` § « Statuts ». Cycle complet : `docs/WORKFLOW.md`.
 
 ### Epic
 
-Un chantier long se découpe en un Epic et des tickets enfants, un par étape. L'Epic n'a ni branche, ni code, ni session.
+Un chantier long se découpe en un Epic et des tickets enfants, un par étape. L'Epic, reconnu par l'adaptateur § « Reconnaître un Epic », n'a ni branche, ni code, ni session. Sa description est le plan :
 
-Un enfant se crée seulement quand toutes les étapes qu'il attend sont faites : un enfant créé plus tôt ne tient pas compte des ajustements de ces étapes. Plusieurs enfants se créent ensemble seulement s'ils peuvent avancer en parallèle, c'est-à-dire si aucun n'attend un autre.
+```markdown
+## Objectif
+<problème et résultat voulu, 2 à 4 lignes>
+Fini quand : <critère mesuré>
+## Cible
+<état final, 10 lignes au plus>
+## Règles
+- <règle du chantier>. Raison : <raison>.
+## Étapes à venir
+- <Titre> : <contenu en une ligne>
+  - Touche : <modules, avec le service ou le dossier dans un module partagé>
+  - Attend : <rien, ou clés d'enfants et titres d'étapes>
+## Références
+- <audit figé, règles d'architecture> : <lien ou chemin>
+```
 
-- Epic : le parent d'un ticket, reconnu par l'adaptateur § « Lire le parent ». Un ticket sans parent, ou dont le parent n'est pas un Epic, n'a pas d'Epic.
-- Enfants : adaptateur § « Lister les enfants », avec le statut et la version de chacun.
-- Plan du chantier : le premier lien ou chemin sous le titre `## Plan` de la description de l'Epic. Ordre des étapes, étapes attendues et décisions du chantier y vivent, hors du tracker.
-- Lecture du plan, selon sa forme : lien d'artefact par l'outil d'artefact (`read_artifact`), autre URL par une lecture web, chemin du dépôt par `Read`. Sans titre `## Plan`, ou plan illisible : une ligne le dit, et l'étape continue sans le plan.
-- Étapes attendues : le plan les écrit pour chaque étape (« attend : étapes 2 et 3 », « attend : rien »). Sans mention, une étape attend celle qui la précède dans le plan. Claude ne déduit jamais seul qu'une étape peut avancer en parallèle.
-- Étape faite : son enfant n'est plus ouvert, c'est-à-dire au statut `a-livrer`, `dans-un-build` ou `fait` (RULES § « Statuts »). À sa clôture, le ticket clos compte comme fait, sauf s'il n'est qu'un des tickets d'une étape à plusieurs tickets.
-- Sans plan : une seule étape à la fois, déduite des enfants et de ce qui reste à faire.
-- Étape à plusieurs tickets (« un ticket par service ») : un enfant à la fois, le suivant créé quand les précédents ne sont plus ouverts. Si le plan détaille ses tickets avec ce que chacun attend, chacun compte comme une étape. L'étape est faite quand le plan la marque finie.
+- Étape : livrable seule. L'app compile et fonctionne sans la suivante. L'ancien et le nouveau code coexistent seulement si le retrait de l'ancien est une étape à venir. Une étape qui devient un enfant quitte la liste. Sa clé remplace son titre dans les lignes « Attend », et l'étape suivante sans ligne « Attend » reçoit `Attend : <clé>`. Son état est ensuite le statut de l'enfant, jamais recopié.
+- Étape faite : son enfant n'est plus ouvert, c'est-à-dire au statut `a-livrer`, `dans-un-build` ou `fait`. À sa clôture, le ticket clos compte comme fait.
+- Étape qui a déjà un enfant du même titre, clos compris : elle quitte la liste avant tout calcul.
+- Étape libre : tout ce qu'elle attend est fait, et elle ne touche aucune zone d'un enfant ouvert. Un module cité seul compte en entier. Sans ligne « Attend », elle attend la précédente. Sans ligne « Touche », elle n'avance pas en parallèle. Deux étapes libres avec une zone commune : la première seule. Un enfant se crée seulement pour une étape libre.
+- Création d'un enfant (`ticket-close`, `epic-resume`, division) :
+  1. Textes montrés en entier : titre, type jugé, description courte (§ « Ticket »), fiche. La fiche porte ce que la session sait, et nomme ce qui reste inconnu.
+  2. Version (RULES § « Confirmation des numéros ») : celle du ticket de la session, s'il y en a un, si elle n'est pas publiée et si `## Règles` la permet, puis les autres versions non publiées, puis le backlog. Un écart de l'étape ou de la version avec `## Règles` est signalé, l'utilisateur décide.
+  3. Accord, puis écritures dans cet ordre : ticket avec son parent, fiche en commentaire, description de l'Epic. L'accord vaut pour le retrait de l'étape. Ni branche, ni worktree, ni changement de statut.
+- Division d'une étape trop grosse, au démarrage ou en route : l'enfant garde la première partie. Une partie libre devient un enfant, une autre va dans `## Étapes à venir`, avec sa ligne « Attend ». Textes montrés en entier, accord, puis le ticket divisé reçoit en dernier un report à sa propre clé.
+- Section `## Étapes à venir` absente : liste vide, créée par la première étape ajoutée.
+- Epic à clore : ni étape à venir, ni enfant ouvert. Une ligne le dit, avec « Fini quand » à vérifier.
+- Epic à migrer : une description qui porte `## Plan`. Une ligne le dit, le plan n'est ni lu ni corrigé, aucun enfant n'est créé.
 
-Deux skills l'utilisent : `ticket-start` § 5 relit le plan avant d'analyser un enfant, et `ticket-close` § « Étape suivante de l'Epic » corrige le plan, réévalue les enfants ouverts et propose les enfants suivants.
+L'enfant a une description courte (§ « Ticket ») et deux sortes de commentaires, jamais réécrits. La fiche s'écrit à sa création :
+
+```markdown
+# Fiche technique
+Touche : <zones de l'étape>
+## Contenu
+## Pièges
+## Risques
+## Fini quand
+- <critère vérifiable>
+- L'app est livrable sans l'étape suivante. Test manuel : <parcours touché>.
+```
+
+Un report s'ajoute quand un autre ticket change le travail de l'enfant. Il l'emporte sur la fiche, et le plus récent l'emporte :
+
+```markdown
+# Report de <clé>
+<ce qui change, en une phrase>
+- À corriger : <point de la fiche> devient <contenu>. Raison : <raison>.
+- À savoir : <fait nouveau>
+- Sorti du ticket : <partie>, vers <clé ou étape à venir>
+```
+
+Un report lu par la session de l'enfant, repris ou refusé, laisse une ligne à la fin de « Sujets analysés » : `Report de <clé> (<date du commentaire>) : <repris | refusé, raison>`. Sans cette ligne, il reste à traiter.
+
+Écriture simultanée : après l'accord, la description de l'Epic est relue juste avant l'écriture. Texte changé : modification refaite et remontrée. Puis contrôle par relecture.
 
 ### Branche
 

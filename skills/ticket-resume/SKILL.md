@@ -18,6 +18,8 @@ Lis d'abord `.claude/workflow/FORMAT.md` (racine du dépôt).
 1. Slug : `docs/tickets/<slug>/` dans ce checkout, sinon dans un worktree de `git worktree list`. Le texte libre est la première demande traitée après l'étape 5.
 2. Clé : FORMAT § « Résolution d'une clé », que `ticket-start` applique aussi :
    - session en cours : cette session. Le texte libre est la première demande traitée après l'étape 5.
+   - Epic : lis `.claude/skills/epic-resume/SKILL.md` et suis-le avec la clé. Ce skill s'arrête là.
+   - clôture interrompue : dis-le et propose `/ticket-close`. Ce skill s'arrête là.
    - ticket clos : onglet nommé (ci-dessous), puis réouverture. Lis `.claude/skills/ticket-start/SKILL.md` et suis-le à partir de son § 2, point « Réouverture », avec la clé et le texte libre comme sujet. Ce skill s'arrête là.
    - rien : dis-le et propose `/ticket-start <clé> [texte]`.
 3. Sans argument : la session dont `branch:` = branche courante, dans `TICKET.md`, ou dans `STATE.md` pour l'ancien format.
@@ -81,6 +83,8 @@ Retards, pour le repo seulement (RULES § « Mise à jour d'une base »), une co
 
 Signale les écarts sans corriger `TICKET.md` : la prochaine pause les intégrera.
 
+Reports, enfant d'un Epic seulement (adaptateur § « Lire le parent ») : dans les commentaires du ticket (adaptateur § « Lire les commentaires »), chaque `# Report de <clé>` d'un autre ticket sans sa ligne dans « Sujets analysés » est à traiter (FORMAT § « Epic »). Alerte : sa clé et ce qu'il change dans `TICKET.md`. Tracker injoignable : une ligne le dit, la reprise continue.
+
 ## 4. Reproduction (ticket `Bug`)
 
 Section « Reproduction » de « Tests » (FORMAT § « Tests ») :
@@ -104,7 +108,7 @@ Efface la phase `reprise` (`<scripts>/session-phase.sh --clear`) : le chemin de 
 Une seule réponse, dans l'ordre de FORMAT § « Conduite de session », point « Ordre d'une réponse ». Une partie vide est omise.
 
 1. **Réponse courte** : la session reprise et la prochaine action, en 2 lignes au plus.
-2. **Alerte** : écarts avec git (étape 3), reproduction manquante, correctif de `Bug` sans test unitaire (étape 4).
+2. **Alerte** : écarts avec git et reports à traiter (étape 3), reproduction manquante, correctif de `Bug` sans test unitaire (étape 4).
 3. **Actions réalisées** :
    - la chaîne des lots de « Parcours », `✓` et `▶` à jour, et la position (`Lot N sur M, reste : <lots suivants>.`)
    - résumé en 3 lignes depuis « Statut » : lot en cours et étape, fait depuis la dernière pause, reste
@@ -117,8 +121,9 @@ Une seule réponse, dans l'ordre de FORMAT § « Conduite de session », point �
    2. fusion de la base dans la branche : nombre de commits, fusions de tickets apportées
    3. module `simulator`, simulateur dédié absent : sa prise par `acquire`, coût affiché (recyclé ou neuf), puis la recommandation : oui si la prochaine action ou un lot à venir passe par l'app sur simulateur, si la reproduction manque, ou si un flow de reproduction n'a pas encore sa ligne « Correctif » cochée (FORMAT § « Flows de reproduction »)
    4. reproduction manquante
-   5. questions ouvertes de « Statut » qui bloquent la prochaine action
-   6. la prochaine action, en dernier. Début d'un lot : `On lance le lot N ?`, avec l'annonce de FORMAT § « Conduite de session », règle 1, pour contexte.
+   5. report à traiter (étape 3) : ses changements dans « Sujets analysés », « Lots » ou « Objectif et périmètre », écrits après accord. Repris ou refusé, sa ligne s'écrit tout de suite
+   6. questions ouvertes de « Statut » qui bloquent la prochaine action
+   7. la prochaine action, en dernier. Début d'un lot : `On lance le lot N ?`, avec l'annonce de FORMAT § « Conduite de session », règle 1, pour contexte.
 6. **Suite** : « À toi », chaque question reprise, `/clear` et `ticket-close` (FORMAT § « Conduite de session », point « Suite »).
 
 Attends la réponse avant d'écrire du code. Simulateur accepté : prends-le avant la prochaine action. Reproduction manquante acceptée : fais-la avant la prochaine action (étape 4).

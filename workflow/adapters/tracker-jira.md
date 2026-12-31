@@ -18,16 +18,20 @@ MCP Atlassian, site `tracker.site`, projet `tracker.project`. Le `cloudId` se li
 - Statut : `status.name`. Son statut logique (RULES § « Statuts ») est la clé de `tracker.states` dont le `name` est égal. Aucune clé égale : statut initial.
 - Version du ticket : `fixVersions[].name` et `fixVersions[].id`. Description d'une version POC : `fixVersions[].description`.
 
+## Reconnaître un Epic
+
+`getJiraIssue`, vue `full` : c'est un Epic si `issuetype.hierarchyLevel` vaut 1. Un ticket standard vaut 0, un sous-ticket -1.
+
 ## Lire le parent
 
 1. § « Lire un ticket » : `parent.key`. Champ absent : aucun parent. La vue `compact` omet ce champ.
-2. `getJiraIssue` du parent, vue `full` : c'est un Epic si `issuetype.hierarchyLevel` vaut 1. Un ticket standard vaut 0, un sous-ticket -1. Le résumé du parent lu au point 1 n'a pas ce niveau.
+2. § « Reconnaître un Epic » sur le parent. Le résumé du parent lu au point 1 n'a pas ce niveau.
 
-Plan de l'Epic : sa description, lue au point 2 (FORMAT § « Epic »).
+Plan de l'Epic : sa description, lue au point 2 (FORMAT § « Epic »). Fiche et reports d'un enfant : § « Lire les commentaires », reconnus par leur titre.
 
 ## Lister les enfants
 
-`searchJiraIssuesUsingJql`, JQL `project = <tracker.project> AND parent = <clé de l'Epic> ORDER BY created ASC`, vue `evidence`, champs `summary`, `status`, `issuetype`, `fixVersions`. Statut logique et type de chaque enfant : § « Lire un ticket ».
+`searchJiraIssuesUsingJql`, JQL `project = <tracker.project> AND parent = <clé de l'Epic> AND status NOT IN (<noms>) ORDER BY created ASC`, où `<noms>` sont les `tracker.states.<s>.name` de `a-livrer`, `dans-un-build` et `fait`, entre guillemets : enfants ouverts seuls. Enfants clos compris (recherche d'un titre) : sans la condition `status`. Vue `evidence`, champs `summary`, `status`, `issuetype`, `fixVersions`. Statut logique et type de chaque enfant : § « Lire un ticket ».
 
 ## Lire les commentaires
 

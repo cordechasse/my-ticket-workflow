@@ -8,6 +8,40 @@ Numéros au format `X.Y.Z`, fixés par la migration qu'une montée demande au pr
 
 Chaque version a un tag annoté `vX.Y.Z`. Montée de version : README § « Montée de version ».
 
+## 4.0.0 (2026-12-31)
+
+### Changements
+- `workflow/FORMAT.md` § « Epic » : le plan d'un chantier est la description de l'Epic (objectif,
+  cible, règles, étapes à venir), et plus un artefact ou un fichier lié sous `## Plan`. Le contenu
+  d'un enfant est dans sa fiche technique, un commentaire écrit à sa création. Un autre ticket qui
+  change ce contenu ajoute un report. Deux enfants avancent en parallèle si leurs zones
+  « Touche » n'ont rien en commun. Une étape trop grosse se divise au sein de l'Epic.
+- Skill `epic-resume` : reprise d'un chantier par la clé de son Epic. Il montre les enfants
+  ouverts, les étapes libres et les étapes bloquées, et crée après accord les enfants choisis.
+  `ticket-start` et `ticket-resume` le suivent avec la clé d'un Epic.
+- `ticket-close` d'un enfant d'Epic : contrôle « App livrable » avant la revue (base fusionnée,
+  puis `test_sim` sur le scheme de l'app), refait avant l'intégration si la base a avancé ou si du
+  code a été commité après la clôture. § « Étape suivante de l'Epic » : reports aux enfants
+  ouverts, enfants des étapes libres créés avec leur fiche, description de l'Epic corrigée.
+- `ticket-start` d'un enfant d'Epic : lit la description de l'Epic, la fiche et les reports, et
+  signale une version contraire aux règles du chantier. `ticket-resume` signale chaque report pas
+  encore traité.
+- FORMAT § « Résolution d'une clé » : cas « Epic » et « clôture interrompue ». Une clôture commitée
+  mais ni fusionnée ni poussée se reprend par `/ticket-close`, même après un `/clear`.
+- Réouverture d'un ticket dont la branche existe encore : la branche est reprise, mise à jour
+  depuis origin et sa base contrôlée. Pull request en attente : reprise ou arrêt, au choix.
+- Adaptateurs `tracker-jira` et `tracker-github` : § « Reconnaître un Epic ». « Lister les
+  enfants » rend les enfants ouverts seuls par défaut.
+
+### Migration
+1. `link.sh` crée le lien du skill `epic-resume`.
+2. Pour chaque Epic en cours dont la description porte `## Plan` : réécrire la description au
+   modèle de FORMAT § « Epic ». Les étapes sans enfant vont dans `## Étapes à venir`, avec leurs
+   lignes « Touche » et « Attend ». Jusque-là, les skills annoncent « Epic à migrer », ne lisent
+   pas son plan et ne créent aucun enfant.
+3. Facultatif : ajouter une fiche technique en commentaire aux enfants ouverts. Sans fiche,
+   `ticket-start` part du ticket seul.
+
 ## 3.11.1 (2026-12-29)
 
 ### Changements

@@ -25,7 +25,10 @@ Branche `chore/` (FORMAT § « Session de chore ») : cible `develop`, ni tracke
 
 Branche de chore ou de ticket qui modifie le paquet partagé (FORMAT § « Session de chore », point « Paquet partagé ») : § « Paquet partagé », à la fin de l'étape 7.
 
-Une branche de ticket sans dossier de session suit § « Clôture sans correctif » si l'analyse a conclu que l'app n'est pas en cause. Sinon elle s'arrête là : rien à clôturer, propose `/ticket-start`.
+Branche de ticket sans dossier de session, au premier cas trouvé :
+- Clôture interrompue, commit de clôture déjà fait (`git log --full-history --diff-filter=D --format='%h %s' origin/<base>..HEAD -- docs/tickets/` non vide) : étape 0 sautée, étape 1 limitée à la cible et au working tree, étapes 2 à 6 et formulaire 4 sautés. La clôture reprend aux sections de l'étape 7 qui suivent le formulaire 4, puis à l'étape 8. Commentaire au lecteur perdu avec la conversation : étape 5 et formulaire 3 refaits, sources lues dans le parent du commit de clôture (FORMAT § « Retrouver un ticket clos »).
+- L'analyse a conclu que l'app n'est pas en cause : § « Clôture sans correctif ».
+- Sinon : rien à clôturer, propose `/ticket-start`, et arrête-toi.
 
 Six formulaires (AskUserQuestion) jalonnent la clôture, plus celui de prise du simulateur dédié quand le rejeu de l'étape 1 le demande, celui du paquet partagé pour une branche qui le modifie, ceux de l'enfant d'un Epic (fusion de la base à l'étape 1, reports, enfants suivants, description de l'Epic), et ceux de la pause de l'étape 0. Chacun vaut accord pour ce qu'il affiche, et rien de plus.
 
@@ -292,16 +295,13 @@ Ticket seulement, après les commits du formulaire 4 et § « Clés retirées »
 1. **Parent** : adaptateur § « Lire le parent ». Aucun parent, ou parent qui n'est pas un Epic : section sautée, sans message ni phase. Epic trouvé : phase `clôture : epic`. Epic à migrer : une ligne le dit, et la section s'arrête.
 2. **Lecture** :
    - la description de l'Epic
-   - les enfants ouverts, sans le ticket clos (adaptateur § « Lister les enfants »), avec leur fiche et leurs reports
+   - les titres des enfants, clos compris (adaptateur § « Lister les enfants »)
+   - les enfants ouverts, sans le ticket clos, avec leur fiche et leurs reports
    - « Décisions » et « Non fait / reporté » du message de clôture.
-3. **Reports** : un par enfant ouvert, démarré ou non, dont le ticket clos change le travail. Textes en entier dans la réponse, puis **formulaire des reports** (choix multiple). Accord : adaptateur § « Ajouter un commentaire ». Enfant devenu inutile, à fusionner, ou au titre devenu faux : signalé en une ligne, la clôture n'y touche pas.
+3. **Reports** : un par enfant ouvert, démarré ou non, dont le ticket clos change le travail et qui n'a pas déjà ce report. Textes en entier dans la réponse, puis **formulaire des reports** (choix multiple). Accord : adaptateur § « Ajouter un commentaire ». Enfant devenu inutile, à fusionner, ou au titre devenu faux : signalé en une ligne, la clôture n'y touche pas.
 4. **Étapes libres** : `## Étapes à venir`, corrigée d'après « Décisions » et « Non fait / reporté », donne les étapes libres. Un reste sans rapport avec `## Objectif` n'y entre pas : une ligne le signale. Deux étapes libres avec une zone commune : la première de la liste seule. Aucune étape libre : une ligne nomme la prochaine et ce qu'elle attend (étape, enfant ou zone), rien n'est créé. Ni étape ni enfant ouvert : Epic à clore.
-5. **Enfants suivants** : pour chaque étape libre, titre, type jugé, description courte (FORMAT § « Ticket ») et fiche, en entier dans la réponse. La fiche porte ce que la session sait, et nomme ce qui reste inconnu. Un écart avec `## Règles` est signalé sous l'enfant. Puis **formulaire des enfants suivants**, à deux questions :
-   - les enfants à créer (choix multiple), recommandés sauf écart avec `## Règles`. Une retouche passe par « Other » : textes remontrés, puis formulaire reposé
-   - leur version (RULES § « Confirmation des numéros ») : celle du ticket clos en premier si elle n'est pas publiée et si `## Règles` la permet, puis les autres versions non publiées, puis le backlog.
-
-   Accord : adaptateur § « Créer un ticket », avec le parent, puis la fiche en commentaire. Il vaut aussi pour le retrait de l'étape de `## Étapes à venir` et pour sa clé dans les lignes « Attend ». Ni branche, ni worktree, ni changement de statut : `ticket-start` démarrera l'enfant.
-6. **Description de l'Epic** : les corrections du point 4, plus une cible ou une règle changée par « Décisions ». Texte actuel et texte nouveau de chaque modification dans la réponse, puis **formulaire de l'Epic** (écrire, ne pas écrire). Aucune correction : pas de formulaire. Une seule écriture, avec les retraits du point 5 (adaptateur § « Modifier un ticket », FORMAT § « Epic », point « Écriture simultanée »).
+5. **Enfants suivants** : FORMAT § « Epic », point « Création d'un enfant », pour chaque étape libre. L'accord est le **formulaire des enfants suivants**, à deux questions : les enfants à créer (choix multiple), recommandés sauf écart avec `## Règles`, et leur version. Une retouche passe par « Other » : textes remontrés, puis formulaire reposé.
+6. **Description de l'Epic** : les corrections du point 4, plus une cible ou une règle changée par « Décisions ». Texte actuel et texte nouveau de chaque modification dans la réponse, puis **formulaire de l'Epic** (écrire, ne pas écrire). Aucune correction : pas de formulaire. Le retrait d'une étape devenue un enfant a déjà son accord : il s'écrit dans tous les cas, « ne pas écrire » compris, et avec les corrections en une seule écriture (adaptateur § « Modifier un ticket », FORMAT § « Epic », point « Écriture simultanée »).
 
 Refus ou échec d'un point : une ligne dans le récapitulatif de l'étape 9, avec sa raison, et la clôture continue.
 
@@ -338,7 +338,7 @@ Branche de chore ou de ticket qui modifie le paquet : son arbre diffère du dern
 
 Branche qui modifie le paquet (§ « Paquet partagé »), dans son worktree, avant tout `ExitWorktree` : `.claude/scripts/check.sh` ne sort ni « Paquet modifié dans le projet et pas encore renvoyé », ni « Paquet tiré de … », ni « Tag … absent ». Une de ces lignes : arrêt avant le formulaire 5, la cible ne reçoit pas un paquet non publié. Reprise par § « Paquet partagé », point 1.
 
-Enfant d'un Epic, dans son worktree, avant tout `ExitWorktree` : `git fetch -q origin <cible>`, puis `git rev-list --count HEAD..origin/<cible>`. Un nombre non nul : la base a avancé, le contrôle « App livrable » de l'étape 1 est refait. Échec : arrêt avant le formulaire 5, et l'étape 8 reprend après le commit du correctif.
+Enfant d'un Epic, dans son worktree, avant tout `ExitWorktree` : `git fetch -q origin <cible>`, puis `git rev-list --count HEAD..origin/<cible>`. Un nombre non nul : la base a avancé, le contrôle « App livrable » de l'étape 1 est refait. Échec : arrêt avant le formulaire 5. Après le commit du correctif, `/ticket-close` reprend ici, même après un `/clear` (cas « Clôture interrompue », en tête de ce skill).
 
 Session dans le worktree du ticket : `ExitWorktree` (`keep`) d'abord. La suite se lance depuis le dépôt principal, et le worktree du ticket pourra être retiré.
 

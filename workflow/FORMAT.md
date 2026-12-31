@@ -51,11 +51,12 @@ git log --all --full-history --grep='<clé>' --diff-filter=D --format='%h %s' --
 | La clé désigne | `/ticket-start <clé>` | `/ticket-resume <clé>` |
 |---|---|---|
 | une session en cours | reprise : `ticket-resume` | reprise |
+| une clôture interrompue | `/ticket-close` proposé | `/ticket-close` proposé |
 | un ticket clos | réouverture (§ 2, point « Réouverture ») | réouverture de `ticket-start` |
 | rien | nouveau ticket | `/ticket-start <clé>` proposé |
 
 1. Session en cours : la ligne entière `ticket: <clé>` (`rg -lx 'ticket: <clé>'`) dans un `docs/tickets/*/TICKET.md` (ou `STATE.md`, ancien format) de ce checkout ou d'un worktree de `git worktree list`. Sinon, une branche locale ou distante dont le nom contient `/<clé>_` (`git branch -a --list '*/<clé>_*'`) et un dossier de session (`git ls-tree -r --name-only <branche> -- docs/tickets/`).
-2. Ticket clos : recherche de § « Retrouver un ticket clos », la clôture la plus récente s'il y en a plusieurs. Sa branche vient du slug du commit de clôture, premier `-` changé en `/` (`fix-APP-1234_x` → `fix/APP-1234_x`). Elle nomme l'onglet dès la clôture trouvée (`herdr-tab.sh --branch`, § « Nom court, onglet herdr et simulateur »).
+2. Clôture interrompue ou ticket clos : recherche de § « Retrouver un ticket clos », la clôture la plus récente s'il y en a plusieurs. Branche locale encore là, et commit absent de toute branche d'intégration (`git branch -a --contains <hash>` ne liste ni `develop`, ni `release/*`, ni `poc/*`) : clôture interrompue, `/ticket-close` est proposé depuis le worktree de la branche, et le skill s'arrête là. Sinon, ticket clos. Sa branche vient du slug du commit de clôture, premier `-` changé en `/` (`fix-APP-1234_x` → `fix/APP-1234_x`). Elle nomme l'onglet dès la clôture trouvée (`herdr-tab.sh --branch`, § « Nom court, onglet herdr et simulateur »).
 3. Rien : nouveau ticket.
 
 Le texte libre après la clé est le sujet de la session : contexte de l'exploration pour `ticket-start`, première demande traitée après la reprise pour `ticket-resume`.
@@ -102,10 +103,15 @@ Fini quand : <critère mesuré>
 - <audit figé, règles d'architecture> : <lien ou chemin>
 ```
 
-- Étape : livrable seule. L'app compile et fonctionne sans la suivante. L'ancien et le nouveau code coexistent seulement si le retrait de l'ancien est une étape à venir. Une étape qui devient un enfant quitte la liste, et sa clé remplace son titre dans les lignes « Attend ». Son état est ensuite le statut de l'enfant, jamais recopié.
+- Étape : livrable seule. L'app compile et fonctionne sans la suivante. L'ancien et le nouveau code coexistent seulement si le retrait de l'ancien est une étape à venir. Une étape qui devient un enfant quitte la liste. Sa clé remplace son titre dans les lignes « Attend », et l'étape suivante sans ligne « Attend » reçoit `Attend : <clé>`. Son état est ensuite le statut de l'enfant, jamais recopié.
 - Étape faite : son enfant n'est plus ouvert, c'est-à-dire au statut `a-livrer`, `dans-un-build` ou `fait`. À sa clôture, le ticket clos compte comme fait.
-- Étape libre : tout ce qu'elle attend est fait, et elle ne touche aucune zone d'un enfant ouvert. Un module cité seul compte en entier. Sans ligne « Attend », elle attend la précédente. Sans ligne « Touche », elle n'avance pas en parallèle. Un enfant se crée seulement pour une étape libre, contrôlée avec sa version contre `## Règles` : un écart est signalé, l'utilisateur décide.
-- Division d'une étape trop grosse, au démarrage ou en route : l'enfant garde la première partie. Une partie libre devient un enfant, une autre va dans `## Étapes à venir`. Le ticket divisé reçoit un report à sa propre clé.
+- Étape qui a déjà un enfant du même titre, clos compris : elle quitte la liste avant tout calcul.
+- Étape libre : tout ce qu'elle attend est fait, et elle ne touche aucune zone d'un enfant ouvert. Un module cité seul compte en entier. Sans ligne « Attend », elle attend la précédente. Sans ligne « Touche », elle n'avance pas en parallèle. Un enfant se crée seulement pour une étape libre.
+- Création d'un enfant, à la clôture ou par une division :
+  1. Textes montrés en entier : titre, type jugé, description courte (§ « Ticket »), fiche. La fiche porte ce que la session sait, et nomme ce qui reste inconnu.
+  2. Version (RULES § « Confirmation des numéros ») : celle du ticket de la session si elle n'est pas publiée et si `## Règles` la permet, puis les autres versions non publiées, puis le backlog. Un écart de l'étape ou de la version avec `## Règles` est signalé, l'utilisateur décide.
+  3. Accord, puis écritures dans cet ordre : ticket avec son parent, fiche en commentaire, description de l'Epic. L'accord vaut pour le retrait de l'étape. Ni branche, ni worktree, ni changement de statut.
+- Division d'une étape trop grosse, au démarrage ou en route : l'enfant garde la première partie. Une partie libre devient un enfant, une autre va dans `## Étapes à venir`, avec sa ligne « Attend ». Textes montrés en entier, accord, puis le ticket divisé reçoit en dernier un report à sa propre clé.
 - Section `## Étapes à venir` absente : liste vide, créée par la première étape ajoutée.
 - Epic à clore : ni étape à venir, ni enfant ouvert. Une ligne le dit, avec « Fini quand » à vérifier.
 - Epic à migrer : une description qui porte `## Plan`. Une ligne le dit, le plan n'est ni lu ni corrigé, aucun enfant n'est créé.
@@ -132,6 +138,8 @@ Un report s'ajoute quand un autre ticket change le travail de l'enfant. Il l'emp
 - À savoir : <fait nouveau>
 - Sorti du ticket : <partie>, vers <clé ou étape à venir>
 ```
+
+Un report lu par la session de l'enfant, repris ou refusé, laisse une ligne à la fin de « Sujets analysés » : `Report de <clé> (<date du commentaire>) : <repris | refusé, raison>`. Sans cette ligne, il reste à traiter.
 
 Écriture simultanée : après l'accord, la description de l'Epic est relue juste avant l'écriture. Texte changé : modification refaite et remontrée. Puis contrôle par relecture.
 

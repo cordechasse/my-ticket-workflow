@@ -27,7 +27,7 @@ Plan de l'Epic : sa description, lue au point 2 (FORMAT § « Epic »). Fiche et
 
 ## Lister les enfants
 
-`searchJiraIssuesUsingJql`, JQL `project = <tracker.project> AND parent = <clé de l'Epic> AND status NOT IN (<noms>) ORDER BY created ASC`, où `<noms>` sont les `tracker.states.<s>.name` de `a-livrer`, `dans-un-build` et `fait`, entre guillemets : enfants ouverts seuls. Vue `evidence`, champs `summary`, `status`, `issuetype`, `fixVersions`. Statut logique et type de chaque enfant : § « Lire un ticket ».
+`searchJiraIssuesUsingJql`, JQL `project = <tracker.project> AND parent = <clé de l'Epic> AND status NOT IN (<noms>) ORDER BY created ASC`, où `<noms>` sont les `tracker.states.<s>.name` de `a-livrer`, `dans-un-build` et `fait`, entre guillemets : enfants ouverts seuls. Enfants clos compris (recherche d'un titre) : sans la condition `status`. Vue `evidence`, champs `summary`, `status`, `issuetype`, `fixVersions`. Statut logique et type de chaque enfant : § « Lire un ticket ».
 
 ## Lire les commentaires
 

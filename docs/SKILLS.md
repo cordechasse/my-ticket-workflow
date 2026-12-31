@@ -244,6 +244,7 @@ Ouverture de session ou /clear (hook ticket-detect)
   │
   ▼
 Session : slug, clé, branche courante, ou choix parmi les tickets en cours
+  ├── clôture faite, pas encore fusionnée ──► /ticket-close proposé, arrêt
   ├── clé d'un ticket clos ──► Onglet renommé, puis réouverture de ticket-start
   │                            (version, base, branche, analyse)
   │
@@ -260,7 +261,7 @@ Lecture de TICKET.md
   ▼
 Écarts avec git signalés : commits hors session, fichiers, rebase,
 retards : release sur ses sources, branche sur la release (base: de TICKET.md).
-Reports ajoutés au ticket depuis la dernière pause (enfant d'un Epic)
+Reports du ticket pas encore traités (enfant d'un Epic)
   │
   ▼
 Ticket Bug sans flow Maestro ni note « non reproduit » ?
@@ -271,7 +272,7 @@ Ticket Bug sans flow Maestro ni note « non reproduit » ?
 Réponse : écarts, état (parcours, résumé), prochaine action, retards,
 simulateur dédié réutilisé, puis les questions en dernier, dans l'ordre
 des actions : fusions (facultatives), prise du simulateur,
-reproduction, report récent, lot suivant. Chaque recommandation sous sa question.
+reproduction, report à traiter, lot suivant. Chaque recommandation sous sa question.
 Attente de ton accord
   │
   ▼
@@ -284,7 +285,7 @@ au fil de l'eau, hors route signalé
 |---|---|
 | Git | Worktree créé pour la branche du ticket si aucun ne la tient, après accord. Release en retard sur une release inférieure ou sur `develop` : fusion et push, après accord. Branche en retard sur sa release : `Merge branch '<base>' into <branche> #APP-<n>`, après accord. Jamais imposé. Reproduction d'un bug dont le correctif est déjà commité : `switch --detach` sur la base de la branche le temps d'un rejeu rouge, puis retour sur la branche. Ancien format : `git rm` des 4 fichiers et commit `docs(ticket): conversion au format TICKET.md #APP-<n>`, après accord |
 | Onglet et simulateur | Onglet herdr renommé au nom court du ticket dès la session trouvée, avant tout formulaire, ou dès la clôture trouvée pour un ticket clos. Les scripts calculent le nom court depuis la branche (`--branch`). Simulateur dédié réutilisé s'il existe, sinon pris dans le pool après accord |
-| Fichiers | Pendant la session : « Sujets analysés », « Tests » et « Traductions » de `TICKET.md` mis à jour dès qu'un sujet est tranché, qu'un test manuel a un résultat ou qu'une clé change. « Statut » et ligne du lot réécrits en fin de lot. Reproduction faite à la reprise : flows dans `maestro/`, « Reproduction » et critère du lot de correctif écrits tout de suite. Report récent : ses changements écrits dans « Sujets analysés », « Lots » ou « Objectif et périmètre », après accord |
+| Fichiers | Pendant la session : « Sujets analysés », « Tests » et « Traductions » de `TICKET.md` mis à jour dès qu'un sujet est tranché, qu'un test manuel a un résultat ou qu'une clé change. « Statut » et ligne du lot réécrits en fin de lot. Reproduction faite à la reprise : flows dans `maestro/`, « Reproduction » et critère du lot de correctif écrits tout de suite. Report à traiter : ses changements écrits dans « Sujets analysés », « Lots » ou « Objectif et périmètre », après accord. Repris ou refusé, il laisse sa ligne dans « Sujets analysés » |
 | Tracker | Type `Bug`, `Story` ou `Task` corrigé après accord, seulement pour une session plus ancienne que la reproduction |
 
 **Hook `ticket-detect`** (`.claude/hooks/ticket-detect.sh`) : à chaque ouverture de session et après `/clear`, il cherche une session dont `branch:` est la branche courante (dans `TICKET.md`, ou dans `STATE.md` pour l'ancien format) et affiche son « Statut » à Claude. Il purge aussi les phases de plus de 2 jours (status line, ci-dessous). Claude propose alors la reprise si ta demande porte sur le ticket. Sinon, il traite la demande et te prévient que rien n'est tracé dans les fichiers du ticket.
@@ -338,7 +339,7 @@ develop │ build périmé │ ⚠️ 211k tokens             (hors session de t
 
 **Quand** : quand le ticket est fini et testé. Il accepte de clôturer avec du reste à faire, qui part alors dans « Non fait ».
 
-**Usage** : `/ticket-close`, ou `/ticket-close <slug>`. Fonctionne aussi sur une chore (branche `chore/`, démarrée par `/chore` ou à la main) : ni tracker ni commentaire au lecteur, cible `develop`, commits sans clé. Les releases ouvertes recevront `develop` quand une session les touchera. Cas isolé où l'app n'est pas en cause : clôture sans correctif, sans commit ni fusion. Commentaire au lecteur au statut « Rien à faire », `a-livrer`, version du ticket gardée pour que le lecteur décide, worktree et branche supprimés.
+**Usage** : `/ticket-close`, ou `/ticket-close <slug>`. Fonctionne aussi sur une chore (branche `chore/`, démarrée par `/chore` ou à la main) : ni tracker ni commentaire au lecteur, cible `develop`, commits sans clé. Les releases ouvertes recevront `develop` quand une session les touchera. Cas isolé où l'app n'est pas en cause : clôture sans correctif, sans commit ni fusion. Commentaire au lecteur au statut « Rien à faire », `a-livrer`, version du ticket gardée pour que le lecteur décide, worktree et branche supprimés. Clôture arrêtée après son commit : `/ticket-close` la reprend après ce commit, même après un `/clear`.
 
 ```text
 /ticket-close
@@ -431,7 +432,7 @@ Le commentaire au lecteur commence par `# Statut`, de texte « En attente de liv
 | Revue | `/ticket-review` en mode clôture, sauf revue à jour : verdict, tableaux et rapport repris. Constats à corriger : lot « Revue de clôture » ajouté à `TICKET.md` |
 | Nettoyage | Worktree du ticket, branche locale, branche distante, dossiers de build (DerivedData MobileBuildMCP et Xcode retrouvés par `worktree-derived-data.sh`, workspace MobileBuildMCP du worktree, runs finis de `test-products`), rapport de revue (page privée et dossier de travail), chacun après accord. Simulateur dédié libéré, après accord : app staging désinstallée et retour au pool sous le nom `<modèle> · Pool disponible`, ou suppression si le pool a déjà `simulator.max_free` libres |
 | Tracker | Commentaire au lecteur (statut, puis livré, recette et traductions de chaque problème, demandes non livrées) au push, puis statut `a-livrer` en fusion directe. En pull request, commentaire seul : le ticket reste `en-cours` jusqu'au build staging. Enfant d'un Epic : reports ajoutés en commentaire aux enfants ouverts, enfants suivants créés avec l'Epic pour parent et leur fiche en commentaire, sans branche ni changement de statut, chacun après accord |
-| Description de l'Epic | Enfant d'un Epic : étapes devenues des enfants retirées, étapes, cible et règles corrigées, en une seule écriture après accord. Refus ou échec : corrections listées dans le récapitulatif, à reporter à la main |
+| Description de l'Epic | Enfant d'un Epic : étapes devenues des enfants retirées, étapes, cible et règles corrigées, en une seule écriture après accord. Corrections refusées : les étapes devenues des enfants sont retirées quand même. Refus ou échec : corrections listées dans le récapitulatif, à reporter à la main |
 | Traductions | Module `translations`, si `translations.rules` a un § « Termes du ticket » : termes du ticket revus selon la version du ticket. Puis, s'il a un § « Clés retirées » : termes que le code de la branche ne lit plus, marqués ou supprimés dans le service de traduction. Chaque geste après accord |
 
 Arrêts : version du ticket incohérente avec la base de la branche (placeholder, version publiée entre-temps, branche partie de la mauvaise base), app non livrable pour un enfant d'Epic, constats de la revue à corriger plus tard, working tree sale au moment de l'intégration, conflit de fusion, cible locale en avance sur origin.

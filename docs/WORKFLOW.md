@@ -241,9 +241,9 @@ Epic APP-100  (description = plan)
   4. description de l'Epic : étape D retirée, corrections du plan
 ```
 
-- `/ticket-start` d'un enfant lit l'Epic, la fiche et les reports. Un écart avec le code se pose en confirmation. Une étape trop grosse ou mal connue se divise : l'enfant garde la première partie, les autres deviennent des enfants ou des étapes à venir.
-- `/ticket-resume` d'un enfant signale les reports ajoutés depuis la dernière pause.
-- `/ticket-close` d'un enfant prouve d'abord que l'app est livrable : un échec arrête la clôture. L'étape suivante passe après le commit de clôture, avant le choix du mode d'intégration : ce choix, « Pas maintenant » compris, ne la change pas. Chaque écriture attend ton accord. Un enfant inutile ou à fusionner est signalé, jamais modifié ni fermé. Refus ou échec d'une écriture : une ligne dans le récapitulatif, la clôture continue.
+- `/ticket-start` d'un enfant lit l'Epic, la fiche et les reports. Une version contraire aux règles de l'Epic est signalée au choix de la version. Un écart avec le code se pose en confirmation. Une étape trop grosse ou mal connue se divise : l'enfant garde la première partie, les autres deviennent des enfants ou des étapes à venir.
+- `/ticket-resume` d'un enfant signale chaque report pas encore traité. Un report repris ou refusé laisse une ligne dans « Sujets analysés » de `TICKET.md`.
+- `/ticket-close` d'un enfant prouve d'abord que l'app est livrable : un échec arrête la clôture. L'étape suivante passe après le commit de clôture, avant le choix du mode d'intégration : ce choix, « Pas maintenant » compris, ne la change pas. Chaque écriture attend ton accord. Un enfant inutile ou à fusionner est signalé, jamais modifié ni fermé. Refus ou échec d'une écriture : une ligne dans le récapitulatif, la clôture continue. Une étape devenue un enfant quitte toujours la liste, et un enfant du même titre n'est jamais créé deux fois.
 - Ni étape à venir, ni enfant ouvert : `/ticket-close` annonce l'Epic à clore, avec son critère « Fini quand » à vérifier.
 - Une description d'Epic qui porte encore `## Plan` (ancien format) : l'Epic est annoncé à migrer. Son plan n'est ni lu ni corrigé, et aucun enfant n'est créé.
 - Un ticket sans parent, ou dont le parent n'est pas un Epic, et une chore n'ont pas ces étapes.

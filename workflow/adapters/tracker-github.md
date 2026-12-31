@@ -31,7 +31,7 @@ Plan de l'Epic : le corps de l'issue parente (FORMAT § « Epic »). Fiche et re
 
 ## Lister les enfants
 
-MCP GitHub, `issue_read` de l'Epic avec la méthode `get_sub_issues`. Enfants ouverts seuls : écarte les issues fermées et celles au label de `a-livrer` ou de `dans-un-build`. Statut, type et version de chaque enfant : § « Lire un ticket ».
+MCP GitHub, `issue_read` de l'Epic avec la méthode `get_sub_issues`. Enfants ouverts seuls : écarte les issues fermées et celles au label de `a-livrer` ou de `dans-un-build`. Enfants clos compris (recherche d'un titre) : aucune issue écartée. Statut, type et version de chaque enfant : § « Lire un ticket ».
 
 ## Lire les commentaires
 

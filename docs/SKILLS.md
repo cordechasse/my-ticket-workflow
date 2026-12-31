@@ -247,7 +247,7 @@ Ouverture de session ou /clear (hook ticket-detect)
   ▼
 Session : slug, clé, branche courante, ou choix parmi les tickets en cours
   ├── clé d'un Epic ──► /epic-resume
-  ├── clôture faite, pas encore fusionnée ──► /ticket-close proposé, arrêt
+  ├── clôture interrompue, ni fusionnée ni poussée ──► /ticket-close proposé, arrêt
   ├── clé d'un ticket clos ──► Onglet renommé, puis réouverture de ticket-start
   │                            (version, base, branche, analyse)
   │

@@ -46,18 +46,20 @@ git log --all --full-history --grep='<clé>' --diff-filter=D --format='%h %s' --
 
 ## Résolution d'une clé
 
-`/ticket-start <clé>` et `/ticket-resume <clé>` ont le même effet sur une session en cours et sur un ticket clos. Clé reconnue : le premier mot des arguments, s'il vaut `<tracker.key_prefix><n>` ou `<n>` (numéro seul, qui reçoit le préfixe). Le reste des arguments est le texte libre. Les 2 skills résolvent la clé dans cet ordre, et s'arrêtent au premier cas trouvé :
+`/ticket-start <clé>` et `/ticket-resume <clé>` ont le même effet sur une session en cours, un Epic et un ticket clos. Clé reconnue : le premier mot des arguments, s'il vaut `<tracker.key_prefix><n>` ou `<n>` (numéro seul, qui reçoit le préfixe). Le reste des arguments est le texte libre. Les 2 skills résolvent la clé dans cet ordre, et s'arrêtent au premier cas trouvé :
 
 | La clé désigne | `/ticket-start <clé>` | `/ticket-resume <clé>` |
 |---|---|---|
 | une session en cours | reprise : `ticket-resume` | reprise |
+| un Epic | `epic-resume` | `epic-resume` |
 | une clôture interrompue | `/ticket-close` proposé | `/ticket-close` proposé |
 | un ticket clos | réouverture (§ 2, point « Réouverture ») | réouverture de `ticket-start` |
 | rien | nouveau ticket | `/ticket-start <clé>` proposé |
 
 1. Session en cours : la ligne entière `ticket: <clé>` (`rg -lx 'ticket: <clé>'`) dans un `docs/tickets/*/TICKET.md` (ou `STATE.md`, ancien format) de ce checkout ou d'un worktree de `git worktree list`. Sinon, une branche locale ou distante dont le nom contient `/<clé>_` (`git branch -a --list '*/<clé>_*'`) et un dossier de session (`git ls-tree -r --name-only <branche> -- docs/tickets/`).
-2. Clôture interrompue ou ticket clos : recherche de § « Retrouver un ticket clos », la clôture la plus récente s'il y en a plusieurs. Branche locale encore là, et commit absent de toute branche d'intégration (`git branch -a --contains <hash>` ne liste ni `develop`, ni `release/*`, ni `poc/*`) : clôture interrompue, `/ticket-close` est proposé depuis le worktree de la branche, et le skill s'arrête là. Sinon, ticket clos. Sa branche vient du slug du commit de clôture, premier `-` changé en `/` (`fix-APP-1234_x` → `fix/APP-1234_x`). Elle nomme l'onglet dès la clôture trouvée (`herdr-tab.sh --branch`, § « Nom court, onglet herdr et simulateur »).
-3. Rien : nouveau ticket.
+2. Epic : adaptateur § « Reconnaître un Epic ». Le skill lit `.claude/skills/epic-resume/SKILL.md`, le suit avec la clé, et s'arrête là. Ce cas passe avant le ticket clos : un message de clôture peut citer la clé de son Epic.
+3. Clôture interrompue ou ticket clos : recherche de § « Retrouver un ticket clos », la clôture la plus récente s'il y en a plusieurs. Branche locale encore là, et commit absent de toute branche d'intégration (`git branch -a --contains <hash>` ne liste ni `develop`, ni `release/*`, ni `poc/*`) : clôture interrompue, `/ticket-close` est proposé depuis le worktree de la branche, et le skill s'arrête là. Sinon, ticket clos. Sa branche vient du slug du commit de clôture, premier `-` changé en `/` (`fix-APP-1234_x` → `fix/APP-1234_x`). Elle nomme l'onglet dès la clôture trouvée (`herdr-tab.sh --branch`, § « Nom court, onglet herdr et simulateur »).
+4. Rien : nouveau ticket.
 
 Le texte libre après la clé est le sujet de la session : contexte de l'exploration pour `ticket-start`, première demande traitée après la reprise pour `ticket-resume`.
 
@@ -85,7 +87,7 @@ Une session est toujours reliée à un ticket du tracker (section `tracker` de l
 
 ### Epic
 
-Un chantier long se découpe en un Epic et des tickets enfants, un par étape. L'Epic, reconnu par l'adaptateur § « Lire le parent », n'a ni branche, ni code, ni session. Sa description est le plan :
+Un chantier long se découpe en un Epic et des tickets enfants, un par étape. L'Epic, reconnu par l'adaptateur § « Reconnaître un Epic », n'a ni branche, ni code, ni session. Sa description est le plan :
 
 ```markdown
 ## Objectif
@@ -106,7 +108,7 @@ Fini quand : <critère mesuré>
 - Étape : livrable seule. L'app compile et fonctionne sans la suivante. L'ancien et le nouveau code coexistent seulement si le retrait de l'ancien est une étape à venir. Une étape qui devient un enfant quitte la liste. Sa clé remplace son titre dans les lignes « Attend », et l'étape suivante sans ligne « Attend » reçoit `Attend : <clé>`. Son état est ensuite le statut de l'enfant, jamais recopié.
 - Étape faite : son enfant n'est plus ouvert, c'est-à-dire au statut `a-livrer`, `dans-un-build` ou `fait`. À sa clôture, le ticket clos compte comme fait.
 - Étape qui a déjà un enfant du même titre, clos compris : elle quitte la liste avant tout calcul.
-- Étape libre : tout ce qu'elle attend est fait, et elle ne touche aucune zone d'un enfant ouvert. Un module cité seul compte en entier. Sans ligne « Attend », elle attend la précédente. Sans ligne « Touche », elle n'avance pas en parallèle. Un enfant se crée seulement pour une étape libre.
+- Étape libre : tout ce qu'elle attend est fait, et elle ne touche aucune zone d'un enfant ouvert. Un module cité seul compte en entier. Sans ligne « Attend », elle attend la précédente. Sans ligne « Touche », elle n'avance pas en parallèle. Deux étapes libres avec une zone commune : la première seule. Un enfant se crée seulement pour une étape libre.
 - Création d'un enfant, à la clôture ou par une division :
   1. Textes montrés en entier : titre, type jugé, description courte (§ « Ticket »), fiche. La fiche porte ce que la session sait, et nomme ce qui reste inconnu.
   2. Version (RULES § « Confirmation des numéros ») : celle du ticket de la session si elle n'est pas publiée et si `## Règles` la permet, puis les autres versions non publiées, puis le backlog. Un écart de l'étape ou de la version avec `## Règles` est signalé, l'utilisateur décide.

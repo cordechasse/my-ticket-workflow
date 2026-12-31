@@ -63,6 +63,7 @@ skill de build prod, s'il existe
 | `/ticket-close` | Clôturer et intégrer un ticket | Manuel | Commits de clôture, fusion, push, suppressions | Commentaire au lecteur au statut « En attente de livraison », `a-livrer`. Enfant d'un Epic : reports, enfants suivants, description de l'Epic | |
 | `/ticket-review` | Revoir le code de la branche avant clôture | Manuel ou automatique | Lecture seule | Lecture seule | Rapport privé en artefact, rapport de crash en lecture |
 | `/ticket-check` | Vérifier un ticket déjà traité | Manuel | Lecture seule | Lecture seule | |
+| `/epic-resume` | Reprendre un chantier par son Epic | Manuel | | Enfants créés avec leur fiche, description de l'Epic | |
 | `/chore` | Démarrer une chore (outillage sans ticket) | Manuel | Branche `chore/`, worktree et commit de démarrage, depuis `develop` | | |
 | `/version-start` | Planifier une version | Manuel ou automatique | | Création ou renommage d'une version | |
 | `/version-hotfix` | Ouvrir un correctif de production | Manuel | `release/X.Y.(Z+1)`, bump, push | Version `X.Y.(Z+1)` | |
@@ -234,7 +235,7 @@ Découpage proposé, commits après accord : code d'abord, puis fichiers de sess
 
 **Quand** : à l'ouverture d'une session sur un ticket en cours. Le hook de démarrage le propose de lui-même quand ta première demande porte sur le ticket de la branche courante.
 
-**Usage** : `/ticket-resume`, `/ticket-resume <slug>` pour un ticket d'un autre worktree, ou `/ticket-resume APP-1234 [texte]` (numéro seul accepté). Le texte libre devient la première demande traitée après la reprise. Sur une session en cours ou un ticket clos, une clé a le même effet avec `/ticket-start` et `/ticket-resume` : reprise de la session, ou réouverture du ticket. Règle complète : [`FORMAT.md`](../.claude/workflow/FORMAT.md) § « Résolution d'une clé ».
+**Usage** : `/ticket-resume`, `/ticket-resume <slug>` pour un ticket d'un autre worktree, ou `/ticket-resume APP-1234 [texte]` (numéro seul accepté). Le texte libre devient la première demande traitée après la reprise. Sur une session en cours, un Epic ou un ticket clos, une clé a le même effet avec `/ticket-start` et `/ticket-resume` : reprise de la session, déroulé de `/epic-resume`, ou réouverture du ticket. Règle complète : [`FORMAT.md`](../.claude/workflow/FORMAT.md) § « Résolution d'une clé ».
 
 ```text
 Ouverture de session ou /clear (hook ticket-detect)
@@ -244,6 +245,7 @@ Ouverture de session ou /clear (hook ticket-detect)
   │
   ▼
 Session : slug, clé, branche courante, ou choix parmi les tickets en cours
+  ├── clé d'un Epic ──► /epic-resume
   ├── clôture faite, pas encore fusionnée ──► /ticket-close proposé, arrêt
   ├── clé d'un ticket clos ──► Onglet renommé, puis réouverture de ticket-start
   │                            (version, base, branche, analyse)
@@ -520,6 +522,41 @@ Verdict OK ou Non OK, avec la sortie de chaque point bloquant
 | Git | Lecture seule. Aucun build ni test : les tests verts relèvent de `/ticket-close` |
 | Onglet | Onglet herdr renommé au nom court de la branche du ticket |
 | Tracker | Lecture seule |
+
+### epic-resume
+
+**Rôle** : reprendre un chantier par la clé de son Epic. Il montre ce qui est en cours, ce qui peut démarrer et ce qui attend, puis crée les enfants des étapes libres choisies. Il ne démarre aucun ticket.
+
+**Quand** : Epic neuf ou tout juste migré, enfant refusé ou non créé à une clôture, choix du prochain ticket d'un chantier.
+
+**Usage** : `/epic-resume APP-100`. `/ticket-start APP-100` et `/ticket-resume APP-100` font de même quand APP-100 est un Epic.
+
+```text
+/epic-resume
+  │
+  ▼
+Clé d'un Epic ?
+  ├── non ──────► Arrêt, /ticket-resume proposé
+  ├── à migrer ─► Arrêt, annoncé
+  │ oui
+  ▼
+État : enfants ouverts, étapes libres, bloquées avec leur raison, déjà créées
+  ├── rien à créer ni à retirer ──► Commande de chaque enfant ouvert
+  │
+  ▼
+Textes montrés en entier, puis formulaire : enfants à créer, version,
+retrait d'une étape déjà créée
+  │
+  ▼
+Enfants et fiches créés, description de l'Epic corrigée,
+/ticket-start proposé pour chacun
+```
+
+| Impact | Détail |
+|---|---|
+| Git | Aucun |
+| Onglet | Onglet herdr renommé `epic-<clé>` |
+| Tracker | Enfants créés avec l'Epic pour parent et leur fiche en commentaire, étapes retirées de la description de l'Epic, après accord |
 
 ### chore
 

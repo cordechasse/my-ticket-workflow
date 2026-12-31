@@ -99,9 +99,9 @@ liste les liens morts, à retirer à la main. `link.sh --check` liste les écart
 | `.claude/agents/paquet`       | `../vendor/my-ticket-workflow/agents`                |
 | `docs/<doc>.md` (3)           | `../.claude/vendor/my-ticket-workflow/docs/<doc>.md` |
 
-Les 12 skills : `chore`, `show-diff`, `ticket-check`, `ticket-close`, `ticket-pause`,
-`ticket-resume`, `ticket-review`, `ticket-start`, `version-close`, `version-health`, `version-hotfix`,
-`version-start`. Les 3 docs : `SKILLS.md`, `WORKFLOW.md`, `COMMITS.md`.
+Les 14 skills : `chore`, `epic-resume`, `show-diff`, `ticket-check`, `ticket-close`, `ticket-pause`,
+`ticket-resume`, `ticket-review`, `ticket-start`, `version-check`, `version-close`, `version-health`,
+`version-hotfix`, `version-start`. Les 3 docs : `SKILLS.md`, `WORKFLOW.md`, `COMMITS.md`.
 
 Les dossiers `.claude/scripts`, `.claude/hooks` et `.claude/workflow` appartiennent au paquet en
 entier. Un script local va dans `scripts/` du projet. Une règle locale va dans `.claude/rules/`,

@@ -23,9 +23,13 @@ MCP GitHub, lecture de l'issue par son numéro.
 - Statut : issue fermée, statut logique `fait`. Issue ouverte : la clé de `tracker.states` dont le `name` est égal à un label de l'issue. Aucune clé égale : statut initial.
 - Version du ticket : `milestone.title` et `milestone.number`. Description d'une version POC : `milestone.description`.
 
+## Reconnaître un Epic
+
+GitHub n'a pas de niveau de hiérarchie : une issue est un Epic si elle a des sous-issues (`issue_read`, méthode `get_sub_issues`), ou si son corps porte `## Étapes à venir`.
+
 ## Lire le parent
 
-MCP GitHub, `issue_read` avec la méthode `get_parent`. Aucune issue rendue : aucun parent. GitHub n'a pas de niveau de hiérarchie : toute issue parente est un Epic.
+MCP GitHub, `issue_read` avec la méthode `get_parent`. Aucune issue rendue : aucun parent. Toute issue parente est un Epic.
 
 Plan de l'Epic : le corps de l'issue parente (FORMAT § « Epic »). Fiche et reports d'un enfant : § « Lire les commentaires », reconnus par leur titre.
 

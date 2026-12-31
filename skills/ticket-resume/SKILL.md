@@ -18,6 +18,7 @@ Lis d'abord `.claude/workflow/FORMAT.md` (racine du dépôt).
 1. Slug : `docs/tickets/<slug>/` dans ce checkout, sinon dans un worktree de `git worktree list`. Le texte libre est la première demande traitée après l'étape 5.
 2. Clé : FORMAT § « Résolution d'une clé », que `ticket-start` applique aussi :
    - session en cours : cette session. Le texte libre est la première demande traitée après l'étape 5.
+   - Epic : lis `.claude/skills/epic-resume/SKILL.md` et suis-le avec la clé. Ce skill s'arrête là.
    - clôture interrompue : dis-le et propose `/ticket-close`. Ce skill s'arrête là.
    - ticket clos : onglet nommé (ci-dessous), puis réouverture. Lis `.claude/skills/ticket-start/SKILL.md` et suis-le à partir de son § 2, point « Réouverture », avec la clé et le texte libre comme sujet. Ce skill s'arrête là.
    - rien : dis-le et propose `/ticket-start <clé> [texte]`.

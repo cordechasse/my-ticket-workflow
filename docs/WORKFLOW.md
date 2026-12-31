@@ -220,29 +220,35 @@ Branche créée, ticket en-cours
 
 ### Epic et tickets enfants
 
-Un chantier long se découpe en un Epic et des tickets enfants, un par étape. L'Epic n'a ni branche, ni code, ni session. Le plan du chantier (ordre des étapes, décisions) vit hors du tracker : le premier lien ou chemin sous le titre `## Plan` de la description de l'Epic. Un enfant se crée seulement quand les étapes qu'il attend sont faites, pour tenir compte de leurs ajustements. Plusieurs enfants se créent ensemble seulement s'ils peuvent avancer en parallèle. Le plan écrit ce que chaque étape attend. Sans mention, une étape attend la précédente.
+Un chantier long se découpe en un Epic et des tickets enfants, un par étape. L'Epic n'a ni branche, ni code, ni session. Sa description est le plan : objectif, cible, règles du chantier et étapes à venir. Le contenu d'un enfant est dans sa fiche technique, un commentaire écrit à sa création. Un autre ticket qui change ce contenu ajoute un report, un commentaire aussi.
+
+Chaque étape est livrable seule : l'app compile et fonctionne sans la suivante, car un Epic peut durer plusieurs versions. Un enfant se crée seulement pour une étape libre : tout ce qu'elle attend est fait, et elle ne touche aucune zone d'un enfant ouvert. Plusieurs enfants avancent ainsi en parallèle sans se gêner.
 
 ```text
-Epic APP-100  ── ## Plan ──▶ artefact, page web ou fichier du dépôt
-  ├── APP-101  étape 1                     fait
-  ├── APP-102  étape 2   attend : 1        en-cours   ── /ticket-start : plan relu
-  ├── APP-103  étape 3   attend : 1        ouvert     ── en parallèle de APP-102
-  │            étape 4   attend : 2
-  │            étape 5   attend : 2 et 3
+Epic APP-100  (description = plan)
+  ├── APP-101  étape A                                    fait
+  ├── APP-102  étape B   touche : Réseau                  en-cours
+  ├── APP-103  étape C   touche : Profil                  ouvert, en parallèle
+  └── ## Étapes à venir
+        étape D   touche : Cache    attend : APP-102
+        étape E   touche : Profil   attend : APP-102 et APP-103
 
 /ticket-close APP-102
-  1. corrections du plan (étape faite, Non fait, Décisions)
-  2. enfants ouverts réévalués : APP-103 modifié après accord
-  3. étapes suivantes : la 4 est libre, la 5 attend encore APP-103
-  4. enfant de l'étape 4 créé après accord, version ou backlog, sans branche
-  5. plan publié après accord (artefact), sinon liste à reporter
+  1. app livrable : base fusionnée, app compilée, plan de test vert
+  2. report ajouté à APP-103, si APP-102 change son travail
+  3. étape D libre : enfant créé avec sa fiche, version ou backlog,
+     sans branche. L'étape E attend encore APP-103
+  4. description de l'Epic : étape D retirée, corrections du plan
 ```
 
-- `/ticket-start` d'un enfant relit le plan : étape du ticket, décisions qui la contraignent, enfants clos voisins. Un écart entre la description de l'enfant et le plan se pose en confirmation.
-- `/ticket-close` d'un enfant passe l'étape suivante après le commit de clôture, avant le choix du mode d'intégration : ce choix, « Pas maintenant » compris, ne la change pas. Un enfant démarré, inutile ou à fusionner est signalé, jamais modifié ni fermé. Refus ou échec : une ligne dans le récapitulatif, la clôture continue.
-- Un ticket sans parent, ou dont le parent n'est pas un Epic, et une chore n'ont pas cette étape.
+- `/ticket-start` d'un enfant lit l'Epic, la fiche et les reports. Un écart avec le code se pose en confirmation. Une étape trop grosse ou mal connue se divise : l'enfant garde la première partie, les autres deviennent des enfants ou des étapes à venir.
+- `/ticket-resume` d'un enfant signale les reports ajoutés depuis la dernière pause.
+- `/ticket-close` d'un enfant prouve d'abord que l'app est livrable : un échec arrête la clôture. L'étape suivante passe après le commit de clôture, avant le choix du mode d'intégration : ce choix, « Pas maintenant » compris, ne la change pas. Chaque écriture attend ton accord. Un enfant inutile ou à fusionner est signalé, jamais modifié ni fermé. Refus ou échec d'une écriture : une ligne dans le récapitulatif, la clôture continue.
+- Ni étape à venir, ni enfant ouvert : `/ticket-close` annonce l'Epic à clore, avec son critère « Fini quand » à vérifier.
+- Une description d'Epic qui porte encore `## Plan` (ancien format) : l'Epic est annoncé à migrer. Son plan n'est ni lu ni corrigé, et aucun enfant n'est créé.
+- Un ticket sans parent, ou dont le parent n'est pas un Epic, et une chore n'ont pas ces étapes.
 
-Règle complète : [`FORMAT.md`](../.claude/workflow/FORMAT.md) § « Epic ». Gestes du tracker : adaptateur `tracker-<tracker.provider>`, § « Lire le parent », « Lister les enfants », « Créer un ticket », « Modifier un ticket ».
+Règle complète et modèles de texte : [`FORMAT.md`](../.claude/workflow/FORMAT.md) § « Epic ». Gestes du tracker : adaptateur `tracker-<tracker.provider>`, § « Lire le parent », « Lister les enfants », « Créer un ticket », « Modifier un ticket », « Ajouter un commentaire ».
 
 ## 4. Règles de version
 

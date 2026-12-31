@@ -27,11 +27,11 @@ MCP GitHub, lecture de l'issue par son numéro.
 
 MCP GitHub, `issue_read` avec la méthode `get_parent`. Aucune issue rendue : aucun parent. GitHub n'a pas de niveau de hiérarchie : toute issue parente est un Epic.
 
-Plan de l'Epic : le corps de l'issue parente (FORMAT § « Epic »).
+Plan de l'Epic : le corps de l'issue parente (FORMAT § « Epic »). Fiche et reports d'un enfant : § « Lire les commentaires », reconnus par leur titre.
 
 ## Lister les enfants
 
-MCP GitHub, `issue_read` de l'Epic avec la méthode `get_sub_issues`. Statut, type et version de chaque enfant : § « Lire un ticket ».
+MCP GitHub, `issue_read` de l'Epic avec la méthode `get_sub_issues`. Enfants ouverts seuls : écarte les issues fermées et celles au label de `a-livrer` ou de `dans-un-build`. Statut, type et version de chaque enfant : § « Lire un ticket ».
 
 ## Lire les commentaires
 

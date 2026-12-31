@@ -23,11 +23,11 @@ MCP Atlassian, site `tracker.site`, projet `tracker.project`. Le `cloudId` se li
 1. § « Lire un ticket » : `parent.key`. Champ absent : aucun parent. La vue `compact` omet ce champ.
 2. `getJiraIssue` du parent, vue `full` : c'est un Epic si `issuetype.hierarchyLevel` vaut 1. Un ticket standard vaut 0, un sous-ticket -1. Le résumé du parent lu au point 1 n'a pas ce niveau.
 
-Plan de l'Epic : sa description, lue au point 2 (FORMAT § « Epic »).
+Plan de l'Epic : sa description, lue au point 2 (FORMAT § « Epic »). Fiche et reports d'un enfant : § « Lire les commentaires », reconnus par leur titre.
 
 ## Lister les enfants
 
-`searchJiraIssuesUsingJql`, JQL `project = <tracker.project> AND parent = <clé de l'Epic> ORDER BY created ASC`, vue `evidence`, champs `summary`, `status`, `issuetype`, `fixVersions`. Statut logique et type de chaque enfant : § « Lire un ticket ».
+`searchJiraIssuesUsingJql`, JQL `project = <tracker.project> AND parent = <clé de l'Epic> AND status NOT IN (<noms>) ORDER BY created ASC`, où `<noms>` sont les `tracker.states.<s>.name` de `a-livrer`, `dans-un-build` et `fait`, entre guillemets : enfants ouverts seuls. Vue `evidence`, champs `summary`, `status`, `issuetype`, `fixVersions`. Statut logique et type de chaque enfant : § « Lire un ticket ».
 
 ## Lire les commentaires
 

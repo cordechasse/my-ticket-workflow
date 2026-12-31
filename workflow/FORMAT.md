@@ -78,26 +78,60 @@ Une session est toujours reliée à un ticket du tracker (section `tracker` de l
 - Description courte : 2 à 5 lignes (objectif ou problème, périmètre en une phrase). Pour un crash, un paragraphe « Origine » (version, environnement, nombre d'occurrences si connu, lien du rapport de crash). Les détails techniques vont dans des commentaires séparés, hors de la description.
 - Assigné à l'utilisateur, rattaché à une seule version, la version du ticket (RULES § « Versions »), confirmée dans un formulaire. Deux exceptions peuvent partir au backlog, sans version :
   - un `Bug` créé par le skill de triage du support, au choix de l'utilisateur ou faute de version non publiée
-  - l'enfant d'un Epic créé par `ticket-close`, au choix de l'utilisateur : sa version se confirme à son démarrage (§ « Epic »).
+  - l'enfant d'un Epic créé par `ticket-close` ou par une division, au choix de l'utilisateur : sa version se confirme à son démarrage (§ « Epic »).
 - Reporter : `tracker.reporter`, pour tout ticket créé par les skills. Clé absente : le tracker pose son défaut. Non bloquant : si le tracker le refuse, le ticket est créé sans, avec un avertissement.
 - Statuts et écritures dans le tracker : `.claude/workflow/RULES.md` § « Statuts ». Cycle complet : `docs/WORKFLOW.md`.
 
 ### Epic
 
-Un chantier long se découpe en un Epic et des tickets enfants, un par étape. L'Epic n'a ni branche, ni code, ni session.
+Un chantier long se découpe en un Epic et des tickets enfants, un par étape. L'Epic, reconnu par l'adaptateur § « Lire le parent », n'a ni branche, ni code, ni session. Sa description est le plan :
 
-Un enfant se crée seulement quand toutes les étapes qu'il attend sont faites : un enfant créé plus tôt ne tient pas compte des ajustements de ces étapes. Plusieurs enfants se créent ensemble seulement s'ils peuvent avancer en parallèle, c'est-à-dire si aucun n'attend un autre.
+```markdown
+## Objectif
+<problème et résultat voulu, 2 à 4 lignes>
+## Cible
+<état final, 10 lignes au plus>
+## Règles
+- <règle du chantier>. Raison : <raison>.
+## Étapes à venir
+- <Titre> : <contenu en une ligne>
+  - Touche : <modules>
+  - Attend : <rien, ou clés d'enfants et titres d'étapes>
+## Références
+- <audit figé, règles d'architecture> : <lien ou chemin>
+```
 
-- Epic : le parent d'un ticket, reconnu par l'adaptateur § « Lire le parent ». Un ticket sans parent, ou dont le parent n'est pas un Epic, n'a pas d'Epic.
-- Enfants : adaptateur § « Lister les enfants », avec le statut et la version de chacun.
-- Plan du chantier : le premier lien ou chemin sous le titre `## Plan` de la description de l'Epic. Ordre des étapes, étapes attendues et décisions du chantier y vivent, hors du tracker.
-- Lecture du plan, selon sa forme : lien d'artefact par l'outil d'artefact (`read_artifact`), autre URL par une lecture web, chemin du dépôt par `Read`. Sans titre `## Plan`, ou plan illisible : une ligne le dit, et l'étape continue sans le plan.
-- Étapes attendues : le plan les écrit pour chaque étape (« attend : étapes 2 et 3 », « attend : rien »). Sans mention, une étape attend celle qui la précède dans le plan. Claude ne déduit jamais seul qu'une étape peut avancer en parallèle.
-- Étape faite : son enfant n'est plus ouvert, c'est-à-dire au statut `a-livrer`, `dans-un-build` ou `fait` (RULES § « Statuts »). À sa clôture, le ticket clos compte comme fait, sauf s'il n'est qu'un des tickets d'une étape à plusieurs tickets.
-- Sans plan : une seule étape à la fois, déduite des enfants et de ce qui reste à faire.
-- Étape à plusieurs tickets (« un ticket par service ») : un enfant à la fois, le suivant créé quand les précédents ne sont plus ouverts. Si le plan détaille ses tickets avec ce que chacun attend, chacun compte comme une étape. L'étape est faite quand le plan la marque finie.
+- Étape : livrable seule. L'app compile et fonctionne sans la suivante. Une étape qui devient un enfant quitte la liste, et sa clé remplace son titre dans les lignes « Attend ». Son état est ensuite le statut de l'enfant, jamais recopié.
+- Étape faite : son enfant n'est plus ouvert, c'est-à-dire au statut `a-livrer`, `dans-un-build` ou `fait`. À sa clôture, le ticket clos compte comme fait.
+- Étape libre : tout ce qu'elle attend est fait, et elle ne touche aucun module d'un enfant ouvert. Sans ligne « Attend », elle attend la précédente. Sans ligne « Touche », elle n'avance pas en parallèle. Un enfant se crée seulement pour une étape libre.
+- Division d'une étape trop grosse, au démarrage ou en route : l'enfant garde la première partie. Une partie libre devient un enfant, une autre va dans `## Étapes à venir`. Le ticket divisé reçoit un report à sa propre clé.
+- Section `## Étapes à venir` absente : liste vide, créée par la première étape ajoutée.
+- Epic à migrer : une description qui porte `## Plan`. Une ligne le dit, le plan n'est ni lu ni corrigé, aucun enfant n'est créé.
 
-Deux skills l'utilisent : `ticket-start` § 5 relit le plan avant d'analyser un enfant, et `ticket-close` § « Étape suivante de l'Epic » corrige le plan, réévalue les enfants ouverts et propose les enfants suivants.
+L'enfant a une description courte (§ « Ticket ») et deux sortes de commentaires, jamais réécrits. La fiche s'écrit à sa création :
+
+```markdown
+# Fiche technique
+Touche : <modules>
+## Contenu
+## Pièges
+## Risques
+## Fini quand
+- <critère vérifiable>
+- L'app est livrable sans l'étape suivante. Test manuel : <parcours touché>.
+```
+
+Un report s'ajoute quand un autre ticket change le travail de l'enfant. Il l'emporte sur la fiche, et le plus récent l'emporte :
+
+```markdown
+# Report de <clé>
+<ce qui change, en une phrase>
+- À corriger : <point de la fiche> devient <contenu>. Raison : <raison>.
+- À savoir : <fait nouveau>
+- Sorti du ticket : <partie>, vers <clé ou étape à venir>
+```
+
+Écriture simultanée : après l'accord, la description de l'Epic est relue juste avant l'écriture. Texte changé : modification refaite et remontrée. Puis contrôle par relecture.
 
 ### Branche
 
